@@ -1,0 +1,51 @@
+{
+  "results": [
+    {
+      "name": "new editor loaded options and defaults",
+      "ok": true
+    },
+    {
+      "name": "editor reflects auto-generated root password",
+      "ok": true
+    },
+    {
+      "name": "new custom template appears in the library",
+      "ok": true
+    },
+    {
+      "name": "custom template is selected with generated password access",
+      "ok": true
+    },
+    {
+      "name": "custom config selects an actual Linode type and updates quote",
+      "ok": true
+    },
+    {
+      "name": "preflight ready for single auto-password host",
+      "ok": true
+    },
+    {
+      "name": "auto-password host shows one-time reveal action",
+      "ok": true
+    },
+    {
+      "name": "generated password is displayed once in a modal",
+      "ok": true
+    },
+    {
+      "name": "reveal action disappears after viewing once",
+      "ok": true
+    },
+    {
+      "name": "API stores only the one-time-revealed generated credential",
+      "ok": true
+    },
+    {
+      "name": "library includes the custom template after use",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "customTemplateId": "tpl_e4447152-6bb9-49a5-9a7d-b893da02ef24",
+  "passwordJobId": "boot_ccb7e5ad-abf2-47be-8ede-e545bd60cc7f"
+}

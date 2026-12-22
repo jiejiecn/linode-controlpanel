@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · 开机模板 + 快速创建主机 — 效果图总览</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root { --ink:#11251b; --orange:#ff5c29; --sans:"Instrument Sans","Noto Sans SC","Microsoft YaHei",sans-serif; --cn:"Noto Sans SC","Microsoft YaHei",sans-serif; --mono:"Geist Mono",Consolas,monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 2400px; height: 1320px; overflow: hidden; }
+  body { position: relative; height: 1320px; padding: 46px 52px 27px; display: flex; flex-direction: column; color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(1000px 580px at 86% -7%, rgba(156,197,230,.29), transparent 68%), radial-gradient(900px 560px at 0% 105%, rgba(255,172,118,.12), transparent 68%), radial-gradient(840px 500px at 48% 43%, rgba(178,224,202,.16), transparent 74%), linear-gradient(155deg,#f8faf8 0%,#ebf2ee 58%,#f0f5f1 100%); }
+  .topline { flex:none; height:24px; display:flex; align-items:center; justify-content:space-between; white-space:nowrap; }
+  .study { display:flex; align-items:center; gap:9px; color:#486155; font:600 11px var(--mono); letter-spacing:1.8px; }
+  .mark { width:24px; height:24px; border-radius:8px; background:#14271e; display:grid; place-items:center; }
+  .mark svg { width:15px; height:15px; }
+  .slash { color:#9db2a6; }
+  .study .cn { font:500 10.5px var(--cn); letter-spacing:1.1px; }
+  .tag { padding:3px 8px 2px; border-radius:99px; background:rgba(255,92,41,.11); color:#c2481b; font:600 9.2px var(--cn); letter-spacing:.65px; }
+  .meta { color:#71877c; font:500 9.8px var(--mono); letter-spacing:1.45px; }
+  .head { flex:none; display:flex; align-items:flex-end; justify-content:space-between; gap:36px; margin-top:16px; }
+  .kicker { display:flex; align-items:center; gap:8px; color:#6c8879; font:500 9.4px var(--mono); letter-spacing:1.55px; white-space:nowrap; }
+  .kicker i { width:5px; height:5px; border-radius:1.5px; background:var(--orange); }
+  h1 { margin:8px 0 0; color:#11251b; font:600 51px/1.25 var(--cn); letter-spacing:-1px; white-space:nowrap; }
+  h1 em { color:#b54c23; font:italic 400 52px/1 Georgia,"Times New Roman",serif; letter-spacing:-1.7px; margin-left:6px; }
+  .lede { margin:8px 0 0; color:#597463; font:400 13.5px/1.6 var(--cn); white-space:nowrap; }
+  .stats { display:flex; padding-bottom:4px; }
+  .stat { width:132px; padding-left:20px; border-left:1px solid rgba(17,37,29,.12); white-space:nowrap; }
+  .stat:first-child { border-left:0; }
+  .stat b { display:block; color:#163023; font:500 32px/1 var(--sans); letter-spacing:-1px; }
+  .stat span { display:block; margin-top:6px; color:#789284; font:500 8.2px var(--mono); letter-spacing:1.25px; }
+  .stat small { display:block; margin-top:3px; color:#829a8d; font:400 9.2px var(--cn); }
+  .grid { flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:22px; row-gap:20px; margin-top:21px; }
+  .cell { min-width:0; }
+  .cap { display:flex; align-items:center; gap:8px; height:26px; margin-bottom:6px; white-space:nowrap; }
+  .no { width:25px; height:21px; border-radius:6px; background:#14271e; color:#f7faf8; display:grid; place-items:center; font:500 8px var(--mono); flex:none; }
+  .cell.detail .no { background:rgba(255,92,41,.13); color:#b8461b; }
+  .cap b { color:#1b3929; font:600 12.5px var(--cn); letter-spacing:.1px; }
+  .cap .en { color:#80988c; font:400 9.5px var(--sans); }
+  .cap .kind { margin-left:auto; color:#8aa196; font:500 7.8px var(--mono); letter-spacing:1.1px; }
+  .shot { aspect-ratio:1600 / 1000; border-radius:11px; overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(17,31,24,.15), 0 22px 36px -26px rgba(17,34,26,.48); }
+  .shot img { display:block; width:100%; height:100%; object-fit:cover; }
+  .manifesto { align-self:stretch; padding:26px 29px 22px; display:flex; flex-direction:column; border-radius:16px; background:linear-gradient(155deg,#183326 0%,#10251b 100%); color:#eef7f1; box-shadow:0 25px 44px -30px rgba(15,35,25,.7), inset 0 0 0 1px rgba(255,255,255,.06); position:relative; overflow:hidden; }
+  .manifesto:before { content:""; position:absolute; width:340px; height:340px; border-radius:50%; right:-170px; bottom:-180px; border:1px solid rgba(255,255,255,.09); box-shadow:0 0 0 48px rgba(255,255,255,.025),0 0 0 96px rgba(255,255,255,.018); }
+  .manifesto .mk { color:#ff9a72; font:500 8.3px var(--mono); letter-spacing:1.4px; display:flex; align-items:center; gap:7px; }
+  .manifesto .mk i { width:5px; height:5px; border-radius:1.5px; background:var(--orange); }
+  .manifesto h2 { margin:10px 0 0; color:#f6fbf7; font:600 23px/1.45 var(--cn); letter-spacing:-.2px; }
+  .manifesto h2 em { color:#ffb18e; font:italic 400 24px/1 Georgia,serif; }
+  .principles { display:flex; flex-direction:column; gap:0; margin-top:18px; position:relative; z-index:1; }
+  .principle { display:flex; align-items:flex-start; gap:11px; padding:10px 0; border-top:1px solid rgba(236,247,241,.11); }
+  .principle .pn { flex:none; width:23px; height:23px; border-radius:8px; display:grid; place-items:center; background:rgba(255,255,255,.08); color:#ffad8b; font:500 7.7px var(--mono); }
+  .principle b { display:block; color:#edf7f1; font:600 11px var(--cn); }
+  .principle small { display:block; margin-top:2px; color:#a4bdb0; font:400 9.1px/1.6 var(--cn); white-space:nowrap; }
+  .manifesto .mf { margin-top:auto; display:flex; align-items:center; gap:7px; color:#8da99a; font:400 8.4px var(--cn); white-space:nowrap; position:relative; z-index:1; }
+  .manifesto .mf .d { width:4px; height:4px; border-radius:50%; background:#ff8151; }
+  .foot { flex:none; height:30px; display:flex; align-items:center; justify-content:space-between; gap:24px; margin-top:15px; padding-top:12px; border-top:1px solid rgba(17,37,29,.12); white-space:nowrap; }
+  .foot span { color:#748b80; font:500 8.8px var(--mono); letter-spacing:1.3px; }
+  .foot .note { font:400 9.8px var(--cn); letter-spacing:.1px; }
+</style>
+</head>
+<body>
+  <div class="topline">
+    <div class="study">
+      <span class="mark"><svg viewBox="0 0 24 24"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+      <span>LINODE CONSOLE</span><span class="slash">/</span><span>LUMEN DESIGN SYSTEM</span><span class="slash">/</span><span class="cn">开机模板 + 快速创建主机</span><span class="tag">DESIGN CONCEPT · 5 SCREENS</span>
+    </div>
+    <div class="meta">DEC 2026 · 1600 × 1000 / EACH · SAME LUMEN LANGUAGE</div>
+  </div>
+
+  <header class="head">
+    <div>
+      <div class="kicker"><i></i>BOOT TEMPLATES + QUICK PROVISION</div>
+      <h1>把开机，变成一套可复用的配方。<em>Boot as a recipe.</em></h1>
+      <p class="lede">模板只负责「怎么开机」：OS、登录方式、IP、防火墙与初始化一次封装；配置、数量、区域，在创建那一刻做一次选择。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>05</b><span>SCREENS</span><small>完整链路</small></div>
+      <div class="stat"><b>04</b><span>PRESETS</span><small>开箱即用</small></div>
+      <div class="stat"><b>01</b><span>CONFIRM</span><small>创建即开机</small></div>
+      <div class="stat"><b>52s</b><span>TO READY</span><small>示意平均就绪</small></div>
+    </div>
+  </header>
+
+  <section class="grid">
+    <article class="cell"><div class="cap"><span class="no">01</span><b>开机模板库</b><span class="en">Boot Template Library</span><span class="kind">MANAGE · 8 TEMPLATES</span></div><div class="shot"><img src="01-template-library.png" alt="开机模板库"></div></article>
+    <article class="cell"><div class="cap"><span class="no">02</span><b>编辑开机模板</b><span class="en">Recipe Editor</span><span class="kind">COMPOSE · 5 COMPONENTS</span></div><div class="shot"><img src="02-template-editor.png" alt="编辑开机模板"></div></article>
+    <article class="cell"><div class="cap"><span class="no">03</span><b>快速创建主机</b><span class="en">Quick Provision</span><span class="kind">ONE SCREEN · FOUR DECISIONS</span></div><div class="shot"><img src="03-quick-create.png" alt="快速创建主机"></div></article>
+    <article class="cell detail"><div class="cap"><span class="no">04</span><b>开机队列</b><span class="en">Boot Job · In Progress</span><span class="kind">STATE · BATCH PROGRESS</span></div><div class="shot"><img src="04-provisioning.png" alt="开机队列"></div></article>
+    <article class="cell detail"><div class="cap"><span class="no">05</span><b>开机完成</b><span class="en">Boot Job · Completed</span><span class="kind">STATE · READY TO USE</span></div><div class="shot"><img src="05-ready.png" alt="开机完成"></div></article>
+    <article class="manifesto">
+      <div class="mk"><i></i>DESIGN PRINCIPLES / 设计原则</div>
+      <h2>不是把 Linode 的创建流程搬过来，<br><em>而是把常见开机方式产品化。</em></h2>
+      <div class="principles">
+        <div class="principle"><span class="pn">01</span><div><b>模板是开机配方，不是硬件规格。</b><small>OS、密钥 / 密码、IP 策略、防火墙、初始化一次封装，反复复用。</small></div></div>
+        <div class="principle"><span class="pn">02</span><div><b>配置、数量、区域在创建时一次决定。</b><small>同一个模板可以开 1–10 台，也可以用在东京或法兰克福。</small></div></div>
+        <div class="principle"><span class="pn">03</span><div><b>创建即开机，默认路径不需要二次操作。</b><small>确认之后自动创建、注入凭据、绑定网络、执行初始化并开机。</small></div></div>
+        <div class="principle"><span class="pn">04</span><div><b>批量结果透明，失败可以单台重试。</b><small>每台主机都有阶段进度、IP 与结果；后台继续，不会因为关页面中断。</small></div></div>
+      </div>
+      <div class="mf"><span class="d"></span>所有主机名、IP、费用与延迟均为演示数据 · 本套仅效果图与设计方案</div>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <span>LUMEN / BOOT TEMPLATES + QUICK PROVISION · 5 SCREENS</span>
+    <span class="note">静态设计稿：未改动已交付的 LUMEN 实际界面与工单功能；开机模板与快速创建为主机创建功能的设计提案。</span>
+    <span>LINODE CONSOLE · DEC 2026</span>
+  </footer>
+</body>
+</html>

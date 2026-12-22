@@ -1,0 +1,259 @@
+{
+  "results": [
+    {
+      "name": "library shows 12 seeded templates in three accounts",
+      "ok": true,
+      "value": {
+        "cards": 12,
+        "titles": [
+          "Web 生产",
+          "Docker 主机",
+          "内网服务",
+          "CI Runner"
+        ],
+        "total": "12\n套模板"
+      }
+    },
+    {
+      "name": "library search narrows to Docker 主机 templates",
+      "ok": true,
+      "value": [
+        "Docker 主机",
+        "Docker 主机",
+        "Docker 主机"
+      ]
+    },
+    {
+      "name": "topbar quick boot opens the default Web recipe for production",
+      "ok": true,
+      "value": {
+        "title": "快速创建主机",
+        "template": "Web 生产",
+        "qty": "5台",
+        "cta": "创建并开机 5 台",
+        "naming": "web-prod-tyo-{n:02}",
+        "names": [
+          "web-prod-tyo-01",
+          "web-prod-tyo-02",
+          "web-prod-tyo-03",
+          "web-prod-tyo-04",
+          "web-prod-tyo-05"
+        ]
+      }
+    },
+    {
+      "name": "minus decreases quantity and refreshes the host list",
+      "ok": true,
+      "value": {
+        "qty": "4台",
+        "names": 4,
+        "minusDisabled": false,
+        "plusDisabled": false,
+        "cta": "创建并开机 4 台"
+      }
+    },
+    {
+      "name": "quantity bottoms out at 1 with minus disabled",
+      "ok": true,
+      "value": {
+        "qty": "1台",
+        "minusDisabled": true,
+        "names": 1
+      }
+    },
+    {
+      "name": "clicking disabled minus leaves quantity at 1",
+      "ok": true,
+      "value": "1台"
+    },
+    {
+      "name": "quantity caps at 10 with plus disabled",
+      "ok": true,
+      "value": {
+        "qty": "10台",
+        "plusDisabled": true,
+        "names": 10,
+        "cta": "创建并开机 10 台",
+        "cost": "$580/ 月"
+      }
+    },
+    {
+      "name": "clicking disabled plus leaves quantity at 10",
+      "ok": true,
+      "value": "10台"
+    },
+    {
+      "name": "switching region updates naming and resolves the regional VPC",
+      "ok": true,
+      "value": {
+        "pattern": "web-prod-sin-{n:02}",
+        "region": "02\n区域\n新加坡 ap-south\n推荐区域 · 模板可用",
+        "names": [
+          "web-prod-sin-01",
+          "web-prod-sin-02",
+          "web-prod-sin-03"
+        ],
+        "network": [
+          "访问\nSSH ops-team + deploy-bot · 禁用 root 密码登录",
+          "网络\nprod-vpc / web · 10.0.1.0/24 · 公网 IPv4",
+          "防火墙\nweb-public · 4 入站 · 0 出站 · 入站默认拒绝"
+        ]
+      }
+    },
+    {
+      "name": "name collision preflight error blocks creation",
+      "ok": true,
+      "value": {
+        "error": "名称已存在：web-prod-01、web-prod-02",
+        "disabled": true,
+        "checks": [
+          "i | 配额 | 提交时由 Linode 校验配额",
+          "✓ | 区域与规格 | 东京 · 通用型",
+          "! | 名称唯一 | 请检查命名规则"
+        ]
+      }
+    },
+    {
+      "name": "job screen shows running hosts and staged progress",
+      "ok": true,
+      "value": {
+        "title": "开机队列",
+        "active": 3,
+        "done": 0,
+        "kpis": [
+          "本次开机 | 5 | 台 · Web 生产 · 通用型 | 处理中 3 | 排队 2",
+          "已就绪 | 0 | 台 · 0% | 就绪后可直接 SSH 登录",
+          "正在处理 | 3 | 台 | 创建 / 网络 / 开机",
+          "排队中 | 2 | 台 | 等待前序主机完成"
+        ],
+        "steps": [
+          "创建实例=st active",
+          "2\n注入凭据=st pending",
+          "3\nIP 与防火墙=st pending",
+          "4\n自动开机=st pending",
+          "5\n就绪=st pending",
+          "创建实例=st active",
+          "2\n注入凭据=st pending",
+          "3\nIP 与防火墙=st pending",
+          "4\n自动开机=st pending",
+          "5\n就绪=st pending",
+          "创建实例=st active",
+          "2\n注入凭据=st pending",
+          "3\nIP 与防火墙=st pending",
+          "4\n自动开机=st pending",
+          "5\n就绪=st pending"
+        ]
+      }
+    },
+    {
+      "name": "completed job shows five ready hosts with public and private IPs",
+      "ok": true,
+      "value": {
+        "title": "开机完成",
+        "subtitle": "5 台主机已在 东京 就绪，并完成自动开机。",
+        "done": 5,
+        "ips": [
+          "203.0.113.21\n·\n10.0.1.4",
+          "203.0.113.22\n·\n10.0.1.5",
+          "203.0.113.23\n·\n10.0.1.6",
+          "203.0.113.24\n·\n10.0.1.7",
+          "203.0.113.25\n·\n10.0.1.8"
+        ],
+        "kpis": [
+          "创建成功 | 5 / 5 | 全部已就绪 | 全部已通过开机状态校验",
+          "总耗时 | 7 | 秒 · 从确认到可用 | 自动创建、配置与开机",
+          "已分配公网 IP | 5 | 个 | 203.0.113.21 – 203.0.113.25",
+          "失败与重试 | 0 | 次 · 一次成功 | 5 台主机均完成"
+        ],
+        "cta": "查看云主机",
+        "names": [
+          "web-prod-tyo-01",
+          "web-prod-tyo-02",
+          "web-prod-tyo-03",
+          "web-prod-tyo-04",
+          "web-prod-tyo-05"
+        ]
+      }
+    },
+    {
+      "name": "API job details confirm credentials, firewall, IPs and all stages done",
+      "ok": true,
+      "value": {
+        "status": "completed",
+        "names": [
+          "web-prod-tyo-01",
+          "web-prod-tyo-02",
+          "web-prod-tyo-03",
+          "web-prod-tyo-04",
+          "web-prod-tyo-05"
+        ],
+        "publicIps": [
+          "203.0.113.21",
+          "203.0.113.22",
+          "203.0.113.23",
+          "203.0.113.24",
+          "203.0.113.25"
+        ],
+        "privateIps": [
+          "10.0.1.4",
+          "10.0.1.5",
+          "10.0.1.6",
+          "10.0.1.7",
+          "10.0.1.8"
+        ],
+        "firewall": "web-public",
+        "passwordPolicy": "disabled"
+      }
+    },
+    {
+      "name": "template usage and monthly counters increase after completion",
+      "ok": true,
+      "value": {
+        "before": {
+          "used": 0,
+          "jobs": 0,
+          "web": 0
+        },
+        "after": {
+          "used": 5,
+          "jobs": 1,
+          "web": 5
+        }
+      }
+    },
+    {
+      "name": "new hosts appear in the 云主机 list",
+      "ok": true,
+      "value": {
+        "tab": "instances",
+        "heading": "云主机",
+        "has01": true,
+        "has05": true
+      }
+    },
+    {
+      "name": "job result survives page reload through the job deep link",
+      "ok": true,
+      "value": {
+        "title": "开机完成",
+        "done": 5,
+        "url": "?tab=boot&boot=job&job=boot_95026c76-ac1e-4600-a5ce-2f039c5b7bd5"
+      }
+    },
+    {
+      "name": "library KPIs reflect the completed boot job",
+      "ok": true,
+      "value": {
+        "kpis": [
+          "模板总数 | 12 | 套模板 | 预制 12 套 | 自定义 0 套",
+          "覆盖账号 | 3 | 个账号 | 生产账号 4 | 测试账号 4 | 海外业务 4",
+          "本月模板开机 | 5 | 台 | 来自已就绪主机 | 使用模板创建并已就绪的主机计入本月",
+          "平均开机就绪 | 7 | 秒 | 1 个已完成任务 | 从确认创建到全部主机就绪的平均耗时"
+        ],
+        "webCard": "D\nWeb 生产\n预制\n\nDebian 12 · Nginx，对外提供 HTTP(S) 的生产主机\n\nACCESS\nSSH · ops-team + deploy-bot\n禁用密码登录\nIP / NETWORK\n公网 IPv4 + 私网\nprod-vpc · web\nFIREWALL\nweb-public\n4 入站 · 默认拒绝\nBOOTSTRAP\nnginx-ready\ncloud-init · 自动执行\n生产账号\n· 已创建 5 台\n用模板创建"
+      }
+    }
+  ],
+  "errors": [],
+  "jobId": "boot_95026c76-ac1e-4600-a5ce-2f039c5b7bd5"
+}

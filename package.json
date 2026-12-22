@@ -1,0 +1,14 @@
+{
+  "name": "linode-panel",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Linode 多账号云控制面板 · LUMEN 版（含开机模板快速创建、批量开机与 Customer Support 工单）",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/core.test.js test/tickets.integration.test.js test/boot.integration.test.js",
+    "test:integration": "node --test test/tickets.integration.test.js test/boot.integration.test.js",
+    "test:boot": "node --test test/boot.integration.test.js"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "prod-account",
+    "name": "生产账号",
+    "email": "prod-admin@example.com",
+    "username": "prod-admin",
+    "token": "lumen-prod-a",
+    "scopes": null
+  },
+  {
+    "id": "test-account",
+    "name": "测试账号",
+    "email": "dev-ops@example.com",
+    "username": "dev-ops",
+    "token": "lumen-dev-b",
+    "scopes": null
+  },
+  {
+    "id": "global-account",
+    "name": "海外业务",
+    "email": "global-admin@example.com",
+    "username": "global-admin",
+    "token": "lumen-global-c",
+    "scopes": null
+  }
+]

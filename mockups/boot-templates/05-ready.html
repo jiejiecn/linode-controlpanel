@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600, initial-scale=1">
+<title>LUMEN · 开机完成</title>
+<link rel="stylesheet" href="boot.css">
+<link rel="stylesheet" href="progress.css">
+<style>
+  .ver.good { background: #e8f4ee; color: #196e54; }
+  .ver.good i { background: #1c946b; }
+  .jobs-card.done .pbar i { background: #1c946b; }
+  .job-side.done { background: linear-gradient(153deg, rgba(251, 254, 252, .95) 0%, rgba(237, 248, 242, .82) 100%); }
+  .job.done .jnum { background: #e8f4ee; color: #1a8060; }
+  .jnum .tick { font: 600 10px var(--sans); }
+  .job .jip .copyink { color: #8ea396; margin-left: 1px; display: inline-flex; }
+  .job .jip .copyink svg { width: 10px; height: 10px; }
+  .stages .st.done:last-child { color: #1b805f; }
+  .success-lines { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .success-lines span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px; background: rgba(17, 37, 29, .04); color: #587464; font: 500 7.6px var(--cn); white-space: nowrap; }
+  .success-lines span b { color: #1a775a; }
+  .side-foot-lock.ok { color: #577666; }
+  .side-foot-lock.ok .ico { color: #1a8060; }
+</style>
+</head>
+<body>
+<header class="tb">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span><span class="word">Linode</span><span class="badge">CONSOLE</span></div>
+  <nav class="tbnav"><span class="tb-link">概览</span><span class="tb-link">云主机<span class="n">24</span></span><span class="tb-link on">开机模板</span><span class="tb-link">负载均衡<span class="n">4</span></span><span class="tb-link">块存储<span class="n">6</span></span><span class="tb-link">Kubernetes<span class="n">3</span></span><span class="tb-link">镜像<span class="n">6</span></span><span class="tb-sep"></span><span class="tb-link">网络<svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span><span class="tb-link">运维<svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span><span class="tb-link">支持<svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span><span class="tb-link">费用<svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span></nav>
+  <span class="sp"></span>
+  <div class="tb-actions"><span class="tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>搜索资源<kbd>Ctrl K</kbd></span><span class="tb-cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2.5L5 13.3h6.2L10.8 21.5 19 10.7h-6.2z"/></svg>快速开机</span><span class="avatar">A</span></div>
+</header>
+
+<main class="wrap">
+  <div class="pagehead">
+    <span class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+    <div class="htitle"><div class="eyebrow"><i></i>COMPUTE<span class="sl">/</span><span class="cn">快速创建</span><span class="sl">/</span><span>BOOT JOB #1287 · COMPLETED</span></div><h1>开机完成</h1><p>5 台主机已在 东京 ap-northeast 就绪，并完成自动开机。</p></div>
+    <div class="headacts"><span class="ver good"><i></i>全部就绪 · 总耗时 52 秒</span><button class="btn ghost">再开一批</button><button class="btn primary">查看云主机<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="t"><span class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>创建成功</div><div class="v">5 / 5<small>台</small><small style="color:#1a775a">全部已就绪</small></div><div class="bar"><i style="width:100%;background:#1c946b"></i></div><div class="leg"><span>全部已通过 SSH 登录校验</span></div></div>
+    <div class="kpi"><div class="t"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>总耗时</div><div class="v">52<small>秒</small><small>从确认到可用</small></div><div class="bar"><i style="width:19%;background:#ffb18f"></i><i style="width:23%;background:#ff8a5e"></i><i style="width:25%;background:#2f9a79"></i><i style="width:33%;background:#1c946b"></i></div><div class="leg"><span><b style="background:#ff8a5e"></b>创建 / 凭据</span><span><b style="background:#1c946b"></b>开机 / 就绪</span></div></div>
+    <div class="kpi"><div class="t"><span class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span>已分配公网 IP</div><div class="v">5<small>个</small><small>.21 – .25</small></div><div class="bar"><i style="width:100%;background:#6c95af"></i></div><div class="leg"><span>东京区域 · IPv4</span><span>私网 10.0.1.12–16</span></div></div>
+    <div class="kpi"><div class="t"><span class="ic orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></span>失败与重试</div><div class="v">0<small>次</small><small style="color:#1a775a">一次成功</small></div><div class="bar"><i style="width:100%;background:#1c946b"></i></div><div class="leg"><span>5 台主机均通过幂等校验</span></div></div>
+  </div>
+
+  <div class="queue-grid">
+    <section class="jobs-card done">
+      <div class="jobs-head"><span class="hi" style="background:#1c946b;color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>批量创建与开机</h2><span class="sub">任务 #boot-1287 · 生产账号 · Web 生产</span><span class="r">全部完成 · <b>52.4s</b></span></div>
+      <div class="progressbar"><div class="pbar"><i style="width:100%"></i></div><div class="pt"><b>5 / 5</b> 已就绪 · 全部主机已完成自动开机</div></div>
+      <div class="job-list">
+        <div class="job done"><div class="job-top"><span class="jnum"><span class="tick">✓</span></span><span class="jname">web-prod-tyo-01</span><span class="jmeta">通用型 · 4 vCPU · 8 GB</span><span class="jip">203.0.113.21 <span class="copyink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span> <span class="sep">·</span> <span class="private">10.0.1.12</span></span><span class="pill ok"><i></i>已就绪</span></div><div class="stages"><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>创建实例</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>注入凭据</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>IP 与防火墙</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>自动开机</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>就绪 · 17 秒</span></div></div>
+        <div class="job done"><div class="job-top"><span class="jnum"><span class="tick">✓</span></span><span class="jname">web-prod-tyo-02</span><span class="jmeta">通用型 · 4 vCPU · 8 GB</span><span class="jip">203.0.113.22 <span class="copyink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span> <span class="sep">·</span> <span class="private">10.0.1.13</span></span><span class="pill ok"><i></i>已就绪</span></div><div class="stages"><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>创建实例</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>注入凭据</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>IP 与防火墙</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>自动开机</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>就绪 · 21 秒</span></div></div>
+        <div class="job done"><div class="job-top"><span class="jnum"><span class="tick">✓</span></span><span class="jname">web-prod-tyo-03</span><span class="jmeta">通用型 · 4 vCPU · 8 GB</span><span class="jip">203.0.113.23 <span class="copyink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span> <span class="sep">·</span> <span class="private">10.0.1.14</span></span><span class="pill ok"><i></i>已就绪</span></div><div class="stages"><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>创建实例</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>注入凭据</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>IP 与防火墙</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>自动开机</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>就绪 · 23 秒</span></div></div>
+        <div class="job done"><div class="job-top"><span class="jnum"><span class="tick">✓</span></span><span class="jname">web-prod-tyo-04</span><span class="jmeta">通用型 · 4 vCPU · 8 GB</span><span class="jip">203.0.113.24 <span class="copyink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span> <span class="sep">·</span> <span class="private">10.0.1.15</span></span><span class="pill ok"><i></i>已就绪</span></div><div class="stages"><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>创建实例</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>注入凭据</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>IP 与防火墙</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>自动开机</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>就绪 · 24 秒</span></div></div>
+        <div class="job done"><div class="job-top"><span class="jnum"><span class="tick">✓</span></span><span class="jname">web-prod-tyo-05</span><span class="jmeta">通用型 · 4 vCPU · 8 GB</span><span class="jip">203.0.113.25 <span class="copyink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span> <span class="sep">·</span> <span class="private">10.0.1.16</span></span><span class="pill ok"><i></i>已就绪</span></div><div class="stages"><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>创建实例</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>注入凭据</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>IP 与防火墙</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>自动开机</span><span class="sl done"></span><span class="st done"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>就绪 · 26 秒</span></div></div>
+      </div>
+      <div class="jobs-foot"><span class="l"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>5 台主机均已注入 SSH 密钥、绑定 web-public 防火墙并完成 cloud-init。</span><span>已写入「操作日志」</span></div>
+    </section>
+
+    <aside class="job-side done">
+      <div class="side-kicker"><b>开机结果</b><span>JOB #BOOT-1287</span></div>
+      <div class="progress-hero">
+        <div class="ring" style="background:conic-gradient(#1c946b 0 100%, #deebe4 0 100%)"><div class="rc"><b>5/5</b><span>已就绪</span></div></div>
+        <div class="pg-copy"><b>全部主机已就绪</b><p>5 台主机已在东京 ap-northeast 完成创建与自动开机，可以直接使用。</p><span class="eta" style="background:#e8f4ee;color:#166f54"><i style="background:#1c946b"></i>总耗时 52 秒 · 一次成功</span></div>
+      </div>
+      <div class="job-tpl"><span class="os debian">D</span><div><h2>Web 生产</h2><p>Debian 12 · Nginx，对外提供 HTTP(S) 的生产主机</p></div></div>
+      <div class="side-rows">
+        <div class="srow"><span class="k">配置</span><span class="v">通用型 <small>4 vCPU · 8 GB · 160 GB</small></span><span class="r">× 5</span></div>
+        <div class="srow"><span class="k">区域</span><span class="v">东京 <small>ap-northeast · 24 ms</small></span><span class="r">READY</span></div>
+        <div class="srow"><span class="k">主机</span><span class="v mono" style="font-size:8.2px">web-prod-tyo-01 … 05</span><span class="r">5 台</span></div>
+        <div class="srow"><span class="k">公网 IP</span><span class="v mono" style="font-size:8.2px">203.0.113.21 – 203.0.113.25</span></div>
+        <div class="srow"><span class="k">账号</span><span class="v">生产账号 <small>· 凭据已校验</small></span><span class="r">LIVE</span></div>
+      </div>
+      <div class="side-access">
+        <div class="line"><span class="dot"></span><b>SSH ops-team + deploy-bot</b><small>· 禁用 root 密码登录</small></div>
+        <div class="line"><span class="dot"></span><b>公网 IPv4 + 私网</b><small>· prod-vpc / web</small></div>
+        <div class="line"><span class="dot"></span><b>web-public</b><small>· 443 / 80 / 办公网 SSH</small></div>
+        <div class="line"><span class="dot"></span><b>cloud-init</b><small>· nginx-ready · /healthz 正常</small></div>
+      </div>
+      <div class="side-foot-lock ok"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>5 台主机已出现在「云主机」列表；公网 IPv4 与 SSH 密钥已生效，可直接登录。</span></div>
+      <div class="side-actions">
+        <button class="side-primary">查看这 5 台云主机<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="side-secondary">用同一模板再开一批 <span style="opacity:.5">→</span></button>
+        <div class="side-small">创建记录已保存 · 随时可以再次使用这套模板</div>
+      </div>
+    </aside>
+  </div>
+  <div class="footnote"><span>全部 5 台主机已通过开机校验；凭据已加密保存，可在主机详情中查看或轮换。</span><span class="mono">LUMEN · BOOT JOB / COMPLETED</span></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# runtime data: account tokens, admin auth, templates, boot jobs, encryption key
+server/data/
+test/tmp/
+test/.tmp/
+
+# local environment and logs
+.env
+.env.*
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editors / operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

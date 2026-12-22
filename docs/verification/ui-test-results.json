@@ -1,0 +1,180 @@
+{
+  "results": [
+    {
+      "name": "overview shows ticket status strip",
+      "ok": true,
+      "extra": "待处理 2 新提交，等待支持团队响应 | 处理中 3 正在跟进的工单 | 已关闭 5 已解决并归档"
+    },
+    {
+      "name": "overview has quick entry to all tickets",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "overview pending stat jumps to filtered tickets",
+      "ok": true,
+      "extra": "items=2"
+    },
+    {
+      "name": "preset status filter is 待处理",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "all tickets visible",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "clicking a ticket loads its conversation",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "clicking a ticket loads its conversation",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "support replies are labelled",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "reply button enabled after typing",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "reply appears in conversation",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "sent reply is on the user side with the right text",
+      "ok": true,
+      "extra": "浏览器端验证回复：已确认，感谢补充说明。"
+    },
+    {
+      "name": "new ticket modal opens",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "create ticket button enabled after filling the form",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "create ticket closes modal, reloads list and selects the new ticket",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "ticket count increased to 11",
+      "ok": true,
+      "extra": "11 / 11 个"
+    },
+    {
+      "name": "new ticket shows new status and submitted description",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "closed ticket is read-only",
+      "ok": true,
+      "extra": "这张工单已关闭，无法继续回复；如有新问题，请创建一张新工单。"
+    },
+    {
+      "name": "keyword search filters the ticket list",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "network dropdown opens",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "network dropdown lists VPC / firewall / placement group",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "dropdown item navigates to VPC page",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "instances detail drawer opens",
+      "ok": true,
+      "extra": "web-prod-01"
+    },
+    {
+      "name": "instances drawer does not overflow horizontally",
+      "ok": true,
+      "extra": "{\"drawer\":[1080,1600,68,1000],\"scrollW\":519,\"clientW\":519,\"scrollH\":1031,\"clientH\":755}"
+    },
+    {
+      "name": "nodebalancers detail drawer opens",
+      "ok": true,
+      "extra": "lb-web-prod"
+    },
+    {
+      "name": "nodebalancers drawer does not overflow horizontally",
+      "ok": true,
+      "extra": "{\"drawer\":[1080,1600,68,1000],\"scrollW\":519,\"clientW\":519,\"scrollH\":743,\"clientH\":743}"
+    },
+    {
+      "name": "vpcs detail page opens from list",
+      "ok": true,
+      "extra": "prod-vpc"
+    },
+    {
+      "name": "vpcs detail page has no horizontal overflow",
+      "ok": true,
+      "extra": "{\"w\":1600,\"mainW\":1600,\"bodyW\":1600,\"title\":\"prod-vpc\"}"
+    },
+    {
+      "name": "lke detail page opens from list",
+      "ok": true,
+      "extra": "prod-k8s"
+    },
+    {
+      "name": "lke detail page has no horizontal overflow",
+      "ok": true,
+      "extra": "{\"w\":1600,\"mainW\":1600,\"bodyW\":1600,\"title\":\"prod-k8s\"}"
+    },
+    {
+      "name": "firewalls detail page opens from list",
+      "ok": true,
+      "extra": "web-public"
+    },
+    {
+      "name": "firewalls detail page has no horizontal overflow",
+      "ok": true,
+      "extra": "{\"w\":1600,\"mainW\":1600,\"bodyW\":1600,\"title\":\"web-public\"}"
+    },
+    {
+      "name": "placementgroups detail page opens from list",
+      "ok": true,
+      "extra": "web-anti-affinity"
+    },
+    {
+      "name": "placementgroups detail page has no horizontal overflow",
+      "ok": true,
+      "extra": "{\"w\":1600,\"mainW\":1600,\"bodyW\":1600,\"title\":\"web-anti-affinity\"}"
+    },
+    {
+      "name": "accounts & tokens modal opens",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "no runtime exceptions or console errors during UI flows",
+      "ok": true,
+      "extra": ""
+    }
+  ],
+  "pageErrors": []
+}

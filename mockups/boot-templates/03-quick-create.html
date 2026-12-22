@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600, initial-scale=1">
+<title>LUMEN · 快速创建主机</title>
+<link rel="stylesheet" href="boot.css">
+<style>
+  .pagehead { min-height: 96px; padding: 17px 0 10px; }
+  .head-badge { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 99px; border: 1px solid rgba(17, 37, 29, .09); background: rgba(255, 255, 255, .54); color: #5a7767; font: 500 8.7px var(--cn); white-space: nowrap; }
+  .head-badge .dot { width: 5px; height: 5px; border-radius: 50%; background: #ff5c29; }
+  .create-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 448px; gap: 14px; align-items: stretch; }
+  .flow { display: flex; flex-direction: column; gap: 11px; min-width: 0; min-height: 0; }
+  .step-panel { padding: 18px 19px 17px; display: flex; flex-direction: column; justify-content: center; border-radius: 21px; border: 1px solid rgba(255, 255, 255, .82); background: linear-gradient(150deg, rgba(255, 255, 255, .88) 0%, rgba(255, 255, 255, .56) 100%); -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1); box-shadow: 0 0 0 1px rgba(17, 37, 29, .06), 0 18px 34px -32px rgba(20, 41, 31, .4); min-width: 0; flex: 1; }
+  .stephead { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; min-width: 0; white-space: nowrap; }
+  .stepno { display: inline-grid; place-items: center; width: 25px; height: 24px; border-radius: 8px; background: #14291f; color: #ff8b62; font: 500 8px var(--mono); flex: none; }
+  .stephead h2 { margin: 0; color: #183727; font: 600 12px var(--cn); letter-spacing: .03px; }
+  .stephead .desc { color: #7d9688; font: 400 8.7px var(--cn); }
+  .stephead .rightlink { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: #2c6f59; font: 500 8.7px var(--cn); white-space: nowrap; }
+  .stephead .rightlink svg { width: 10px; height: 10px; }
+  .step-dot { display: inline-flex; gap: 3px; margin-left: 3px; }
+  .step-dot i { width: 4px; height: 4px; border-radius: 50%; background: #cddbd3; display: block; }
+  .step-dot i:first-child { background: #14291f; }
+
+  /* 01 templates */
+  .tpl-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tp { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 12px 12px 11px; border-radius: 14px; border: 1px solid rgba(17, 37, 29, .075); background: rgba(255, 255, 255, .44); }
+  .tp .toprow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .tp .os { width: 35px; height: 35px; border-radius: 10px; font-size: 15px; }
+  .tp .tp-copy { min-width: 0; flex: 1; }
+  .tp b { display: block; color: #264735; font: 600 11px/1.4 var(--cn); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tp .os-sub { display: block; color: #81988b; font: 400 8.2px/1.45 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tp .tp-meta { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: #7c9587; font: 400 8.2px var(--cn); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tp .tp-meta .sep { opacity: .4; }
+  .tp .checkdot { display: none; position: absolute; right: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: #ff5c29; color: #fff; place-items: center; }
+  .tp .checkdot svg { width: 9px; height: 9px; }
+  .tp.on { border-color: #14291f; background: #14291f; box-shadow: 0 10px 22px -16px rgba(17, 38, 28, .72); }
+  .tp.on b { color: #f8fbf9; }
+  .tp.on .os-sub, .tp.on .tp-meta { color: rgba(232, 245, 238, .64); }
+  .tp.on .checkdot { display: grid; }
+  .tp.on .os.debian { background: rgba(255, 255, 255, .12); color: #ff9871; }
+  .tp.on .os.ubuntu { background: rgba(255, 255, 255, .12); color: #ffad7c; }
+  .tp.on .os.rocky { background: rgba(255, 255, 255, .12); color: #8fd1b8; }
+
+  /* 02 configuration */
+  .cfg-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .cfg { position: relative; min-width: 0; padding: 12px 13px 13px; border-radius: 14px; border: 1px solid rgba(17, 37, 29, .075); background: rgba(255, 255, 255, .44); }
+  .cfg .cline { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .cfg .cname { color: #274735; font: 600 9.3px var(--cn); }
+  .cfg .rec { padding: 2px 5px; border-radius: 4px; background: #fff0e6; color: #b45025; font: 500 7px var(--cn); }
+  .cfg .spec { display: flex; align-items: baseline; gap: 4px; margin-top: 8px; color: #173324; font: 500 17px/1.1 var(--sans); letter-spacing: -.4px; white-space: nowrap; }
+  .cfg .spec small { color: #748d7e; font: 500 8.2px var(--cn); letter-spacing: 0; }
+  .cfg .detail { margin-top: 6px; color: #81988b; font: 400 8px var(--cn); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cfg .cfg-radio { position: absolute; right: 8px; top: 9px; width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(17, 37, 29, .2); background: rgba(255, 255, 255, .5); }
+  .cfg.on { background: #14291f; border-color: #14291f; box-shadow: 0 10px 22px -16px rgba(17, 38, 28, .72); }
+  .cfg.on .cname { color: #f8fbf9; }
+  .cfg.on .rec { background: rgba(255, 130, 86, .18); color: #ffb18f; }
+  .cfg.on .spec { color: #f8fbf9; }
+  .cfg.on .spec small, .cfg.on .detail { color: rgba(232, 245, 238, .6); }
+  .cfg.on .cfg-radio { border-color: #ff8158; background: #ff8158; box-shadow: inset 0 0 0 2px #14291f; }
+  .cfg.custom { border-style: dashed; background: rgba(255, 255, 255, .27); }
+  .cfg.custom .spec { font: 500 12px var(--sans); letter-spacing: -.1px; }
+  .cfg.custom .cfg-radio { display: none; }
+
+  /* 03 region */
+  .regionpick { display: block; }
+  .regions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .rg { position: relative; min-width: 0; padding: 11px 11px 11px; border-radius: 13px; border: 1px solid rgba(17, 37, 29, .075); background: rgba(255, 255, 255, .42); }
+  .rg .rgtop { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .rg b { color: #2a4a38; font: 600 10px var(--cn); }
+  .rg .code { color: #8a9f93; font: 500 7.3px var(--mono); margin-left: auto; }
+  .rg .rglat { display: flex; align-items: center; gap: 4px; margin-top: 8px; color: #7c9587; font: 400 8px var(--cn); white-space: nowrap; }
+  .rg .rglat .stock { color: #1b7d5f; }
+  .rg .rad { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid rgba(17, 37, 29, .21); flex: none; }
+  .rg.on { border-color: #14291f; box-shadow: 0 0 0 1px #14291f, 0 8px 16px -15px rgba(17, 38, 28, .5); background: rgba(255, 255, 255, .84); }
+  .rg.on .rad { border-color: #ff6b3c; background: #ff6b3c; box-shadow: inset 0 0 0 2px #fff; }
+
+  /* auto pipeline strip */
+  .auto-strip { flex: 1; padding: 15px 18px 14px; display: flex; flex-direction: column; justify-content: center; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .8); background: linear-gradient(150deg, rgba(246, 252, 248, .82), rgba(232, 244, 237, .58)); box-shadow: 0 0 0 1px rgba(17, 37, 29, .055), 0 18px 34px -34px rgba(20, 41, 31, .35); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+  .auto-head { display: flex; align-items: center; gap: 6px; color: #426251; font: 400 8.6px var(--cn); margin-bottom: 12px; white-space: nowrap; }
+  .auto-head .bolt { width: 19px; height: 19px; border-radius: 6px; display: grid; place-items: center; background: #14291f; color: #ff8c62; flex: none; }
+  .auto-head .bolt svg { width: 11px; height: 11px; }
+  .auto-head b { color: #1f3f2e; font-weight: 600; }
+  .auto-head .r { margin-left: auto; color: #88a094; font: 400 7.8px var(--cn); }
+  .autosteps { display: flex; align-items: stretch; gap: 0; }
+  .astep { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 11px 11px; border-radius: 11px; border: 1px solid rgba(17, 37, 29, .07); background: rgba(255, 255, 255, .46); }
+  .astep .an { width: 21px; height: 21px; border-radius: 7px; display: grid; place-items: center; flex: none; background: rgba(17, 37, 29, .055); color: #567665; font: 500 7.7px var(--mono); }
+  .astep b { display: block; color: #284b39; font: 600 8.5px var(--cn); white-space: nowrap; }
+  .astep small { display: block; color: #8a9f93; font: 400 7.2px var(--cn); white-space: nowrap; }
+  .astep.final { background: #14291f; border-color: #14291f; flex: 1.12; }
+  .astep.final .an { background: rgba(255, 132, 87, .18); color: #ff9c77; }
+  .astep.final b { color: #f8fbf9; }
+  .astep.final small { color: rgba(233, 246, 238, .58); }
+  .aarrow { width: 18px; display: grid; place-items: center; flex: none; color: #a4b8ac; font: 400 13px var(--sans); }
+  .auto-foot { display: flex; align-items: center; gap: 5px; margin-top: 8px; color: #758e80; font: 400 7.9px var(--cn); white-space: nowrap; }
+  .auto-foot .ico { width: 11px; height: 11px; color: #7a9686; }
+  .auto-trust { display: flex; align-items: center; gap: 18px; margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(17, 37, 29, .07); color: #6f8b7a; font: 400 8px var(--cn); white-space: nowrap; }
+  .auto-trust span { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-trust i { width: 13px; height: 13px; border-radius: 50%; background: #e1f0e8; color: #1b7d5f; display: inline-grid; place-items: center; font: 600 7px var(--sans); font-style: normal; }
+
+  /* checkout */
+  .checkout { position: relative; display: flex; flex-direction: column; min-height: 0; padding: 17px 19px 14px; border-radius: 23px; border: 1px solid rgba(255, 255, 255, .9); background: linear-gradient(153deg, rgba(252, 254, 252, .94) 0%, rgba(241, 249, 244, .8) 100%); -webkit-backdrop-filter: blur(26px) saturate(1.12); backdrop-filter: blur(26px) saturate(1.12); box-shadow: 0 0 0 1px rgba(17, 37, 29, .065), 0 26px 48px -38px rgba(20, 41, 31, .48); overflow: hidden; }
+  .checkout:before { content: ""; position: absolute; left: 19px; right: 19px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 125, 78, .75), transparent); }
+  .co-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 11px; border-bottom: 1px solid rgba(17, 37, 29, .075); white-space: nowrap; }
+  .co-head b { color: #183727; font: 600 11.5px var(--cn); }
+  .co-head .ready { display: inline-flex; align-items: center; gap: 5px; color: #7b9486; font: 500 7.3px var(--mono); letter-spacing: 1px; }
+  .co-head .ready i { width: 4px; height: 4px; border-radius: 50%; background: #1c946b; }
+  .co-tpl { display: flex; align-items: center; gap: 10px; padding: 13px 0 10px; }
+  .co-tpl .os { width: 40px; height: 40px; border-radius: 12px; font-size: 18px; }
+  .co-tpl .copy { flex: 1; min-width: 0; }
+  .co-tpl small { display: block; color: #8a9f93; font: 500 7px var(--mono); letter-spacing: .6px; margin-bottom: 1px; }
+  .co-tpl h2 { display: inline; margin: 0; color: #11251b; font: 600 20px/1.3 var(--cn); letter-spacing: -.25px; }
+  .co-tpl p { margin: 1px 0 0; color: #758e80; font: 400 8.6px/1.5 var(--cn); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .co-tpl .tag { min-height: 19px; padding: 2px 6px; font-size: 7.8px; flex: none; }
+  .co-acct { display: flex; align-items: center; gap: 6px; padding: 6px 9px; margin-bottom: 1px; border-radius: 9px; background: rgba(17, 37, 29, .035); color: #7d9688; font: 400 8px var(--sans); white-space: nowrap; }
+  .co-acct .acct { color: #3e5c4c; }
+  .co-acct .ok { margin-left: auto; color: #1b7c5f; font: 500 7.7px var(--cn); }
+  .co-recipe { padding: 8px 0 0; }
+  .corow { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 7px 0; border-bottom: 1px solid rgba(17, 37, 29, .065); white-space: nowrap; }
+  .corow .no { width: 19px; flex: none; color: #9aafa3; font: 500 7.1px var(--mono); }
+  .corow .cl { width: 38px; flex: none; color: #80988a; font: 500 8.2px var(--cn); }
+  .corow b { color: #264735; font: 600 9.5px var(--cn); }
+  .corow b small { color: #7b9486; font: 500 7.3px var(--mono); margin-left: 4px; }
+  .corow em { margin-left: auto; color: #7f9789; font: 400 8.2px var(--sans); font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+  .corow em .o { color: #b9592d; font-family: var(--cn); font-weight: 500; }
+  .corow:last-child { border-bottom: 0; }
+  .co-qtyrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 51px; margin: 1px 0 2px; padding: 7px 10px 7px 12px; border-radius: 13px; border: 1px solid rgba(17, 37, 29, .09); background: rgba(255, 255, 255, .62); box-shadow: 0 8px 18px -20px rgba(17, 38, 28, .42); white-space: nowrap; }
+  .co-qtyrow .qcp { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .co-qtyrow .qcp b { color: #264735; font: 600 9.8px var(--cn); letter-spacing: .02px; }
+  .co-qtyrow .qcp small { color: #8a9f93; font: 400 7.6px var(--cn); }
+  .co-qtyctrl { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .co-qbtn { display: grid; place-items: center; width: 27px; height: 27px; padding: 0; border-radius: 8px; border: 1px solid #14291f; background: #14291f; color: #f8fbf9; font: 500 16px/1 var(--sans); flex: none; }
+  .co-qbtn.minus { background: rgba(255, 255, 255, .7); color: #234333; border-color: rgba(17, 37, 29, .16); }
+  .co-qnum { min-width: 35px; text-align: center; color: #11251b; font: 500 23px/1 var(--sans); letter-spacing: -.6px; }
+  .co-qnum small { margin-left: 2px; color: #7b9487; font: 400 8px var(--cn); letter-spacing: 0; }
+  .co-qrange { display: inline-flex; align-items: center; height: 19px; margin-left: 1px; padding: 0 5px; border-radius: 5px; background: rgba(17, 37, 29, .045); color: #839a8d; font: 500 6.8px var(--mono); letter-spacing: .05px; }
+  .co-access { padding: 9px 0 8px; display: flex; flex-direction: column; gap: 5px; }
+  .capline { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; min-width: 0; }
+  .capline .k { width: 38px; flex: none; color: #8a9f93; font: 400 7.8px var(--cn); }
+  .capline .v { color: #496858; font: 500 8.3px var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .capline .v small { color: #889e92; font: 400 7.9px var(--cn); }
+  .co-naming { padding-top: 9px; border-top: 1px solid rgba(17, 37, 29, .07); }
+  .co-naming .field-label { margin-bottom: 4px; }
+  .co-naming .field-label label { font-size: 8.3px; color: #6e897b; }
+  .co-naming .field-label span { color: #93a69b; font: 500 7px var(--mono); letter-spacing: .6px; }
+  .naming { display: flex; align-items: center; height: 33px; padding: 0 9px; border: 1px solid rgba(17, 37, 29, .1); border-radius: 10px; background: rgba(255, 255, 255, .65); color: #274737; font: 500 9px var(--mono); gap: 0; white-space: nowrap; }
+  .naming .brace { color: #bd572c; }
+  .naming .count { margin-left: auto; color: #7f9789; font: 400 7.8px var(--cn); }
+  .co-names { margin-top: 5px; color: #8a9f93; font: 400 7.6px var(--mono); letter-spacing: -.15px; white-space: nowrap; }
+  .co-checks { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgba(17, 37, 29, .07); }
+  .cocheck { display: flex; flex-direction: column; gap: 2px; padding: 8px 9px; border-radius: 10px; border: 1px solid rgba(17, 37, 29, .065); background: rgba(255, 255, 255, .42); white-space: nowrap; }
+  .cocheck b { display: flex; align-items: center; gap: 4px; color: #355645; font: 600 8.1px var(--cn); }
+  .cocheck b i { width: 11px; height: 11px; border-radius: 50%; background: #e3f1ea; color: #1b7e60; display: inline-grid; place-items: center; font: 600 6.4px var(--sans); font-style: normal; }
+  .cocheck small { color: #8a9f93; font: 400 7.2px/1.4 var(--cn); }
+  .co-preview { margin-top: 10px; }
+  .co-preview .field-label { margin-bottom: 4px; }
+  .co-preview .field-label label { color: #6e897b; font-size: 8.3px; }
+  .co-preview .field-label span { color: #93a69b; font: 500 7px var(--mono); letter-spacing: .6px; }
+  .hostlist { border: 1px solid rgba(17, 37, 29, .07); border-radius: 10px; background: rgba(255, 255, 255, .42); padding: 1px 9px; }
+  .hrow { display: flex; align-items: center; gap: 7px; height: 23px; border-bottom: 1px solid rgba(17, 37, 29, .055); white-space: nowrap; }
+  .hrow:last-child { border-bottom: 0; }
+  .hrow .hi { color: #9aafa3; font: 500 6.8px var(--mono); width: 16px; flex: none; }
+  .hrow .hn { color: #345444; font: 500 8.4px var(--mono); letter-spacing: -.15px; }
+  .hrow .hs { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: #81998b; font: 400 7.5px var(--cn); }
+  .hrow .hs i { width: 4px; height: 4px; border-radius: 50%; background: #a8bdb1; }
+  .co-cost { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 11px; border-top: 1px solid rgba(17, 37, 29, .075); white-space: nowrap; }
+  .co-cost small { display: block; color: #81998b; font: 500 8px var(--cn); margin-bottom: 1px; }
+  .co-cost b { color: #11251b; font: 500 25px/1.1 var(--sans); letter-spacing: -.7px; }
+  .co-cost b span { color: #7d9588; font: 400 8.5px var(--cn); letter-spacing: 0; margin-left: 2px; }
+  .co-cost .side { color: #849b8e; font: 400 7.6px/1.6 var(--cn); text-align: right; }
+  .co-cta { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 43px; margin-top: 10px; border-radius: 99px; background: #14291f; color: #f8fbf9; font: 600 11px var(--cn); box-shadow: 0 12px 24px -16px rgba(17, 41, 29, .8); }
+  .co-cta svg { width: 13px; height: 13px; color: #ff8c62; }
+  .co-cta .arrow { color: #fff; opacity: .8; margin-left: 1px; }
+  .co-foot { margin-top: 7px; text-align: center; color: #839b8e; font: 400 8px var(--cn); }
+  .footnote { padding-top: 9px; }
+  @media (prefers-reduced-motion: no-preference) { .tp, .cfg, .rg { transition: all .15s; } }
+</style>
+</head>
+<body>
+<header class="tb">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span><span class="word">Linode</span><span class="badge">CONSOLE</span></div>
+  <nav class="tbnav"><span class="tb-link">概览</span><span class="tb-link">云主机<span class="n">24</span></span><span class="tb-link on">开机模板</span><span class="tb-link">负载均衡<span class="n">4</span></span><span class="tb-link">块存储<span class="n">6</span></span><span class="tb-link">Kubernetes<span class="n">3</span></span><span class="tb-link">镜像<span class="n">6</span></span><span class="tb-sep"></span><span class="tb-link">网络<svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span><span class="tb-link">运维<svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span><span class="tb-link">支持<svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span><span class="tb-link">费用<svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span></nav>
+  <span class="sp"></span>
+  <div class="tb-actions"><span class="tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>搜索资源<kbd>Ctrl K</kbd></span><span class="tb-cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2.5L5 13.3h6.2L10.8 21.5 19 10.7h-6.2z"/></svg>快速开机</span><span class="avatar">A</span></div>
+</header>
+
+<main class="wrap">
+  <div class="pagehead">
+    <div class="htitle"><div class="eyebrow"><i></i>COMPUTE<span class="sl">/</span><span class="cn">快速创建</span><span class="sl">/</span><span>QUICK PROVISION</span></div><h1>快速创建主机</h1><p>选一套开机模板，确认配置和区域，在右侧调整开机数量；一次确认，自动开机。</p></div>
+    <div class="headacts"><span class="head-badge"><span class="dot"></span>快速模式 · 无需逐台配置</span><span class="ver"><i></i>1 次确认 · 5 台开机</span></div>
+  </div>
+
+  <div class="create-grid">
+    <div class="flow">
+      <section class="step-panel">
+        <div class="stephead"><span class="stepno">01</span><h2>选择开机模板</h2><span class="desc">模板已经封装了 OS、登录方式、IP 策略、防火墙与初始化</span><span class="rightlink">管理模板<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        <div class="tpl-pick">
+          <div class="tp on"><span class="checkdot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="toprow"><span class="os debian">D</span><div class="tp-copy"><b>Web 生产</b><span class="os-sub">Debian 12 · Nginx 就绪</span></div></div><div class="tp-meta"><span>SSH ops-team</span><span class="sep">·</span><span>公网 + 私网</span></div></div>
+          <div class="tp"><div class="toprow"><span class="os ubuntu">U</span><div class="tp-copy"><b>Docker 主机</b><span class="os-sub">Ubuntu 24.04 LTS</span></div></div><div class="tp-meta"><span>SSH ops-team</span><span class="sep">·</span><span>公网 + 私网</span></div></div>
+          <div class="tp"><div class="toprow"><span class="os rocky">R</span><div class="tp-copy"><b>内网服务</b><span class="os-sub">Rocky Linux 9</span></div></div><div class="tp-meta"><span>SSH ops-team</span><span class="sep">·</span><span>仅私网 VPC</span></div></div>
+          <div class="tp"><div class="toprow"><span class="os ubuntu">U</span><div class="tp-copy"><b>CI Runner</b><span class="os-sub">Ubuntu 22.04 LTS</span></div></div><div class="tp-meta"><span>SSH dev-ops</span><span class="sep">·</span><span>公网 IPv4</span></div></div>
+        </div>
+      </section>
+
+      <section class="step-panel">
+        <div class="stephead"><span class="stepno">02</span><h2>选择配置</h2><span class="desc">硬件规格与磁盘容量；同一模板可以搭配不同配置</span><span class="rightlink">自定义配置<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        <div class="cfg-pick">
+          <div class="cfg"><span class="cfg-radio"></span><div class="cline"><span class="cname">基础型</span></div><div class="spec">2 <small>vCPU</small> · 4 <small>GB</small></div><div class="detail">80 GB NVMe · 4 TB 流量</div></div>
+          <div class="cfg on"><span class="cfg-radio"></span><div class="cline"><span class="cname">通用型</span><span class="rec">推荐 · Web</span></div><div class="spec">4 <small>vCPU</small> · 8 <small>GB</small></div><div class="detail">160 GB NVMe · 6 TB 流量 · $58/月</div></div>
+          <div class="cfg"><span class="cfg-radio"></span><div class="cline"><span class="cname">性能型</span></div><div class="spec">8 <small>vCPU</small> · 16 <small>GB</small></div><div class="detail">320 GB NVMe · 10 TB 流量</div></div>
+          <div class="cfg custom"><div class="cline"><span class="cname">自定义</span></div><div class="spec">自由设定</div><div class="detail">vCPU / 内存 / 磁盘 / 流量</div></div>
+        </div>
+      </section>
+
+      <section class="step-panel">
+        <div class="stephead"><span class="stepno">03</span><h2>选择区域</h2><span class="desc">区域决定延迟与库存；每台主机将在所选区域按顺序自动编号</span></div>
+        <div class="regionpick">
+          <div class="regions">
+            <div class="rg on"><div class="rgtop"><span class="rad"></span><b>东京</b><span class="code">ap-northeast</span></div><div class="rglat"><span>24 ms</span><span>·</span><span class="stock">库存充足</span></div></div>
+            <div class="rg"><div class="rgtop"><span class="rad"></span><b>新加坡</b><span class="code">ap-south</span></div><div class="rglat"><span>38 ms</span><span>·</span><span class="stock">库存充足</span></div></div>
+            <div class="rg"><div class="rgtop"><span class="rad"></span><b>法兰克福</b><span class="code">eu-central</span></div><div class="rglat"><span>142 ms</span><span>·</span><span class="stock">库存充足</span></div></div>
+            <div class="rg"><div class="rgtop"><span class="rad"></span><b>纽瓦克</b><span class="code">us-east</span></div><div class="rglat"><span>168 ms</span><span>·</span><span class="stock">库存充足</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="auto-strip">
+        <div class="auto-head"><span class="bolt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2.5L5 13.3h6.2L10.8 21.5 19 10.7h-6.2z"/></svg></span><span><b>一次确认，剩下交给 LUMEN。</b> 不用逐台选镜像，也不需要创建后再手动 Boot。</span><span class="r">模板的 5 类组件会自动应用到每一台</span></div>
+        <div class="autosteps">
+          <div class="astep"><span class="an">1</span><div><b>创建实例</b><small>配置 × 5 台</small></div></div><span class="aarrow">→</span>
+          <div class="astep"><span class="an">2</span><div><b>注入访问凭据</b><small>SSH 密钥</small></div></div><span class="aarrow">→</span>
+          <div class="astep"><span class="an">3</span><div><b>分配 IP 与防火墙</b><small>公网 + 私网</small></div></div><span class="aarrow">→</span>
+          <div class="astep"><span class="an">4</span><div><b>自动开机</b><small>执行 cloud-init</small></div></div><span class="aarrow">→</span>
+          <div class="astep final"><span class="an">✓</span><div><b>就绪可用</b><small>直接 SSH 登录</small></div></div>
+        </div>
+        <div class="auto-foot"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>每台主机会自动带上 <span class="mono" style="font-size:7.4px">role:web</span> 与 <span class="mono" style="font-size:7.4px">managed:lumen</span> 标签；创建记录写入操作日志。</div>
+        <div class="auto-trust"><span><i>✓</i>凭据加密传输</span><span><i>✓</i>cloud-init 幂等执行</span><span><i>✓</i>失败可单台重试</span><span><i>✓</i>完整写入操作日志</span></div>
+      </section>
+    </div>
+
+    <aside class="checkout">
+      <div class="co-head"><b>本次开机</b><span class="ready"><i></i>READY TO LAUNCH</span></div>
+      <div class="co-tpl"><span class="os debian">D</span><div class="copy"><small>开机模板 / BOOT TEMPLATE</small><h2>Web 生产</h2><p>Debian 12 · Nginx，对外提供 HTTP(S) 的生产主机</p></div><span class="tag orange">预制</span></div>
+      <div class="co-acct"><span class="acct prod"><i></i>生产账号</span><span>·</span><span>prod-admin@example.com</span><span class="ok">✓ 凭据与权限已校验</span></div>
+      <div class="co-recipe">
+        <div class="corow"><span class="no">01</span><span class="cl">配置</span><b>通用型</b><em>4 vCPU · 8 GB · 160 GB NVMe</em></div>
+        <div class="corow"><span class="no">02</span><span class="cl">区域</span><b>东京 <small>ap-northeast</small></b><em>24 ms · 库存充足</em></div>
+      </div>
+      <div class="co-qtyrow">
+        <div class="qcp"><b>开机数量</b><small>范围 1–10 台 · 自动并发开机</small></div>
+        <div class="co-qtyctrl"><span class="co-qbtn minus">−</span><span class="co-qnum">5<small>台</small></span><span class="co-qbtn plus">＋</span><span class="co-qrange">1–10</span></div>
+      </div>
+      <div class="co-access">
+        <div class="capline"><span class="k">访问</span><span class="v">SSH ops-team + deploy-bot <small>· 禁用 root 密码登录</small></span></div>
+        <div class="capline"><span class="k">网络</span><span class="v">公网 IPv4 + 私网 10.0.1.0/24 <small>· prod-vpc / web</small></span></div>
+        <div class="capline"><span class="k">防火墙</span><span class="v">web-public <small>· 443 / 80 / 办公网 SSH</small></span></div>
+      </div>
+      <div class="co-naming">
+        <div class="field-label"><label>命名规则</label><span>EDITABLE</span></div>
+        <div class="naming"><span>web-prod-tyo-</span><span class="brace">{n:02}</span><span class="count">自动编号</span></div>
+        <div class="co-names">web-prod-tyo-01 · web-prod-tyo-02 · web-prod-tyo-03 · web-prod-tyo-04 · web-prod-tyo-05</div>
+      </div>
+      <div class="co-checks">
+        <div class="cocheck"><b><i>✓</i>配额足够</b><small>本次 5 台 · 配额充足</small></div>
+        <div class="cocheck"><b><i>✓</i>库存充足</b><small>ap-northeast 东京</small></div>
+        <div class="cocheck"><b><i>✓</i>名称唯一</b><small>5 个名称无冲突</small></div>
+      </div>
+      <div class="co-preview">
+        <div class="field-label"><label>即将创建</label><span>5 HOSTS · QUEUED</span></div>
+        <div class="hostlist">
+          <div class="hrow"><span class="hi">01</span><span class="hn">web-prod-tyo-01</span><span class="hs"><i></i>公网 IPv4 待分配</span></div>
+          <div class="hrow"><span class="hi">02</span><span class="hn">web-prod-tyo-02</span><span class="hs"><i></i>公网 IPv4 待分配</span></div>
+          <div class="hrow"><span class="hi">03</span><span class="hn">web-prod-tyo-03</span><span class="hs"><i></i>公网 IPv4 待分配</span></div>
+          <div class="hrow"><span class="hi">04</span><span class="hn">web-prod-tyo-04</span><span class="hs"><i></i>公网 IPv4 待分配</span></div>
+          <div class="hrow"><span class="hi">05</span><span class="hn">web-prod-tyo-05</span><span class="hs"><i></i>公网 IPv4 待分配</span></div>
+        </div>
+      </div>
+      <div class="co-cost"><div><small>估算费用 · 按 5 台计算</small><b>$290<span>/ 月</span></b></div><div class="side">通用型 $58 / 台 / 月<br>按小时计费，可随时释放</div></div>
+      <button class="co-cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2.5L5 13.3h6.2L10.8 21.5 19 10.7h-6.2z"/></svg>创建并开机 5 台<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <div class="co-foot">创建即开机，无需再手动 Boot · 完成后自动出现在<u style="text-underline-offset:2px">云主机</u>列表</div>
+    </aside>
+  </div>
+  <div class="footnote"><span>效果示意中的配置、费用与延迟为演示数据；真实创建前会再次确认库存与配额，估算以实际账单为准。</span><span class="mono">LUMEN · QUICK PROVISION / DEC 2026</span></div>
+</main>
+</body>
+</html>
