@@ -16,7 +16,7 @@ export default {
       <div class="acct">
         <span class="av" :style="{ background: accountColor(a.id) }">{{ a.name[0] }}</span>
         <div style="min-width:0;flex:1">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0"><b class="nowrap">{{ a.name }}</b><span class="dim nowrap" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">{{ a.email || a.username }}</span><span class="mono mute" style="font-size:11px">••••{{ a.tokenTail }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0"><b class="nowrap">{{ a.name }}</b><span class="dim nowrap" style="font-size:13.2px;overflow:hidden;text-overflow:ellipsis">{{ a.email || a.username }}</span><span class="mono mute" style="font-size:12.1px">••••{{ a.tokenTail }}</span></div>
           <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap">
             <span v-for="c in chips(a.scopes)" :key="c.label" class="chip" :class="c.cls"><Icon :name="c.icon" size="xs" />{{ c.label }}</span>
           </div>
@@ -62,7 +62,7 @@ export default {
       <div v-for="w in warnings(v.result.scopes)" :key="w" style="color:#97502c">{{ w }}</div>
     </div></div>
 
-  <template #footer-left><a href="https://cloud.linode.com/profile/tokens" target="_blank" style="font-size:12px;display:inline-flex;align-items:center;gap:5px"><Icon name="info" size="xs" />如何创建 Token？建议勾选 Linodes、NodeBalancers、Volumes、Kubernetes、Images 读写，Firewalls、VPCs、Account、Events 只读</a></template>
+  <template #footer-left><a href="https://cloud.linode.com/profile/tokens" target="_blank" style="font-size:13.2px;display:inline-flex;align-items:center;gap:5px"><Icon name="info" size="xs" />如何创建 Token？建议勾选 Linodes、NodeBalancers、Volumes、Kubernetes、Images 读写，Firewalls、VPCs、Account、Events 只读</a></template>
   <template #footer><button class="btn" @click="store.showAccounts = false">关闭</button>
     <button class="btn p" :disabled="!canAdd || adding" @click="add"><span v-if="adding" class="spin-ring"></span><Icon v-else name="plus" size="s" />添加账号</button></template>
 </Modal>`,

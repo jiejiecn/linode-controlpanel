@@ -28,12 +28,12 @@ export default {
       <thead><tr><th>VPC</th><th>{{ list.groupMode.value === 'region' ? '账号' : '地域' }}</th><th>子网</th><th>接入主机</th><th>子网网段</th><th>允许网段</th><th>创建时间</th><th></th></tr></thead>
       <tbody><tr v-for="v in group.items" :key="rowKey(v)" class="click" @click="openDetail('vpcs', v)">
         <td><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="ico rico cyan" v-html="icons.network"></span>
-          <div style="min-width:0"><b class="ell" v-html="hl(v.label, list.keyword.value)"></b><div class="mute ell" style="font-size:11px">{{ v.description || '#' + v.id }}</div></div></div></td>
+          <div style="min-width:0"><b class="ell" v-html="hl(v.label, list.keyword.value)"></b><div class="mute ell" style="font-size:12.1px">{{ v.description || '#' + v.id }}</div></div></div></td>
         <td :class="{ dim: list.groupMode.value === 'region' }">{{ list.groupMode.value === 'region' ? v.accountName : regionName(v.region) }}</td>
         <td><div style="display:flex;align-items:center;gap:8px"><div class="sbar" :title="'灰色表示子网中还没有主机'"><i v-for="(s, i) in sum(v).subnets" :key="s.id" :style="{ background: s.hostCount ? SUBNET_COLORS[i % SUBNET_COLORS.length] : EMPTY }"></i></div>
-          <span class="dim" style="font-size:12px">{{ sum(v).subnetCount }} 个子网</span></div></td>
+          <span class="dim" style="font-size:13.2px">{{ sum(v).subnetCount }} 个子网</span></div></td>
         <td><span class="mono num">{{ sum(v).hostCount }}</span> <span class="dim">台</span></td>
-        <td class="ell"><span v-for="s in sum(v).subnets" :key="s.id" class="chip" style="margin-right:4px">{{ s.label }} <span class="mono" style="font-size:11px" v-html="hl(s.ipv4, list.keyword.value)"></span></span><span v-if="!sum(v).subnetCount" class="mute">没有子网</span></td>
+        <td class="ell"><span v-for="s in sum(v).subnets" :key="s.id" class="chip" style="margin-right:4px">{{ s.label }} <span class="mono" style="font-size:12.1px" v-html="hl(s.ipv4, list.keyword.value)"></span></span><span v-if="!sum(v).subnetCount" class="mute">没有子网</span></td>
         <td class="ell"><span v-for="r in sum(v).ranges" :key="r" class="chip b" style="margin-right:4px">{{ r }}</span></td>
         <td class="dim">{{ fmtDate(v.created).split(' ')[0] }}</td>
         <td><span class="dim chev-r"><Icon name="chev" size="s" /></span></td></tr></tbody></table>
@@ -50,11 +50,11 @@ export default {
   <template v-else>
     <div class="panel khead">
       <span class="ico hi cyan" v-html="icons.network"></span>
-      <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:19px">{{ d.label }}</b><span class="chip">{{ regionName(d.region) }}</span>
+      <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:20.9px">{{ d.label }}</b><span class="chip">{{ regionName(d.region) }}</span>
         <span v-for="r in s.ranges" :key="r" class="chip b">{{ r }}</span></div>
-        <div class="dim" style="font-size:12.5px;margin-top:2px">{{ d.accountName }} · #{{ d.id }}<template v-if="d.description"> · {{ d.description }}</template> · 创建于 {{ fmtDate(d.created).split(' ')[0] }}</div></div>
+        <div class="dim" style="font-size:13.8px;margin-top:2px">{{ d.accountName }} · #{{ d.id }}<template v-if="d.description"> · {{ d.description }}</template> · 创建于 {{ fmtDate(d.created).split(' ')[0] }}</div></div>
       <span class="sp"></span>
-      <div class="hstat"><div v-for="x in headStats" :key="x.l"><div class="l"><Icon :name="x.i" size="xs" />{{ x.l }}</div><b>{{ x.n }}</b> <span class="dim" style="font-size:12px">{{ x.u }}</span></div></div>
+      <div class="hstat"><div v-for="x in headStats" :key="x.l"><div class="l"><Icon :name="x.i" size="xs" />{{ x.l }}</div><b>{{ x.n }}</b> <span class="dim" style="font-size:13.2px">{{ x.u }}</span></div></div>
     </div>
     <div v-if="d.ipsError" class="alert o"><Icon name="alert" size="s" /><span>IP 地址信息加载失败（{{ d.ipsError }}），仍显示主机数量。</span></div>
 
@@ -62,10 +62,10 @@ export default {
       <div class="panel">
         <div class="ph"><Icon name="lb" size="s" />子网拓扑<span class="sub">VPC → 子网 → 主机</span><span class="sp"></span>
           <span v-if="loading" class="spin-ring" style="color:var(--b1)"></span>
-          <span class="dim" style="font-size:12px;font-weight:400">{{ s.subnetCount }} 个子网 · {{ s.hostCount }} 台主机</span></div>
+          <span class="dim" style="font-size:13.2px;font-weight:400">{{ s.subnetCount }} 个子网 · {{ s.hostCount }} 台主机</span></div>
         <div class="topo">
           <div class="cp vroot"><span class="ci"><Icon name="network" /></span>
-            <div style="min-width:0;flex:1"><b>{{ d.label }}</b><div class="mono" style="font-size:11px;color:var(--dim)">{{ regionName(d.region) }} · 允许 {{ s.ranges.join('、') || '-' }}</div></div>
+            <div style="min-width:0;flex:1"><b>{{ d.label }}</b><div class="mono" style="font-size:12.1px;color:var(--dim)">{{ regionName(d.region) }} · 允许 {{ s.ranges.join('、') || '-' }}</div></div>
             <span class="chip g">{{ s.hostCount }} 台主机</span></div>
           <svg v-if="s.subnetCount" class="wires" viewBox="0 0 100 52" preserveAspectRatio="none">
             <path v-for="(x, i) in wireXs" :key="i" :d="'M50,0 C50,26 ' + x + ',26 ' + x + ',52'" fill="none" :stroke="colorOf(s.subnets[i], i)" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" opacity=".75" />
@@ -73,17 +73,17 @@ export default {
           <div v-if="!s.subnetCount" class="dim" style="text-align:center;padding:30px">这个 VPC 还没有子网</div>
           <div class="tcols" :style="{ gridTemplateColumns: 'repeat(' + cols + ', minmax(0, 1fr))' }">
             <div v-for="(sn, i) in s.subnets" :key="sn.id" class="tcol" :style="{ '--pc': colorOf(sn, i) }">
-              <div class="th"><i class="sw"></i><b>{{ sn.label }}</b><span class="chip mono" style="font-size:11px">{{ sn.ipv4 }}</span><span class="sp"></span>
-                <span v-if="sn.gateway" class="dim nowrap" style="font-size:11px">网关 {{ sn.gateway }}</span></div>
+              <div class="th"><i class="sw"></i><b>{{ sn.label }}</b><span class="chip mono" style="font-size:12.1px">{{ sn.ipv4 }}</span><span class="sp"></span>
+                <span v-if="sn.gateway" class="dim nowrap" style="font-size:12.1px">网关 {{ sn.gateway }}</span></div>
               <div class="nodes">
                 <div v-for="h in sn.hosts" :key="h.id" class="tnode"><span class="ni"><Icon name="server" /></span>
                   <div class="nb"><a v-if="inst(h.id)" class="hostl" :title="'在云主机列表中查看 ' + inst(h.id).label" @click="store.goto('instances', inst(h.id).label)">{{ inst(h.id).label }}</a><b v-else>#{{ h.id }}</b>
-                    <div class="mono" style="font-size:11px;color:var(--dim);line-height:1.5">VPC {{ h.ip || '-' }}<template v-if="h.nat"><br>NAT {{ h.nat }}</template><template v-else-if="publicIp(h.id)"><br>公网 {{ publicIp(h.id) }}</template></div></div>
+                    <div class="mono" style="font-size:12.1px;color:var(--dim);line-height:1.5">VPC {{ h.ip || '-' }}<template v-if="h.nat"><br>NAT {{ h.nat }}</template><template v-else-if="publicIp(h.id)"><br>公网 {{ publicIp(h.id) }}</template></div></div>
                   <Pill v-if="inst(h.id)" :tone="st(inst(h.id))[0]" :spin="!['running', 'offline', 'stopped'].includes(inst(h.id).status)">{{ st(inst(h.id))[1] }}</Pill>
                   <span v-else class="chip" :title="'实例列表中找不到该主机（可能无权限或已删除）'">未知</span>
                 </div>
                 <div v-for="n in sn.nodebalancers" :key="'nb' + n.id" class="tnode"><span class="ni" style="--pc:#d9884f"><Icon name="lb" /></span>
-                  <div class="nb"><b>{{ nbLabel(n.id) }}</b><div class="mono" style="font-size:11px;color:var(--dim)">负载均衡{{ n.ipv4_range ? ' · ' + n.ipv4_range : '' }}</div></div></div>
+                  <div class="nb"><b>{{ nbLabel(n.id) }}</b><div class="mono" style="font-size:12.1px;color:var(--dim)">负载均衡{{ n.ipv4_range ? ' · ' + n.ipv4_range : '' }}</div></div></div>
                 <div v-for="db in sn.databases" :key="'db' + db.id" class="tnode"><span class="ni" style="--pc:#4a6a80"><Icon name="disk" /></span>
                   <div class="nb"><b>数据库 #{{ db.id }}</b></div></div>
                 <div v-if="!sn.hosts.length && !sn.nodebalancers.length && !sn.databases.length" class="tnode ghost"><Icon name="server" size="s" />&nbsp;子网中还没有主机</div>
@@ -100,7 +100,7 @@ export default {
         <div class="pb">
           <div v-for="(sn, i) in s.subnets" :key="sn.id" class="share" :style="{ '--pc': colorOf(sn, i) }"><span class="nm" :title="sn.label">{{ sn.label }}</span>
             <div class="pbar"><i :style="{ width: (s.hostCount ? sn.hostCount / s.hostCount * 100 : 0) + '%' }"></i></div><b class="mono" style="width:44px;text-align:right">{{ sn.hostCount }} 台</b></div>
-          <div v-if="!s.subnetCount" class="dim" style="font-size:12px">没有子网</div>
+          <div v-if="!s.subnetCount" class="dim" style="font-size:13.2px">没有子网</div>
           <div class="kv" style="border-top:1px solid var(--bd);padding-top:12px;margin-top:12px">
             <span class="k">ID</span><span class="mono">{{ d.id }}</span>
             <span class="k">账号</span><span>{{ d.accountName }}</span>

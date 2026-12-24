@@ -34,9 +34,9 @@ export default {
     <button v-for="a in store.accounts" :key="a.id" class="achip" :class="{ on: acc === a.id, err: accErr(a.id) }" @click="setAcc(a.id)">
       <i :style="{ background: accountColor(a.id) }"></i>{{ a.name }}<b v-if="!accErr(a.id)">{{ countAcc(a.id) }}</b><span v-else class="ico xs" style="color:var(--red)" :title="accErr(a.id).error"><Icon name="alert" size="xs" /></span></button>
   </div>
-  <span v-if="keyword" class="dim" style="font-size:12px">搜索「{{ keyword }}」· 匹配 {{ filtered.length }} 条</span>
+  <span v-if="keyword" class="dim" style="font-size:13.2px">搜索「{{ keyword }}」· 匹配 {{ filtered.length }} 条</span>
   <span class="sp"></span>
-  <span v-if="res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="spin-ring"></span>同步中</span>
+  <span v-if="res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:13.2px"><span class="spin-ring"></span>同步中</span>
   <span class="switch" :class="{ on: autoRefresh }" @click="autoRefresh = !autoRefresh"><i></i>每 60 秒自动刷新</span>
 </div>
 
@@ -54,14 +54,14 @@ export default {
 
 <template v-for="g in groups" :key="g.key">
   <div v-if="g.items.length" class="grp mgrp" :class="g.key">
-    <div class="mgh"><span class="av" :style="{ background: GRAD[g.key] }"><Icon :name="g.icon" /></span>{{ g.label }}<span class="n">{{ g.items.length }}</span><span class="dim" style="font-weight:400;font-size:12px">{{ g.desc }}</span></div>
+    <div class="mgh"><span class="av" :style="{ background: GRAD[g.key] }"><Icon :name="g.icon" /></span>{{ g.label }}<span class="n">{{ g.items.length }}</span><span class="dim" style="font-weight:400;font-size:13.2px">{{ g.desc }}</span></div>
     <div class="tw"><table class="fixed"><colgroup><col style="width:140px"><col style="width:180px"><col style="width:90px"><col style="width:100px"><col style="width:240px"><col style="width:150px"><col style="width:90px"><col></colgroup>
       <thead><tr><th>账号</th><th>对象</th><th>类型</th><th>状态</th><th>{{ g.key === 'active' ? '开始 / 计划' : g.key === 'upcoming' ? '计划时间' : '完成时间' }}</th><th>维护方式</th><th>来源</th><th>说明</th></tr></thead>
       <tbody><tr v-for="m in g.items" :key="m.key">
         <td class="ell"><a class="accl" @click="setAcc(m.accountId)"><i :style="{ background: accountColor(m.accountId) }"></i>{{ m.accountName }}</a></td>
         <td class="ell"><template v-if="m.entity"><a v-if="entityLink(m)" class="hostl" :title="'在云主机列表中查看'" @click="store.goto('instances', m.entity.label)" v-html="hl(m.entity.label, keyword)"></a>
           <span v-else v-html="hl(m.entity.label || ('#' + m.entity.id), keyword)"></span>
-          <div class="mute" style="font-size:11px">{{ ENTITY[m.entity.type] || m.entity.type }}<template v-if="m.entity.type === 'linode' && !entityLink(m) && store.res.instances.loaded"> · 已不存在</template></div></template><span v-else class="mute">-</span></td>
+          <div class="mute" style="font-size:12.1px">{{ ENTITY[m.entity.type] || m.entity.type }}<template v-if="m.entity.type === 'linode' && !entityLink(m) && store.res.instances.loaded"> · 已不存在</template></div></template><span v-else class="mute">-</span></td>
         <td><span class="chip">{{ MTYPE[m.type] || m.type || '-' }}</span></td>
         <td><Pill :tone="(MSTATUS[m.status] || ['off'])[0]" :spin="['started', 'in_progress', 'in-progress'].includes(m.status)">{{ (MSTATUS[m.status] || [0, m.status || '未知'])[1] }}</Pill></td>
         <td>
@@ -71,7 +71,7 @@ export default {
           <template v-else-if="isCanceled(m)"><div class="mono tt" style="color:var(--dim)">计划 {{ fmtShort(m.when) }}</div><div class="mute ts">{{ m.complete_time ? fmtShort(m.complete_time) + ' 取消' : '已取消' }}</div></template>
           <template v-else><div class="mono tt">{{ fmtShort(m.complete_time || m.when) }} 完成</div><div v-if="m.start_time && m.complete_time" class="mute ts">开始 {{ fmtShort(m.start_time) }} · 用时 {{ span(toDate(m.complete_time) - toDate(m.start_time)) }}</div></template>
         </td>
-        <td class="ell">{{ MPOLICY[m.policy] || m.policy || '-' }}<div v-if="m.policy" class="mono mute" style="font-size:10.5px">{{ m.policy }}</div></td>
+        <td class="ell">{{ MPOLICY[m.policy] || m.policy || '-' }}<div v-if="m.policy" class="mono mute" style="font-size:11.6px">{{ m.policy }}</div></td>
         <td class="dim">{{ m.source === 'platform' ? '平台维护' : m.source === 'user' ? '客户发起' : (m.source || '-') }}</td>
         <td><div class="reason" :title="m.reason" v-html="hl(m.reason || m.description || '-', keyword)"></div></td>
       </tr></tbody></table></div>

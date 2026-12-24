@@ -29,14 +29,14 @@ export default {
       <tbody><tr v-for="f in group.items" :key="rowKey(f)" class="click" @click="openDetail('firewalls', f)">
         <td><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="ico rico" :class="f.status === 'enabled' ? 'blue' : 'gray'" v-html="icons.shield"></span>
           <div style="min-width:0"><b class="ell" v-html="hl(f.label, list.keyword.value)"></b>
-            <div class="ell" style="font-size:11px;margin-top:1px"><span v-for="t in f.tags" :key="t" class="chip b" style="font-size:10.5px;margin-right:3px">{{ t }}</span><span v-if="!f.tags?.length" class="mono mute">#{{ f.id }}</span></div></div></div></td>
+            <div class="ell" style="font-size:12.1px;margin-top:1px"><span v-for="t in f.tags" :key="t" class="chip b" style="font-size:11.6px;margin-right:3px">{{ t }}</span><span v-if="!f.tags?.length" class="mono mute">#{{ f.id }}</span></div></div></div></td>
         <td><Pill :tone="(FW_STATUS[f.status] || ['off'])[0]">{{ (FW_STATUS[f.status] || [0, f.status])[1] }}</Pill></td>
         <td><span class="mono num">{{ sum(f).inbound.length }}</span> <span class="dim">入</span> · <span class="mono num">{{ sum(f).outbound.length }}</span> <span class="dim">出</span>
           <span v-for="r in sum(f).risks" :key="r.key" class="chip" :class="r.tone" style="margin-left:6px">{{ r.label }}</span></td>
-        <td><span class="dim" style="font-size:12px">入站</span> <span class="act" :class="pol(sum(f).inPolicy)[0]">{{ pol(sum(f).inPolicy)[1] }}</span>
-          <span class="dim" style="font-size:12px;margin-left:6px">出站</span> <span class="act" :class="pol(sum(f).outPolicy)[0]">{{ pol(sum(f).outPolicy)[1] }}</span></td>
+        <td><span class="dim" style="font-size:13.2px">入站</span> <span class="act" :class="pol(sum(f).inPolicy)[0]">{{ pol(sum(f).inPolicy)[1] }}</span>
+          <span class="dim" style="font-size:13.2px;margin-left:6px">出站</span> <span class="act" :class="pol(sum(f).outPolicy)[0]">{{ pol(sum(f).outPolicy)[1] }}</span></td>
         <td class="ell"><template v-if="sum(f).devices.length"><span v-for="dv in sum(f).devices.slice(0, 4)" :key="dv.type + dv.id" class="chip" style="margin-right:4px" :style="{ color: deviceKind(dv.type)[2], background: deviceKind(dv.type)[3] }"><Icon :name="deviceKind(dv.type)[0]" size="xs" /><span v-html="hl(devLabel(dv), list.keyword.value)"></span></span>
-          <span v-if="sum(f).devices.length > 4" class="dim" style="font-size:12px">+{{ sum(f).devices.length - 4 }}</span></template><span v-else class="mute">未绑定任何设备</span></td>
+          <span v-if="sum(f).devices.length > 4" class="dim" style="font-size:13.2px">+{{ sum(f).devices.length - 4 }}</span></template><span v-else class="mute">未绑定任何设备</span></td>
         <td class="dim">{{ fmtDate(f.updated).slice(0, -3) }}</td>
         <td><span class="dim chev-r"><Icon name="chev" size="s" /></span></td></tr></tbody></table>
       <table v-else><tbody><tr><td class="empty">{{ group.error ? '该账号的防火墙暂时无法显示' : '没有防火墙' }}</td></tr></tbody></table>
@@ -52,14 +52,14 @@ export default {
   <template v-else>
     <div class="panel khead">
       <span class="ico hi" :class="{ gray: d.status !== 'enabled' }" v-html="icons.shield"></span>
-      <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:19px">{{ d.label }}</b>
+      <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:20.9px">{{ d.label }}</b>
         <Pill :tone="(FW_STATUS[d.status] || ['off'])[0]">{{ (FW_STATUS[d.status] || [0, d.status])[1] }}</Pill>
-        <span v-if="s.version != null" class="chip">规则版本 v{{ s.version }}</span><span v-if="s.fingerprint" class="chip mono" style="font-size:11px">指纹 {{ s.fingerprint }}</span>
+        <span v-if="s.version != null" class="chip">规则版本 v{{ s.version }}</span><span v-if="s.fingerprint" class="chip mono" style="font-size:12.1px">指纹 {{ s.fingerprint }}</span>
         <span v-for="t in d.tags" :key="t" class="chip b">{{ t }}</span>
         <span v-for="r in s.risks" :key="r.key" class="chip" :class="r.tone"><Icon name="alert" size="xs" />{{ r.label }}</span></div>
-        <div class="dim" style="font-size:12.5px;margin-top:2px">{{ d.accountName }} · #{{ d.id }} · 最近修改 {{ fmtDate(d.updated) }}</div></div>
+        <div class="dim" style="font-size:13.8px;margin-top:2px">{{ d.accountName }} · #{{ d.id }} · 最近修改 {{ fmtDate(d.updated) }}</div></div>
       <span class="sp"></span>
-      <div class="hstat"><div v-for="x in [['入站规则', s.inbound.length, '条'], ['出站规则', s.outbound.length, '条'], ['关联设备', s.devices.length, '个']]" :key="x[0]"><div class="l">{{ x[0] }}</div><b>{{ x[1] }}</b> <span class="dim" style="font-size:12px">{{ x[2] }}</span></div></div>
+      <div class="hstat"><div v-for="x in [['入站规则', s.inbound.length, '条'], ['出站规则', s.outbound.length, '条'], ['关联设备', s.devices.length, '个']]" :key="x[0]"><div class="l">{{ x[0] }}</div><b>{{ x[1] }}</b> <span class="dim" style="font-size:13.2px">{{ x[2] }}</span></div></div>
     </div>
     <div v-if="d.status !== 'enabled'" class="alert o"><Icon name="alert" size="s" /><span>该防火墙已停用，下面的规则当前<b>不会生效</b>，关联设备的流量不受限制。</span></div>
 
@@ -75,13 +75,13 @@ export default {
               <td class="mute mono">{{ i + 1 }}</td>
               <td><span class="proto" :class="r.protocol">{{ r.protocol === 'ALL' ? '全部' : r.protocol }}</span></td>
               <td class="mono" style="color:var(--text);font-weight:600;white-space:normal">{{ r.ports || (r.protocol === 'ICMP' ? '-' : '全部') }}</td>
-              <td><div class="addr"><template v-for="a in addrs(r)" :key="a"><span v-if="isAnyAddr(a)" class="chip o">{{ a === '::/0' ? '所有 IPv6' : '所有 IPv4' }}</span><span v-else class="chip mono" style="font-size:11px">{{ a }}</span></template>
+              <td><div class="addr"><template v-for="a in addrs(r)" :key="a"><span v-if="isAnyAddr(a)" class="chip o">{{ a === '::/0' ? '所有 IPv6' : '所有 IPv4' }}</span><span v-else class="chip mono" style="font-size:12.1px">{{ a }}</span></template>
                 <span v-if="!addrs(r).length" class="mute">-</span></div></td>
               <td><span class="act" :class="r.action"><Icon :name="r.action === 'ACCEPT' ? 'check' : 'x'" size="xs" />{{ r.action === 'ACCEPT' ? '允许' : '拒绝' }}</span></td>
               <td class="ell"><b style="font-weight:600">{{ r.label || '-' }}</b></td>
               <td class="dim ell" :title="r.description || ''">{{ r.description || '-' }}</td>
             </tr></tbody></table>
-          <div v-else class="dim" style="padding:18px;text-align:center;font-size:12.5px">没有{{ dir === 'inbound' ? '入站' : '出站' }}规则，所有流量按默认策略（{{ pol(dir === 'inbound' ? s.inPolicy : s.outPolicy)[1] }}）处理</div>
+          <div v-else class="dim" style="padding:18px;text-align:center;font-size:13.8px">没有{{ dir === 'inbound' ? '入站' : '出站' }}规则，所有流量按默认策略（{{ pol(dir === 'inbound' ? s.inPolicy : s.outPolicy)[1] }}）处理</div>
         </div>
       </div>
 
@@ -90,9 +90,9 @@ export default {
           <div class="pb" style="padding-top:4px;padding-bottom:6px">
             <div v-for="dv in s.devices" :key="dv.type + dv.id" class="dev"><span class="di" :style="{ background: deviceKind(dv.type)[3], color: deviceKind(dv.type)[2] }"><Icon :name="deviceKind(dv.type)[0]" /></span>
               <div style="flex:1;min-width:0"><a v-if="linkTab(dv)" class="hostl" @click="store.goto(linkTab(dv), devTarget(dv))">{{ devLabel(dv) }}</a><b v-else style="font-weight:600">{{ devLabel(dv) }}</b>
-                <div class="dim ell" style="font-size:11.5px">{{ deviceKind(dv.type)[1] }}<template v-if="devIp(dv)"> · {{ devIp(dv) }}</template></div></div>
+                <div class="dim ell" style="font-size:12.7px">{{ deviceKind(dv.type)[1] }}<template v-if="devIp(dv)"> · {{ devIp(dv) }}</template></div></div>
               <Pill v-if="devStatus(dv)" :tone="devStatus(dv)[0]">{{ devStatus(dv)[1] }}</Pill></div>
-            <div v-if="!s.devices.length" class="dim" style="font-size:12.5px;padding:12px 0">没有绑定任何设备，规则不会作用到任何资源</div>
+            <div v-if="!s.devices.length" class="dim" style="font-size:13.8px;padding:12px 0">没有绑定任何设备，规则不会作用到任何资源</div>
           </div></div>
         <div class="panel"><div class="ph"><Icon name="info" size="s" />属性</div><div class="pb"><div class="kv">
           <span class="k">ID</span><span class="mono">{{ d.id }}</span>

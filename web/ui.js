@@ -166,9 +166,9 @@ export const GroupList = {
 <div>
   <div class="bar">
     <div class="seg"><button v-for="m in modes" :key="m.value" :class="{ on: list.groupMode.value === m.value }" @click="list.groupMode.value = m.value">{{ m.label }}</button></div>
-    <span v-if="list.keyword.value" class="dim" style="font-size:12px">搜索「{{ list.keyword.value }}」· 匹配 {{ list.filtered.value.length }} {{ unit }}</span>
+    <span v-if="list.keyword.value" class="dim" style="font-size:13.2px">搜索「{{ list.keyword.value }}」· 匹配 {{ list.filtered.value.length }} {{ unit }}</span>
     <span class="sp"></span>
-    <span v-if="list.res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="spin-ring"></span>同步中</span>
+    <span v-if="list.res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:13.2px"><span class="spin-ring"></span>同步中</span>
     <span class="switch" :class="{ on: list.autoRefresh.value }" @click="list.autoRefresh.value = !list.autoRefresh.value"><i></i>每 30 秒自动刷新</span>
   </div>
   <template v-if="list.groupMode.value !== 'account'">
@@ -214,7 +214,7 @@ export const Combo = {
 <div class="combo" ref="root">
   <div class="input" :class="{ focus: open }">
     <input :value="modelValue" :placeholder="placeholder" :class="{ mono }" @focus="open = true" @input="$emit('update:modelValue', $event.target.value)" />
-    <span v-if="current" class="dim" style="font-size:12px">{{ current.label }}</span>
+    <span v-if="current" class="dim" style="font-size:13.2px">{{ current.label }}</span>
     <span class="dim" style="cursor:pointer" @mousedown.prevent="open = !open"><Icon name="chev" size="s" /></span>
   </div>
   <div v-if="open" class="dd">
@@ -255,10 +255,10 @@ export const DangerDialog = {
   <template #sub><p>此操作<b style="color:var(--red)">不可撤销</b>，请确认下列影响</p></template>
   <div v-if="subject" class="subject n">
     <span class="ico si" style="color:var(--sub)" v-html="$options.icons[subject.icon]"></span>
-    <div style="min-width:0"><b>{{ subject.title }}</b><div class="dim" style="font-size:12px">{{ subject.sub }}</div></div>
+    <div style="min-width:0"><b>{{ subject.title }}</b><div class="dim" style="font-size:13.2px">{{ subject.sub }}</div></div>
     <span class="sp"></span><Pill v-if="subject.pill" :tone="subject.pill.tone">{{ subject.pill.text }}</Pill>
   </div>
-  <div style="font-size:12px;font-weight:600;color:var(--sub);margin:4px 0 2px">执行后将会：</div>
+  <div style="font-size:13.2px;font-weight:600;color:var(--sub);margin:4px 0 2px">执行后将会：</div>
   <div v-if="loading"><div v-for="i in 3" :key="i" class="skel" style="margin:12px 0" :style="{ width: (95 - i * 15) + '%' }"></div></div>
   <div v-else>
     <div v-for="(it, i) in items" :key="i" class="impact"><span class="ii" :class="it.tone"><Icon :name="it.icon" size="xs" /></span><span style="line-height:1.6" v-html="it.html"></span></div>
@@ -269,7 +269,7 @@ export const DangerDialog = {
     <div v-if="match" class="hint ok"><Icon name="check" size="xs" />名称匹配</div>
     <div v-else-if="typed" class="hint err">名称不匹配</div>
   </div>
-  <template #footer-left><span class="dim" style="font-size:12px">{{ note || '名称不匹配时按钮保持禁用' }}</span></template>
+  <template #footer-left><span class="dim" style="font-size:13.2px">{{ note || '名称不匹配时按钮保持禁用' }}</span></template>
   <template #footer><button class="btn" @click="$emit('close')">取消</button>
     <button class="btn d" :disabled="!match || busy || loading" @click="$emit('confirm')"><span v-if="busy" class="spin-ring"></span><Icon v-else name="trash" size="s" />{{ okText }}</button></template>
 </Modal>`,

@@ -47,15 +47,15 @@ export default {
   </div>
 </section>
 
-<div class="bar"><b style="font-size:14px">账号概况</b><span class="dim" style="font-size:12px">按账号显示资源数量与本期待付费用</span><span class="sp"></span>
-  <span v-if="ov.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="spin-ring"></span>同步中</span>
+<div class="bar"><b style="font-size:15.4px">账号概况</b><span class="dim" style="font-size:13.2px">按账号显示资源数量与本期待付费用</span><span class="sp"></span>
+  <span v-if="ov.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:13.2px"><span class="spin-ring"></span>同步中</span>
   <span class="switch" :class="{ on: autoRefresh }" @click="toggleAuto"><i></i>每 60 秒自动刷新</span></div>
 
 <div class="ovgrid">
   <div v-for="c in cards" :key="c.id" class="acard" :class="{ err: c.err }">
     <div class="ah"><span class="av" :style="{ background: accountColor(c.id) }">{{ c.name[0] }}</span>
-      <div style="min-width:0;flex:1"><b class="nowrap" style="font-size:15px">{{ c.name }}</b>
-        <div class="dim nowrap" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">{{ [c.billing?.company, c.billing?.email || c.email].filter(Boolean).join(' · ') || '-' }}</div></div>
+      <div style="min-width:0;flex:1"><b class="nowrap" style="font-size:16.5px">{{ c.name }}</b>
+        <div class="dim nowrap" style="font-size:13.2px;overflow:hidden;text-overflow:ellipsis">{{ [c.billing?.company, c.billing?.email || c.email].filter(Boolean).join(' · ') || '-' }}</div></div>
       <Pill :tone="HEALTH[accountHealth(c.id)][0]">{{ HEALTH[accountHealth(c.id)][1] }}</Pill></div>
 
     <div class="bill">
@@ -67,7 +67,7 @@ export default {
       </template>
       <template v-else-if="c.err">
         <div class="l">待付账单 · Accrued Charges</div>
-        <div class="v" style="font-size:20px">无法获取</div>
+        <div class="v" style="font-size:22px">无法获取</div>
         <div class="row"><span style="opacity:.9;white-space:normal">{{ c.err }}</span></div>
       </template>
       <template v-else><div class="l">待付账单 · Accrued Charges</div><div class="v">…</div><div class="row">&nbsp;</div></template>
@@ -89,7 +89,7 @@ export default {
     </div>
   </div>
 </div>
-<div class="dim" style="font-size:12px;margin-top:12px;display:flex;align-items:center;gap:6px"><Icon name="info" size="xs" />待付账单取自 Linode 账户的 balance_uninvoiced（本期已产生、尚未出账的费用），最终金额以 Linode 账单为准。点击资源格可跳到对应列表并按该账号搜索。</div>`,
+<div class="dim" style="font-size:13.2px;margin-top:12px;display:flex;align-items:center;gap:6px"><Icon name="info" size="xs" />待付账单取自 Linode 账户的 balance_uninvoiced（本期已产生、尚未出账的费用），最终金额以 Linode 账单为准。点击资源格可跳到对应列表并按该账号搜索。</div>`,
   setup(props) {
     const ov = store.res.overview;
     const R = store.res;

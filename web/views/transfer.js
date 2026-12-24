@@ -89,25 +89,25 @@ const TransferChart = {
     </defs>
     <g v-for="t in g.ticks" :key="t.v">
       <line :x1="g.padL" :x2="g.padL + g.W" :y1="t.y" :y2="t.y" :stroke="t.v ? '#edf2ef' : '#cbd9d0'" :stroke-dasharray="t.v ? '4 4' : null" />
-      <text :x="g.padL - 10" :y="t.y + 4" text-anchor="end" font-size="11" fill="#9eb2a7">{{ t.v ? axisGB(t.v) : '0' }}</text>
+      <text :x="g.padL - 10" :y="t.y + 4" text-anchor="end" font-size="12.1" fill="#9eb2a7">{{ t.v ? axisGB(t.v) : '0' }}</text>
     </g>
     <rect v-if="hover != null" :x="g.padL + g.gap * hover + 2" :y="g.padT - 10" :width="g.gap - 4" :height="g.H + 10" rx="8" fill="url(#thov)" />
     <g v-for="b in g.bars" :key="b.m">
       <path v-for="s in b.shapes" :key="s.id" :d="s.d" :fill="s.color" :opacity="hover == null || hover === b.i ? 1 : .55" />
       <template v-if="b.over >= 1">
         <rect :x="b.cx - 30" :y="b.yTop - 23" width="60" height="17" rx="5" fill="#fbf1ed" stroke="#f3d4c9" />
-        <text :x="b.cx" :y="b.yTop - 11" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b33b24">{{ usd(b.over) }}</text>
+        <text :x="b.cx" :y="b.yTop - 11" text-anchor="middle" font-size="11.6" font-weight="600" fill="#b33b24">{{ usd(b.over) }}</text>
       </template>
-      <text v-else-if="b.total > 0" :x="b.cx" :y="b.yTop - 7" text-anchor="middle" font-size="10.5" font-weight="600" :fill="hover === b.i ? '#11251b' : '#6e877a'">{{ fmtGB(b.total) }}</text>
-      <text :x="b.cx" :y="g.Hh - g.padB + 18" text-anchor="middle" font-size="11.5" :fill="hover === b.i ? '#263d32' : '#6e877a'" :font-weight="hover === b.i ? 700 : 400">{{ monthLabel(b.m) }}</text>
-      <text v-if="b.year" :x="b.cx" :y="g.Hh - g.padB + 33" text-anchor="middle" font-size="10" fill="#9eb2a7">{{ b.year }}</text>
+      <text v-else-if="b.total > 0" :x="b.cx" :y="b.yTop - 7" text-anchor="middle" font-size="11.6" font-weight="600" :fill="hover === b.i ? '#11251b' : '#6e877a'">{{ fmtGB(b.total) }}</text>
+      <text :x="b.cx" :y="g.Hh - g.padB + 18" text-anchor="middle" font-size="12.7" :fill="hover === b.i ? '#263d32' : '#6e877a'" :font-weight="hover === b.i ? 700 : 400">{{ monthLabel(b.m) }}</text>
+      <text v-if="b.year" :x="b.cx" :y="g.Hh - g.padB + 33" text-anchor="middle" font-size="11" fill="#9eb2a7">{{ b.year }}</text>
     </g>
     <g v-if="g.cur">
       <rect v-if="g.cur.yP != null" :x="g.cur.x" :y="g.cur.yP" :width="g.bw" :height="Math.max(0, g.cur.yU - g.cur.yP)" rx="5" :fill="g.cur.over ? 'url(#thatchr)' : 'url(#thatch)'" :stroke="g.cur.over ? '#df7b67' : '#6c95af'" stroke-dasharray="3 3" />
       <rect :x="g.cur.x" :y="g.cur.yU" :width="g.bw" :height="Math.max(0, g.base - g.cur.yU)" rx="3" fill="#6e877a" />
-      <text :x="g.cur.cx" :y="(g.cur.yP ?? g.cur.yU) - 7" text-anchor="middle" font-size="10.5" font-weight="600" :fill="g.cur.over ? '#b33b24' : '#263d32'">{{ current.proj != null ? '≈' + fmtGB(current.proj) : fmtGB(current.used) }}</text>
-      <text :x="g.cur.cx" :y="g.Hh - g.padB + 18" text-anchor="middle" font-size="11.5" fill="#263d32">本月</text>
-      <text :x="g.cur.cx" :y="g.Hh - g.padB + 33" text-anchor="middle" font-size="10" fill="#9eb2a7">{{ current.proj != null ? '预计' : '进行中' }}</text>
+      <text :x="g.cur.cx" :y="(g.cur.yP ?? g.cur.yU) - 7" text-anchor="middle" font-size="11.6" font-weight="600" :fill="g.cur.over ? '#b33b24' : '#263d32'">{{ current.proj != null ? '≈' + fmtGB(current.proj) : fmtGB(current.used) }}</text>
+      <text :x="g.cur.cx" :y="g.Hh - g.padB + 18" text-anchor="middle" font-size="12.7" fill="#263d32">本月</text>
+      <text :x="g.cur.cx" :y="g.Hh - g.padB + 33" text-anchor="middle" font-size="11" fill="#9eb2a7">{{ current.proj != null ? '预计' : '进行中' }}</text>
     </g>
     <rect v-for="b in g.bars" :key="'h' + b.m" :x="g.padL + g.gap * b.i" :y="0" :width="g.gap" :height="g.Hh" fill="transparent" @mouseenter="hover = b.i" />
     <rect v-if="g.cur" :x="g.padL + g.gap * g.cur.i" :y="0" :width="g.gap" :height="g.Hh" fill="transparent" @mouseenter="hover = g.cur.i" />
@@ -136,7 +136,7 @@ export default {
     <button v-for="a in store.accounts" :key="a.id" class="achip" :class="{ on: acc === a.id, err: accErr(a.id) }" @click="setAcc(a.id)"><i :style="{ background: accountColor(a.id) }"></i>{{ a.name }}</button>
   </div>
   <span class="sp"></span>
-  <span v-if="res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="spin-ring"></span>同步中</span>
+  <span v-if="res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:13.2px"><span class="spin-ring"></span>同步中</span>
   <span class="cyc" :title="'计费周期按 UTC 自然月计算：' + cyc.month + '-01 00:00 起'"><Icon name="clock" size="s" />{{ monthLabel(cyc.month) }}周期 · 已过 <b>{{ Math.round(cyc.frac * 100) }}%</b><span class="pbar"><i :style="{ width: cyc.frac * 100 + '%' }"></i></span>剩余 {{ cyc.daysLeft ? cyc.daysLeft + ' 天' : cyc.hoursLeft + ' 小时' }}</span>
 </div>
 
@@ -151,7 +151,7 @@ export default {
   <div v-if="!acc" class="ovgrid" style="margin-bottom:16px">
     <div v-for="v in shownViews" :key="v.id" class="acard">
       <div class="ah"><span class="av" :style="{ background: accountColor(v.id) }">{{ v.name[0] }}</span>
-        <div style="min-width:0;flex:1"><b style="font-size:15px">{{ v.name }}</b><div class="dim ell" style="font-size:12px">{{ v.email || (v.pools.length + ' 个流量池') }}</div></div>
+        <div style="min-width:0;flex:1"><b style="font-size:16.5px">{{ v.name }}</b><div class="dim ell" style="font-size:13.2px">{{ v.email || (v.pools.length + ' 个流量池') }}</div></div>
         <Pill :tone="STATUS[v.status][0]">{{ STATUS[v.status][1] }}</Pill></div>
       <div v-for="p in v.pools" :key="p.id" class="prow">
         <div class="h"><i :style="{ background: poolColor(p.id) }"></i><b class="ell">{{ poolName(p.id, true) }}</b><span class="pr">{{ priceText(p.price) }}</span></div>
@@ -203,7 +203,7 @@ export default {
               <b>{{ fmtGB(c.used) }}</b><span class="pc2">{{ Math.round(c.share) }}%</span>
             </div>
           </template>
-          <div v-else class="dim" style="font-size:12px">本月暂无流量</div>
+          <div v-else class="dim" style="font-size:13.2px">本月暂无流量</div>
         </div>
       </div>
     </div>
@@ -215,7 +215,7 @@ export default {
 
   <div class="panel">
     <div class="ph"><Icon name="activity" size="s" />近 12 个月出站流量<span class="sub">红标为当月超额费用（$1 以上，悬停查看明细）</span><span class="sp"></span>
-      <span v-if="hist.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:400"><span class="spin-ring"></span>读取历史流量</span>
+      <span v-if="hist.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:13.2px;font-weight:400"><span class="spin-ring"></span>读取历史流量</span>
       <div class="legend2"><span v-for="s in chart.series" :key="s.id"><i :style="{ background: s.color }"></i>{{ s.name }}</span><span><i class="proj"></i>本月预计</span></div></div>
     <div v-if="hist.error" class="pb"><div class="alert r" style="margin:0"><Icon name="alert" size="s" /><span>历史流量加载失败：{{ hist.error }}</span><span class="sp"></span><a @click="loadHistory">重试</a></div></div>
     <div v-else-if="!hist.data" class="pb"><div v-for="i in 4" :key="i" class="skel" :style="{ width: (92 - i * 12) + '%', margin: '16px 0' }"></div></div>

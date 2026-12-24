@@ -37,11 +37,11 @@ export default {
     <template #default="{ group }">
       <table v-if="group.items.length"><thead><tr><th>集群</th><th>状态</th><th>版本</th><th>{{ list.groupMode.value === 'region' ? '账号' : '地域' }}</th><th>节点池</th><th>节点</th><th>vCPU</th><th>内存</th><th>控制平面</th><th></th></tr></thead>
       <tbody><tr v-for="c in group.items" :key="rowKey(c)" class="click" :class="{ busy: !!ops[rowKey(c)] }" @click="open(c)">
-        <td><div style="display:flex;align-items:center;gap:10px"><span class="ico kico" v-html="icons.k8s"></span><div><b v-html="hl(c.label, list.keyword.value)"></b><div class="mono mute" style="font-size:11px">#{{ c.id }}</div></div></div></td>
+        <td><div style="display:flex;align-items:center;gap:10px"><span class="ico kico" v-html="icons.k8s"></span><div><b v-html="hl(c.label, list.keyword.value)"></b><div class="mono mute" style="font-size:12.1px">#{{ c.id }}</div></div></div></td>
         <td><Pill :tone="c.status === 'ready' ? 'ok' : 'warn'" :spin="c.status !== 'ready'">{{ c.status === 'ready' ? '就绪' : '未就绪' }}</Pill></td>
         <td><span class="chip b">v{{ c.k8s_version }}</span> <span v-if="c.upgradeTo" class="ver" :title="'LKE 每次只能升级一个小版本'"><Icon name="up" size="xs" />可升级 {{ c.upgradeTo }}</span></td>
         <td :class="{ dim: list.groupMode.value === 'region' }">{{ list.groupMode.value === 'region' ? c.accountName : regionName(c.region) }}</td>
-        <td><div v-if="c.pools" style="display:flex;align-items:center;gap:8px"><div class="poolbar"><i v-for="(p, i) in c.pools" :key="p.id" :title="poolName(p) + ' · ' + p.count + ' 台'" :style="{ width: (c.nodes ? p.count / c.nodes * 100 : 0) + '%', background: POOL_COLORS[i % POOL_COLORS.length] }"></i></div><span class="dim" style="font-size:12px">{{ c.pools.length }} 个池</span></div><span v-else class="mute">-</span></td>
+        <td><div v-if="c.pools" style="display:flex;align-items:center;gap:8px"><div class="poolbar"><i v-for="(p, i) in c.pools" :key="p.id" :title="poolName(p) + ' · ' + p.count + ' 台'" :style="{ width: (c.nodes ? p.count / c.nodes * 100 : 0) + '%', background: POOL_COLORS[i % POOL_COLORS.length] }"></i></div><span class="dim" style="font-size:13.2px">{{ c.pools.length }} 个池</span></div><span v-else class="mute">-</span></td>
         <td><template v-if="c.pools"><span class="mono" style="color:var(--text);font-weight:600">{{ c.ready }}/{{ c.nodes }}</span> <span v-if="c.ready < c.nodes" class="chip o">{{ c.nodes - c.ready }} 启动中</span></template><span v-else class="mute">-</span></td>
         <td class="mono" style="font-weight:600;color:var(--text)">{{ c.pools ? c.vcpu + ' 核' : '-' }}</td>
         <td class="mono" style="font-weight:600;color:var(--text)">{{ c.pools ? gb(c.memory) + ' GB' : '-' }}</td>
@@ -64,12 +64,12 @@ export default {
   <template v-else>
     <div class="panel khead">
       <span class="ico hi" v-html="icons.k8s"></span>
-      <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:19px">{{ d.label }}</b>
+      <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:20.9px">{{ d.label }}</b>
         <Pill :tone="allReady ? 'ok' : 'warn'" :spin="!allReady">{{ allReady ? '就绪' : (d.nodes - d.ready) + ' 个节点启动中' }}</Pill>
         <span class="chip b">v{{ d.k8s_version }}</span><span v-if="d.upgradeTo" class="ver"><Icon name="up" size="xs" />可升级 {{ d.upgradeTo }}</span>
         <span class="chip" :class="{ g: d.ha }">{{ d.ha ? '控制平面高可用' : '标准控制平面' }}</span>
         <span v-if="ops[selKey]" class="chip o"><span class="spin-ring" style="width:9px;height:9px"></span>调整中 {{ elapsed(ops[selKey].start) }}</span></div>
-        <div class="dim" style="font-size:12.5px;margin-top:2px">{{ d.accountName }} · {{ regionName(d.region) }} · #{{ d.id }} · 创建于 {{ fmtDate(d.created).split(' ')[0] }}</div></div>
+        <div class="dim" style="font-size:13.8px;margin-top:2px">{{ d.accountName }} · {{ regionName(d.region) }} · #{{ d.id }} · 创建于 {{ fmtDate(d.created).split(' ')[0] }}</div></div>
       <span class="sp"></span>
       <button class="btn" @click="dashboard(d)"><Icon name="terminal" size="s" />Dashboard</button>
       <button class="btn p" :disabled="!writable" :title="writable ? '' : KCFG_TIP" @click="kubeconfig(d)"><Icon name="download" size="s" />下载 kubeconfig</button>
@@ -81,10 +81,10 @@ export default {
       <div class="panel">
         <div class="ph"><Icon name="lb" size="s" />集群拓扑<span class="sub">控制平面 → 节点池 → 节点</span><span class="sp"></span>
           <span v-if="detailLoading" class="spin-ring" style="color:var(--b1)"></span>
-          <span class="dim" style="font-size:12px;font-weight:400">{{ d.pools.length }} 个节点池 · {{ d.nodes }} 台 · {{ d.vcpu }} 核 · {{ gb(d.memory) }} GB</span></div>
+          <span class="dim" style="font-size:13.2px;font-weight:400">{{ d.pools.length }} 个节点池 · {{ d.nodes }} 台 · {{ d.vcpu }} 核 · {{ gb(d.memory) }} GB</span></div>
         <div class="topo">
           <div class="cp"><span class="ci"><Icon name="k8s" /></span>
-            <div style="min-width:0"><b>控制平面</b><div class="mono" style="font-size:11px;color:var(--dim);overflow-wrap:anywhere">{{ d.endpoints[0] || '-' }}
+            <div style="min-width:0"><b>控制平面</b><div class="mono" style="font-size:12.1px;color:var(--dim);overflow-wrap:anywhere">{{ d.endpoints[0] || '-' }}
               <span v-if="d.endpoints[0]" class="copy" @click="copyText(d.endpoints[0])"><Icon name="copy" size="xs" /></span></div></div>
             <div class="rep" :title="d.ha ? '高可用：3 个控制平面副本' : '标准：1 个控制平面副本'"><i v-for="n in (d.ha ? 3 : 1)" :key="n">{{ n }}</i></div>
           </div>
@@ -99,7 +99,7 @@ export default {
                 <button class="btn sm icon" style="border:0;background:transparent" :disabled="!writable" :title="writable ? '回收整个节点池' : RO_TIP" @click="recyclePool(p, $event)"><Icon name="reboot" size="s" /></button></div>
               <div class="nodes">
                 <div v-for="n in p.nodes" :key="n.id" class="tnode"><span class="ni"><Icon name="server" /></span>
-                  <div class="nb"><b :title="n.label">{{ n.label }}</b><div class="mono" style="font-size:11px;color:var(--dim);white-space:pre-line;line-height:1.45">{{ nodeIp(n) }}</div></div>
+                  <div class="nb"><b :title="n.label">{{ n.label }}</b><div class="mono" style="font-size:12.1px;color:var(--dim);white-space:pre-line;line-height:1.45">{{ nodeIp(n) }}</div></div>
                   <Pill :tone="n.status === 'ready' ? 'ok' : 'warn'" :spin="n.status !== 'ready'">{{ n.status === 'ready' ? 'Ready' : '启动中' }}</Pill>
                   <button class="btn sm icon rc-btn" style="border:0;background:transparent" :disabled="!writable" title="回收此节点" @click="recycleNode(p, n, $event)"><Icon name="reboot" size="xs" /></button>
                 </div>
@@ -118,7 +118,7 @@ export default {
           <div v-for="m in metrics" :key="m.key" class="donut">
             <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="36" fill="none" stroke="#edf2ef" stroke-width="12" />
               <circle v-for="(s, i) in donutSegs(d.pools, m.key)" :key="i" cx="46" cy="46" r="36" fill="none" :stroke="s.color" stroke-width="12" :stroke-dasharray="s.dash" :stroke-dashoffset="s.off" transform="rotate(-90 46 46)" />
-              <text x="46" y="45" text-anchor="middle" font-size="17" font-weight="700" fill="#11251b">{{ m.fmt(m.total) }}</text><text x="46" y="61" text-anchor="middle" font-size="10" fill="#6e877a">{{ m.unit }}</text></svg>
+              <text x="46" y="45" text-anchor="middle" font-size="18.7" font-weight="700" fill="#11251b">{{ m.fmt(m.total) }}</text><text x="46" y="61" text-anchor="middle" font-size="11" fill="#6e877a">{{ m.unit }}</text></svg>
             <div style="min-width:0;flex:1"><div class="dl">{{ m.label }}</div>
               <div v-for="(p, i) in d.pools" :key="p.id" class="drow"><i :style="{ background: POOL_COLORS[i % POOL_COLORS.length] }"></i><span class="nm">{{ poolName(p) }}</span><span class="sp"></span>
                 <b class="mono">{{ m.fmt(p[m.key]) }}</b><span class="mute" style="width:34px;text-align:right">{{ m.total ? Math.round(p[m.key] / m.total * 100) : 0 }}%</span></div></div>
@@ -139,14 +139,14 @@ export default {
     <div class="field"><label>节点数量</label><div style="width:180px"><Stepper v-model="resize.count" :min="1" :max="100" /></div>
       <div v-if="resize.auto && (resize.count < resize.min || resize.count > resize.max)" class="hint err">开启自动伸缩时，节点数需在 {{ resize.min }}–{{ resize.max }} 之间</div></div>
     <div class="field"><label style="display:flex;align-items:center;gap:10px">自动伸缩<span class="switch" :class="{ on: resize.auto }" @click="resize.auto = !resize.auto"><i></i>{{ resize.auto ? '已开启' : '已关闭' }}</span></label>
-      <div v-if="resize.auto" class="row2" style="max-width:380px"><div><div class="dim" style="font-size:12px;margin-bottom:4px">最少</div><Stepper v-model="resize.min" :min="1" :max="100" /></div>
-        <div><div class="dim" style="font-size:12px;margin-bottom:4px">最多</div><Stepper v-model="resize.max" :min="resize.min" :max="100" /></div></div>
+      <div v-if="resize.auto" class="row2" style="max-width:380px"><div><div class="dim" style="font-size:13.2px;margin-bottom:4px">最少</div><Stepper v-model="resize.min" :min="1" :max="100" /></div>
+        <div><div class="dim" style="font-size:13.2px;margin-bottom:4px">最多</div><Stepper v-model="resize.max" :min="resize.min" :max="100" /></div></div>
       <div class="hint">开启后，集群会根据负载在最少和最多之间自动增减节点</div></div>
     <div class="delta" style="margin-bottom:12px">
       <div><div class="l">节点</div><div class="v">{{ resize.count }} 台<small v-if="dCount" :class="dCount > 0 ? 'up' : 'dn'">{{ dCount > 0 ? '+' : '' }}{{ dCount }}</small></div></div>
       <div><div class="l">vCPU</div><div class="v">{{ resize.count * resize.pool.vcpus }} 核<small v-if="dCount" :class="dCount > 0 ? 'up' : 'dn'">{{ dCount > 0 ? '+' : '' }}{{ dCount * resize.pool.vcpus }}</small></div></div>
       <div><div class="l">内存</div><div class="v">{{ gb(resize.count * resize.pool.memory) }} GB<small v-if="dCount" :class="dCount > 0 ? 'up' : 'dn'">{{ dCount > 0 ? '+' : '' }}{{ gb(dCount * resize.pool.memory) }}</small></div></div>
-      <div><div class="l">集群合计</div><div class="v" style="font-size:13px;padding-top:3px">{{ d ? (d.vcpu + dCount * resize.pool.vcpus) + ' 核 / ' + gb(d.memory + dCount * resize.pool.memory) + ' GB' : '' }}</div></div>
+      <div><div class="l">集群合计</div><div class="v" style="font-size:14.3px;padding-top:3px">{{ d ? (d.vcpu + dCount * resize.pool.vcpus) + ' 核 / ' + gb(d.memory + dCount * resize.pool.memory) + ' GB' : '' }}</div></div>
     </div>
     <div v-if="dCount < 0" class="note o" style="margin-bottom:10px"><Icon name="alert" size="s" /><span>减少节点时会删除 {{ -dCount }} 台节点，上面运行的 Pod 会被重新调度到其他节点。请确认剩余节点的资源足够。</span></div>
     <div v-else-if="dCount > 0" class="note b" style="margin-bottom:10px"><Icon name="info" size="s" /><span>新增的 {{ dCount }} 台节点通常需要几分钟才能变为 Ready，费用按新增节点规格计算。</span></div>

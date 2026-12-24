@@ -36,9 +36,9 @@ export default {
       <thead><tr><th>置放群组</th><th>合规状态</th><th>类型</th><th>策略</th><th>{{ list.groupMode.value === 'region' ? '账号' : '地域' }}</th><th>成员</th><th>成员主机</th><th></th></tr></thead>
       <tbody><tr v-for="p in group.items" :key="rowKey(p)" class="click" @click="openDetail('placementgroups', p)">
         <td><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="ico rico violet" v-html="icons.grid"></span>
-          <div style="min-width:0"><b class="ell" v-html="hl(p.label, list.keyword.value)"></b><div class="mono mute" style="font-size:11px">#{{ p.id }}</div></div></div></td>
+          <div style="min-width:0"><b class="ell" v-html="hl(p.label, list.keyword.value)"></b><div class="mono mute" style="font-size:12.1px">#{{ p.id }}</div></div></div></td>
         <td><Pill :tone="p.is_compliant ? 'ok' : 'err'">{{ p.is_compliant ? '合规' : '不合规' }}</Pill></td>
-        <td :title="PG_TYPE[p.placement_group_type]?.[1] || ''">{{ typeShort(p.placement_group_type) }}<span class="mute" style="font-size:11px">（{{ p.placement_group_type === 'affinity:local' ? '集中到同一宿主机' : p.placement_group_type === 'anti_affinity:local' ? '分散到不同宿主机' : p.placement_group_type }}）</span></td>
+        <td :title="PG_TYPE[p.placement_group_type]?.[1] || ''">{{ typeShort(p.placement_group_type) }}<span class="mute" style="font-size:12.1px">（{{ p.placement_group_type === 'affinity:local' ? '集中到同一宿主机' : p.placement_group_type === 'anti_affinity:local' ? '分散到不同宿主机' : p.placement_group_type }}）</span></td>
         <td><span class="chip" :class="policyOf(p.placement_group_policy)[1]" :title="policyOf(p.placement_group_policy)[2]">{{ policyOf(p.placement_group_policy)[0] }}</span></td>
         <td :class="{ dim: list.groupMode.value === 'region' }">{{ list.groupMode.value === 'region' ? p.accountName : regionName(p.region) }}</td>
         <td><span class="mono num">{{ (p.members || []).length }}</span> <span class="dim">台</span></td>
@@ -58,9 +58,9 @@ export default {
   <template v-else>
     <div class="panel khead">
       <span class="ico hi violet" v-html="icons.grid"></span>
-      <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:19px">{{ d.label }}</b>
+      <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:20.9px">{{ d.label }}</b>
         <Pill :tone="d.is_compliant ? 'ok' : 'err'">{{ d.is_compliant ? '合规' : '不合规' }}</Pill><span class="chip">{{ regionName(d.region) }}</span><span class="chip">{{ policyOf(d.placement_group_policy)[0] }}策略</span></div>
-        <div class="dim" style="font-size:12.5px;margin-top:2px">{{ d.accountName }} · #{{ d.id }} · {{ typeShort(d.placement_group_type) }}（{{ PG_TYPE[d.placement_group_type]?.[1] || d.placement_group_type }}）</div></div>
+        <div class="dim" style="font-size:13.8px;margin-top:2px">{{ d.accountName }} · #{{ d.id }} · {{ typeShort(d.placement_group_type) }}（{{ PG_TYPE[d.placement_group_type]?.[1] || d.placement_group_type }}）</div></div>
     </div>
     <div v-if="!d.is_compliant" class="alert r"><Icon name="alert" size="s" /><span>
       <template v-if="badList.length"><b>{{ badList.map(m => memberLabel(d, m)).join('、') }}</b> 当前不满足{{ typeShort(d.placement_group_type) }}规则。</template><template v-else>该群组当前不满足{{ typeShort(d.placement_group_type) }}规则。</template>
@@ -71,7 +71,7 @@ export default {
         <div class="panel"><div class="ph"><Icon name="info" size="s" />属性</div>
           <div class="pcards">
             <div class="pc"><div class="l"><Icon name="grid" />类型</div><div class="v">{{ typeShort(d.placement_group_type) }}</div><div class="d"><span class="mono">{{ d.placement_group_type }}</span> · {{ PG_TYPE[d.placement_group_type]?.[1] || '' }}</div></div>
-            <div class="pc"><div class="l"><Icon name="shield" />策略</div><div class="v">{{ policyOf(d.placement_group_policy)[0] }} <span class="mono" style="font-size:12px;font-weight:500;color:var(--dim)">{{ d.placement_group_policy }}</span></div><div class="d">{{ policyOf(d.placement_group_policy)[2] }}</div></div>
+            <div class="pc"><div class="l"><Icon name="shield" />策略</div><div class="v">{{ policyOf(d.placement_group_policy)[0] }} <span class="mono" style="font-size:13.2px;font-weight:500;color:var(--dim)">{{ d.placement_group_policy }}</span></div><div class="d">{{ policyOf(d.placement_group_policy)[2] }}</div></div>
             <div class="pc" :class="{ bad: !d.is_compliant }"><div class="l"><Icon :name="d.is_compliant ? 'check' : 'alert'" />合规状态</div><div class="v">{{ d.is_compliant ? '合规' : '不合规' }}</div>
               <div class="d">{{ (d.members || []).length ? badList.length + ' / ' + d.members.length + ' 台成员不合规' : '暂无成员' }}</div></div>
             <div class="pc"><div class="l"><Icon name="globe" />地域</div><div class="v">{{ regionName(d.region).split(' ')[0] }}</div><div class="d mono">{{ d.region }}</div></div>
@@ -85,7 +85,7 @@ export default {
             <tbody><tr v-for="m in d.members" :key="m.linode_id">
               <td><div style="display:flex;align-items:center;gap:10px"><span class="ico rico blue" style="width:26px;height:26px;padding:5px"><Icon name="server" /></span>
                 <a v-if="inst(m.linode_id)" class="hostl" @click="store.goto('instances', inst(m.linode_id).label)">{{ inst(m.linode_id).label }}</a>
-                <span v-else><span class="mono">#{{ m.linode_id }}</span> <span class="mute" style="font-size:11px">（主机不在列表中）</span></span></div></td>
+                <span v-else><span class="mono">#{{ m.linode_id }}</span> <span class="mute" style="font-size:12.1px">（主机不在列表中）</span></span></div></td>
               <td><Pill v-if="inst(m.linode_id)" :tone="st(inst(m.linode_id))[0]">{{ st(inst(m.linode_id))[1] }}</Pill><span v-else class="mute">-</span></td>
               <td>{{ inst(m.linode_id) ? regionName(inst(m.linode_id).region) : '-' }}</td>
               <td>{{ inst(m.linode_id) ? typeName(inst(m.linode_id).type) : '-' }}</td>
@@ -93,7 +93,7 @@ export default {
               <td><Pill :tone="m.is_compliant ? 'ok' : 'err'">{{ m.is_compliant ? '合规' : '不合规' }}</Pill></td>
               <td><span v-if="migrating.some(x => x.id === m.linode_id)" class="chip o"><Icon name="refresh" size="xs" />{{ migrating.find(x => x.id === m.linode_id).dir }}</span><span v-else class="mute">-</span></td>
             </tr></tbody></table>
-          <div v-else class="dim" style="padding:22px;text-align:center;font-size:12.5px">这个置放群组还没有成员</div></div>
+          <div v-else class="dim" style="padding:22px;text-align:center;font-size:13.8px">这个置放群组还没有成员</div></div>
       </div>
 
       <div class="panel"><div class="ph"><Icon name="info" size="s" />详细信息</div><div class="pb"><div class="kv">

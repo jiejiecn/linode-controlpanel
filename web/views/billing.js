@@ -97,27 +97,27 @@ const BarChart = {
     </defs>
     <g v-for="t in g.ticks" :key="t.v">
       <line :x1="g.padL" :x2="g.padL + g.W" :y1="t.y" :y2="t.y" :stroke="t.v ? '#edf2ef' : '#cbd9d0'" :stroke-dasharray="t.v ? '4 4' : null" />
-      <text :x="g.padL - 10" :y="t.y + 4" text-anchor="end" font-size="11" fill="#9eb2a7">{{ usd0(t.v) }}</text>
+      <text :x="g.padL - 10" :y="t.y + 4" text-anchor="end" font-size="12.1" fill="#9eb2a7">{{ usd0(t.v) }}</text>
     </g>
     <rect v-if="sel != null" :x="g.padL + g.gap * sel + 2" :y="g.padT - 8" :width="g.gap - 4" :height="g.H + 8" rx="8" fill="#263d32" fill-opacity=".05" stroke="#c7dae5" stroke-dasharray="4 3" />
     <rect v-if="hover != null" :x="g.padL + g.gap * hover + 2" :y="g.padT - 8" :width="g.gap - 4" :height="g.H + 8" rx="8" fill="url(#bhov)" />
     <g v-for="b in g.bars" :key="b.m">
       <path v-for="s in b.shapes" :key="s.id" :d="s.d" :fill="s.color" :opacity="hover == null || hover === b.i ? 1 : .55" />
-      <text v-if="b.has" :x="b.cx" :y="b.yTop - 7" text-anchor="middle" font-size="10.5" font-weight="600" :fill="hover === b.i ? '#11251b' : '#6e877a'">{{ usd0(b.total) }}</text>
-      <text v-else-if="single" :x="b.cx" :y="g.base - 8" text-anchor="middle" font-size="10.5" fill="#9eb2a7">无账单</text>
-      <text :x="b.cx" :y="g.Hh - g.padB + 18" text-anchor="middle" font-size="11.5" :fill="hover === b.i || sel === b.i ? '#263d32' : '#6e877a'" :font-weight="hover === b.i || sel === b.i ? 700 : 400">{{ monthLabel(b.m) }}</text>
-      <text v-if="b.year" :x="b.cx" :y="g.Hh - g.padB + 33" text-anchor="middle" font-size="10" fill="#9eb2a7">{{ b.year }}</text>
+      <text v-if="b.has" :x="b.cx" :y="b.yTop - 7" text-anchor="middle" font-size="11.6" font-weight="600" :fill="hover === b.i ? '#11251b' : '#6e877a'">{{ usd0(b.total) }}</text>
+      <text v-else-if="single" :x="b.cx" :y="g.base - 8" text-anchor="middle" font-size="11.6" fill="#9eb2a7">无账单</text>
+      <text :x="b.cx" :y="g.Hh - g.padB + 18" text-anchor="middle" font-size="12.7" :fill="hover === b.i || sel === b.i ? '#263d32' : '#6e877a'" :font-weight="hover === b.i || sel === b.i ? 700 : 400">{{ monthLabel(b.m) }}</text>
+      <text v-if="b.year" :x="b.cx" :y="g.Hh - g.padB + 33" text-anchor="middle" font-size="11" fill="#9eb2a7">{{ b.year }}</text>
     </g>
     <g v-if="g.cur">
       <rect :x="g.cur.x" :y="g.cur.y" :width="g.bw" :height="Math.max(0, g.cur.h)" rx="5" fill="url(#bhatch)" stroke="#6c95af" stroke-dasharray="3 3" />
-      <text :x="g.cur.cx" :y="g.cur.y - 7" text-anchor="middle" font-size="10.5" font-weight="600" fill="#263d32">{{ usd0(g.cur.v) }}</text>
-      <text :x="g.cur.cx" :y="g.Hh - g.padB + 18" text-anchor="middle" font-size="11.5" fill="#263d32">本期</text>
-      <text :x="g.cur.cx" :y="g.Hh - g.padB + 33" text-anchor="middle" font-size="10" fill="#9eb2a7">未出账</text>
+      <text :x="g.cur.cx" :y="g.cur.y - 7" text-anchor="middle" font-size="11.6" font-weight="600" fill="#263d32">{{ usd0(g.cur.v) }}</text>
+      <text :x="g.cur.cx" :y="g.Hh - g.padB + 18" text-anchor="middle" font-size="12.7" fill="#263d32">本期</text>
+      <text :x="g.cur.cx" :y="g.Hh - g.padB + 33" text-anchor="middle" font-size="11" fill="#9eb2a7">未出账</text>
     </g>
     <g v-if="g.avgY != null">
       <line :x1="g.padL" :x2="g.avgEnd" :y1="g.avgY" :y2="g.avgY" stroke="#d9884f" stroke-width="1.5" stroke-dasharray="6 4" />
       <rect :x="g.avgEnd - 104" :y="g.avgY - 22" width="100" height="18" rx="5" fill="#fbf7ef" stroke="#f4dfbe" />
-      <text :x="g.avgEnd - 54" :y="g.avgY - 9" text-anchor="middle" font-size="10.5" fill="#a4562d">月均 {{ usd0(avg) }}</text>
+      <text :x="g.avgEnd - 54" :y="g.avgY - 9" text-anchor="middle" font-size="11.6" fill="#a4562d">月均 {{ usd0(avg) }}</text>
     </g>
     <rect v-for="b in g.bars" :key="'h' + b.m" :x="g.padL + g.gap * b.i" :y="0" :width="g.gap" :height="g.Hh" fill="transparent" :style="{ cursor: b.has ? 'pointer' : 'default' }"
       @mouseenter="hover = b.i" @click="b.has && pick(b.i)" />
@@ -153,7 +153,7 @@ export default {
       <i :style="{ background: accountColor(a.id) }"></i>{{ a.name }}<b v-if="!accErr(a.id)">{{ res.loaded ? usd0(accSum(a.id)) : '…' }}</b><span v-else class="ico xs" style="color:var(--red)" :title="accErr(a.id).error"><Icon name="alert" size="xs" /></span></button>
   </div>
   <span class="sp"></span>
-  <span v-if="res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="spin-ring"></span>同步中</span>
+  <span v-if="res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:13.2px"><span class="spin-ring"></span>同步中</span>
   <button class="btn sm" :disabled="!sum.invoiceCount" @click="exportPage"><Icon name="download" size="s" />导出 CSV</button>
 </div>
 
@@ -177,10 +177,10 @@ export default {
 
   <!-- all accounts: account x month matrix -->
   <div v-if="!acc" class="panel">
-    <div class="ph"><Icon name="layers" size="s" />账单明细<span class="sub">账号 × 月份 · 点击金额查看该期账单明细</span><span class="sp"></span><span class="dim" style="font-size:12px;font-weight:400">共 {{ sum.invoiceCount }} 张账单</span></div>
+    <div class="ph"><Icon name="layers" size="s" />账单明细<span class="sub">账号 × 月份 · 点击金额查看该期账单明细</span><span class="sp"></span><span class="dim" style="font-size:13.2px;font-weight:400">共 {{ sum.invoiceCount }} 张账单</span></div>
     <div class="tw"><table class="mx">
-      <thead><tr><th style="width:150px">账号</th><th v-for="(m, i) in months" :key="m" :class="{ sel: selMonth === i }" class="clickh" @click="selMonth = selMonth === i ? null : i">{{ monthLabel(m) }}<div v-if="i === 0 || m.endsWith('-01')" class="mute" style="font-size:10px">{{ m.slice(0, 4) }}</div></th>
-        <th>本期<div class="mute" style="font-size:10px">未出账</div></th><th>12 个月合计</th></tr></thead>
+      <thead><tr><th style="width:150px">账号</th><th v-for="(m, i) in months" :key="m" :class="{ sel: selMonth === i }" class="clickh" @click="selMonth = selMonth === i ? null : i">{{ monthLabel(m) }}<div v-if="i === 0 || m.endsWith('-01')" class="mute" style="font-size:11px">{{ m.slice(0, 4) }}</div></th>
+        <th>本期<div class="mute" style="font-size:11px">未出账</div></th><th>12 个月合计</th></tr></thead>
       <tbody>
         <tr v-for="a in okAccounts" :key="a.id">
           <td><a class="accl" @click="setAcc(a.id)"><i :style="{ background: accountColor(a.id) }"></i><b style="font-weight:600">{{ a.name }}</b></a></td>
@@ -199,7 +199,7 @@ export default {
 
   <!-- one account: invoice list -->
   <div v-else class="grp">
-    <div class="accrow"><span class="av" :style="{ background: accountColor(acc) }">{{ accName(acc)[0] }}</span><b>{{ accName(acc) }}</b><span class="dim" style="font-size:12px">{{ store.accounts.find(a => a.id === acc)?.email }}</span><span class="sp"></span>
+    <div class="accrow"><span class="av" :style="{ background: accountColor(acc) }">{{ accName(acc)[0] }}</span><b>{{ accName(acc) }}</b><span class="dim" style="font-size:13.2px">{{ store.accounts.find(a => a.id === acc)?.email }}</span><span class="sp"></span>
       <div class="stat"><span>{{ sum.count }} 期合计</span><b>{{ usd(sum.sum) }}</b></div><div class="stat" style="margin-left:18px"><span>月均</span><b>{{ usd(sum.avg) }}</b></div></div>
     <div class="tw"><table class="list">
       <thead><tr><th>账单号</th><th>出账日期</th><th>费用周期</th><th class="num">小计</th><th class="num">税费</th><th class="num">合计</th><th>环比</th><th>相对最高月</th><th style="width:30px"></th></tr></thead>
@@ -229,14 +229,14 @@ export default {
       <div v-if="invErr" class="alert r" style="margin-top:4px"><Icon name="alert" size="s" /><span>账单明细加载失败：{{ invErr }}</span><span class="sp"></span><a @click="loadInvoice(cur, true)">重试</a></div>
       <template v-else-if="!detail"><div v-for="i in 7" :key="i" class="skel" :style="{ width: (96 - i * 8) + '%', margin: '14px 0' }"></div></template>
       <template v-else>
-        <h4 style="margin-top:0">费用构成<span class="sp"></span><span class="dim" style="font-weight:400;font-size:12px">{{ detail.items.length }} 项</span></h4>
+        <h4 style="margin-top:0">费用构成<span class="sp"></span><span class="dim" style="font-weight:400;font-size:13.2px">{{ detail.items.length }} 项</span></h4>
         <div v-for="gr in cats.groups.filter(x => x.total)" :key="gr.key" class="catrow">
           <span class="cat nm"><i :style="{ background: gr.color }"></i>{{ gr.label }}</span>
           <div class="pbar"><i :style="{ width: (gr.total > 0 && cats.positive ? gr.total / cats.positive * 100 : 0) + '%', background: gr.color }"></i></div>
           <b :style="gr.total < 0 ? { color: '#1b765c' } : null">{{ usd(gr.total) }}</b><span class="cpc">{{ gr.total > 0 && cats.positive ? (gr.total / cats.positive * 100).toFixed(1) + '%' : '' }}</span>
         </div>
-        <div v-if="!detail.items.length" class="dim" style="font-size:12px">这张账单没有明细项目</div>
-        <div v-if="cur.taxSummary?.length" class="dim" style="font-size:12px;margin-top:6px">税费：<span v-for="t in cur.taxSummary" :key="t.name" style="margin-right:10px">{{ t.name }} {{ usd(t.tax) }}</span></div>
+        <div v-if="!detail.items.length" class="dim" style="font-size:13.2px">这张账单没有明细项目</div>
+        <div v-if="cur.taxSummary?.length" class="dim" style="font-size:13.2px;margin-top:6px">税费：<span v-for="t in cur.taxSummary" :key="t.name" style="margin-right:10px">{{ t.name }} {{ usd(t.tax) }}</span></div>
 
         <h4>账单明细<span class="sp"></span><button class="btn sm" :disabled="!detail.items.length" @click="exportInvoice"><Icon name="download" size="s" />导出本期 CSV</button></h4>
         <div v-if="detail.items.length" class="card"><table class="items">
@@ -245,7 +245,7 @@ export default {
             <template v-for="gr in cats.groups" :key="gr.key">
               <tr class="sub"><td colspan="2"><span class="cat"><i :style="{ background: gr.color }"></i>{{ gr.label }}<span class="mute" style="font-weight:400">{{ gr.items.length }} 项</span></span></td><td class="amt">{{ usd(gr.total) }}</td></tr>
               <tr v-for="(it, k) in shown(gr)" :key="k">
-                <td style="white-space:normal;line-height:1.45">{{ it.label }}<div class="mute" style="font-size:11px">{{ [it.region, span(it)].filter(Boolean).join(' · ') || '—' }}</div></td>
+                <td style="white-space:normal;line-height:1.45">{{ it.label }}<div class="mute" style="font-size:12.1px">{{ [it.region, span(it)].filter(Boolean).join(' · ') || '—' }}</div></td>
                 <td class="dim">{{ usageText(it) || '—' }}</td>
                 <td class="amt" :style="itemAmount(it) < 0 ? { color: '#1b765c' } : null">{{ usd(itemAmount(it)) }}</td>
               </tr>
