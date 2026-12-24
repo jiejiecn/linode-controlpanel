@@ -323,7 +323,7 @@ export default {
             <button type="button" class="cv-cb" :class="{ on: selectedIds.has(c.id) }" @click="toggleSelect(c.id)"><Icon v-if="selectedIds.has(c.id)" name="check" size="xs" /></button>
             <div class="keycell"><span class="keymark tls"><Icon name="cert" size="s" /></span><div class="keycopy"><b class="mono">{{ c.name }}</b><small class="mono">{{ c.primaryDomain }}</small></div></div>
             <div class="acctline"><span class="acctdots"><i v-for="(col, i) in acctDots(c.accountIds)" :key="i" :style="{ background: col }"></i></span>{{ acctLabel(c.accountIds) }}</div>
-            <div class="usage"><b style="font-weight:500">{{ c.issuer }}</b><small>{{ c.keyType }}</small></div>
+            <div class="usage"><b class="issuer-name" style="font-weight:500" :title="c.issuer">{{ c.issuer }}</b><small>{{ c.keyType }}</small></div>
             <div class="recent"><b :class="validityClass(c)">{{ validityTitle(c) }}</b><small>{{ validitySub(c) }}</small></div>
             <div class="usage"><b :class="{ zero: certUsageText(c).zero }">{{ certUsageText(c).b }}</b><small>{{ certUsageText(c).small }}</small></div>
             <div><span class="pill" :class="pillClass(c.state)"><i></i>{{ stateLabel(c.state) }}</span></div>
