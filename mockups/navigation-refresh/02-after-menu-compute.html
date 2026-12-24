@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="page-body">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · 菜单对比 · 调整后 · 云主机子菜单</title>
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+  <div class="shot-page">
+    <img class="page-bg" src="assets/instances.png" alt="云主机列表">
+    <div class="top-cover"></div>
+    <div id="bar"></div>
+  </div>
+  <script src="menu.js"></script>
+  <script>document.getElementById('bar').innerHTML = LumenMenu.topbar('after', { active: 'instances', open: 'compute' });</script>
+</body>
+</html>
+

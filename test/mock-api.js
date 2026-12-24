@@ -479,7 +479,7 @@ const nodesStatus = (db, cfgId) => {
 const later = (obj, now, final, ms, extra = {}) => { obj.status = now; setTimeout(() => Object.assign(obj, { status: final }, extra), ms); };
 const CREATE_MS = Number(process.env.MOCK_CREATE_MS || 900);
 const BOOT_MS = Number(process.env.MOCK_BOOT_MS || 1400);
-let nextInstId = 5100, nextIfaceId = 9600, nextPublicIp = 21, nextFwDeviceId = 80000;
+let nextInstId = 5100, nextIfaceId = 9600, nextPublicIp = 21, nextFwDeviceId = 80000, nextNbId = 600, nextNbCfgId = 700;
 const isPrivateIPv4 = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(ip || ''));
 
 http.createServer(async (req, res) => {
@@ -496,7 +496,7 @@ http.createServer(async (req, res) => {
   if (p === '/regions') return json(200, page([
     { id: 'ap-northeast', label: 'Tokyo, JP' }, { id: 'ap-south', label: 'Singapore, SG' }, { id: 'eu-central', label: 'Frankfurt, DE' },
     { id: 'us-east', label: 'Newark, NJ' }, { id: 'us-west', label: 'Fremont, CA' }, { id: 'eu-west', label: 'London, UK' }]
-    .map(r => ({ ...r, capabilities: ['Linodes', 'Kubernetes', 'Block Storage'] }))));
+    .map(r => ({ ...r, capabilities: ['Linodes', 'Kubernetes', 'Block Storage', 'NodeBalancers'] }))));
   if (p === '/linode/types') return json(200, page(TYPES));
   if (p === '/lke/versions') return json(200, page([{ id: '1.37' }, { id: '1.36' }, { id: '1.35' }]));
   if (p === '/images' && /"is_public":true/.test(req.headers['x-filter'] || '')) return json(200, page(PUBLIC_IMAGES));
@@ -685,14 +685,52 @@ http.createServer(async (req, res) => {
   }
 
   // nodebalancers
-  if (p === '/nodebalancers') return json(200, page(db.nodebalancers));
+  if (p === '/nodebalancers' && m === 'GET') return json(200, page(db.nodebalancers));
+  if (p === '/nodebalancers' && m === 'POST') {
+    if (!/\*|nodebalancers:read_write/.test(scopesFor(token))) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+    if (!b.label || db.nodebalancers.some(x => String(x.label).toLowerCase() === String(b.label).toLowerCase())) return json(400, { errors: [{ reason: 'Label is already in use', field: 'label' }] });
+    if (!['ap-northeast', 'ap-south', 'eu-central', 'us-east', 'us-west', 'eu-west'].includes(b.region)) return json(400, { errors: [{ reason: 'Invalid region', field: 'region' }] });
+    if (b.type !== undefined && !['common', 'premium'].includes(b.type)) return json(400, { errors: [{ reason: 'Invalid type', field: 'type' }] });
+    const id = ++nextNbId;
+    const made = nb(id, b.label, b.region, `139.162.90.${id % 200 + 10}`, `nb-139-162-90-${id}.${b.region}.nodebalancer.linode.com`, 0, 0, b.type || 'common');
+    made.created = iso2(Date.now()); made.updated = made.created;
+    db.nodebalancers.push(made); db.configs[id] = [];
+    addEvent(db, 'nodebalancer_create', ent('nodebalancer', id, b.label), { ago: 0 });
+    return json(200, made);
+  }
   if (seg[0] === 'nodebalancers') {
+    if (seg.length === 1) return json(404, { errors: [{ reason: 'Not found' }] });
     const n = db.nodebalancers.find(x => x.id == seg[1]);
     if (!n) return json(404, { errors: [{ reason: 'Not found' }] });
     if (seg.length === 2 && m === 'GET') return json(200, n);
     if (seg.length === 2 && m === 'PUT') { Object.assign(n, b); return json(200, n); }
     if (seg.length === 2 && m === 'DELETE') { db.nodebalancers = db.nodebalancers.filter(x => x !== n); return json(200, {}); }
     if (seg[2] === 'stats') return json(200, { data: { connections: series(20), traffic: { in: series(3000), out: series(9000) } } });
+    if (seg[2] === 'configs' && seg.length === 3 && m === 'POST') {
+      if (!/\*|nodebalancers:read_write/.test(scopesFor(token))) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+      if (!['http', 'https', 'tcp'].includes(b.protocol)) return json(400, { errors: [{ reason: 'Invalid protocol', field: 'protocol' }] });
+      if (!Number.isInteger(b.port) || b.port < 1 || b.port > 65535) return json(400, { errors: [{ reason: 'Invalid port', field: 'port' }] });
+      if ((db.configs[n.id] || []).some(c => c.port === b.port)) return json(400, { errors: [{ reason: 'Port is already configured', field: 'port' }] });
+      if (b.protocol === 'https' && (!String(b.ssl_cert || '').includes('BEGIN CERTIFICATE') || !String(b.ssl_key || '').includes('PRIVATE KEY'))) {
+        return json(400, { errors: [{ reason: 'SSL certificate and key are required for HTTPS configs', field: 'ssl_cert' }] });
+      }
+      const cfg = { id: ++nextNbCfgId, port: b.port, protocol: b.protocol, algorithm: b.algorithm || 'roundrobin', stickiness: b.stickiness || 'none',
+        check: b.check || 'none', ...(b.check_path ? { check_path: b.check_path } : {}), ...(b.protocol === 'https' ? { cipher_suite: b.cipher_suite || 'recommended', ssl_commonname: 'mock.example', ssl_fingerprint: 'mock-cert' } : {}) };
+      (db.configs[n.id] ||= []).push(cfg); db.nodes[cfg.id] = [];
+      return json(200, cfg);
+    }
+    if (seg[2] === 'configs' && seg[3] && seg.length === 4 && m === 'PUT') {
+      if (!/\*|nodebalancers:read_write/.test(scopesFor(token))) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+      const cfg = (db.configs[n.id] || []).find(c => c.id == seg[3]);
+      if (!cfg) return json(404, { errors: [{ reason: 'Not found' }] });
+      if (b.protocol === 'https' && (!String(b.ssl_cert || '').includes('BEGIN CERTIFICATE') || !String(b.ssl_key || '').includes('PRIVATE KEY'))) {
+        return json(400, { errors: [{ reason: 'SSL certificate and key are required for HTTPS configs', field: 'ssl_cert' }] });
+      }
+      const allowed = ['protocol', 'port', 'algorithm', 'stickiness', 'check', 'check_path', 'check_interval', 'check_timeout', 'check_attempts', 'cipher_suite', 'proxy_protocol'];
+      for (const k of allowed) if (b[k] !== undefined) cfg[k] = b[k];
+      if (b.protocol === 'https' && b.ssl_cert) Object.assign(cfg, { ssl_commonname: 'mock.example', ssl_fingerprint: 'mock-cert-updated' });
+      return json(200, cfg);
+    }
     if (seg.length === 3) return json(200, page((db.configs[seg[1]] || []).map(c => ({ ...c, nodes_status: nodesStatus(db, c.id) }))));
     if (seg[4] === 'nodes' && seg.length === 5 && m === 'GET') return json(200, page(db.nodes[seg[3]] || []));
     if (seg[4] === 'nodes' && seg.length === 5 && m === 'POST') {

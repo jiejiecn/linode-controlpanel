@@ -18,21 +18,24 @@ import BillingView from './views/billing.js';
 import TransferView from './views/transfer.js';
 import TicketsView from './views/tickets.js';
 import BootView, { openBoot } from './views/boot.js';
+import CredentialsView from './views/credentials.js';
+import CredentialDialog from './credentials-dialog.js';
 
 // section: the nav group a tab belongs to; noSearch: the page has no search box; noCount: no badge in the nav
 const TABS = [
   { name: 'overview', label: '概览', icon: 'gauge', section: '资源', noSearch: true, noCount: true, view: 'OverviewView' },
-  { name: 'instances', label: '云主机', icon: 'server', view: 'InstancesView' },
-  { name: 'boot', label: '开机模板', icon: 'bolt', noSearch: true, noCount: true, view: 'BootView' },
-  { name: 'nodebalancers', label: '负载均衡', icon: 'lb', view: 'NodeBalancersView' },
-  { name: 'volumes', label: '块存储', icon: 'disk', view: 'VolumesView' },
-  { name: 'lke', label: 'Kubernetes', icon: 'k8s', placeholder: '搜索集群、版本、节点池', view: 'LkeView', detail: true },
-  { name: 'images', label: '镜像', icon: 'image', placeholder: '搜索镜像名称、ID、描述', view: 'ImagesView' },
+  { name: 'instances', label: '云主机', icon: 'server', section: '计算', view: 'InstancesView' },
+  { name: 'boot', label: '开机模板', icon: 'bolt', section: '计算', noSearch: true, noCount: true, view: 'BootView' },
+  { name: 'nodebalancers', label: '负载均衡', icon: 'lb', section: '网络', view: 'NodeBalancersView' },
+  { name: 'volumes', label: '块存储', icon: 'disk', section: '存储', view: 'VolumesView' },
+  { name: 'lke', label: 'Kubernetes', icon: 'k8s', section: '计算', placeholder: '搜索集群、版本、节点池', view: 'LkeView', detail: true },
+  { name: 'images', label: '镜像', icon: 'image', section: '计算', placeholder: '搜索镜像名称、ID、描述', view: 'ImagesView' },
+  { name: 'credentials', label: '凭据', icon: 'key', section: '安全', noSearch: true, view: 'CredentialsView' },
   { name: 'vpcs', label: 'VPC', icon: 'network', section: '网络', placeholder: '搜索 VPC、子网、网段', view: 'VpcsView', detail: true },
   { name: 'firewalls', label: '防火墙', icon: 'shield', section: '网络', placeholder: '搜索防火墙、端口、IP、设备', view: 'FirewallsView', detail: true },
-  { name: 'placementgroups', label: '置放群组', icon: 'grid', section: '网络', placeholder: '搜索置放群组、主机', view: 'PlacementGroupsView', detail: true },
-  { name: 'events', label: '操作日志', icon: 'activity', section: '运维', placeholder: '搜索事件、对象、操作人', view: 'EventsView' },
-  { name: 'maintenance', label: '维护日志', icon: 'wrench', section: '运维', placeholder: '搜索主机、类型、说明', view: 'MaintenanceView' },
+  { name: 'placementgroups', label: '置放群组', icon: 'grid', section: '计算', placeholder: '搜索置放群组、主机', view: 'PlacementGroupsView', detail: true },
+  { name: 'events', label: '操作日志', icon: 'activity', section: '日志', placeholder: '搜索事件、对象、操作人', view: 'EventsView' },
+  { name: 'maintenance', label: '维护日志', icon: 'wrench', section: '日志', placeholder: '搜索主机、类型、说明', view: 'MaintenanceView' },
   { name: 'tickets', label: '支持工单', icon: 'message', section: '支持', placeholder: '搜索工单主题、编号、账号或描述', view: 'TicketsView' },
   { name: 'billing', label: '历史账单', icon: 'dollar', section: '费用', noSearch: true, noCount: true, view: 'BillingView' },
   { name: 'transfer', label: '流量使用', icon: 'wifi', section: '费用', noSearch: true, noCount: true, view: 'TransferView' },
@@ -45,6 +48,7 @@ const SUBS = {
   volumes: '管理块存储卷、挂载关系与容量',
   lke: '管理 LKE 集群、节点池与版本',
   images: '管理私有镜像、地域副本与公共镜像',
+  credentials: '集中管理 SSH 公钥与 HTTPS 证书，创建主机和负载均衡时直接引用',
   vpcs: '跨地域虚拟私有网络与子网',
   firewalls: '统一管理云端防火墙规则与设备绑定',
   placementgroups: '通过亲和 / 反亲和策略控制实例的宿主机分布',
@@ -54,12 +58,22 @@ const SUBS = {
   billing: '按月查看各账号的账单金额、费用构成与环比变化',
   transfer: '追踪各账号流量池使用、趋势与月底预测',
 };
-const PRIMARY = ['overview', 'instances', 'boot', 'nodebalancers', 'volumes', 'lke', 'images'];
-const GROUPS = ['网络', '运维', '支持', '费用'];
+// Topbar navigation: eight first-level entries; related pages live in four submenus.
+// `split` keeps 云主机 as a direct link while its caret opens the other compute pages.
+const NAV = [
+  { type: 'tab', name: 'overview' },
+  { type: 'split', key: 'compute', name: 'instances', label: '云主机', en: 'COMPUTE', items: ['boot', 'images', 'placementgroups'] },
+  { type: 'tab', name: 'lke' },
+  { type: 'group', key: 'network', label: '网络', en: 'NETWORK', items: ['nodebalancers', 'vpcs', 'firewalls'] },
+  { type: 'tab', name: 'volumes' },
+  { type: 'tab', name: 'credentials' },
+  { type: 'group', key: 'cost', label: '费用', en: 'COST', items: ['billing', 'transfer'] },
+  { type: 'group', key: 'logs', label: '日志', en: 'LOGS', items: ['events', 'maintenance'] },
+];
 const HEALTH_TIP = { ok: '正常', warn: '部分权限或部分资源加载失败', err: 'Token 已失效', idle: '尚未加载' };
 
 const App = {
-  components: { Icon, Toasts, PopConfirm, AccountsDialog, PasswordDialog, OverviewView, InstancesView, BootView, NodeBalancersView, VolumesView, EventsView, LkeView, ImagesView, VpcsView, FirewallsView, PlacementGroupsView, MaintenanceView, BillingView, TransferView, TicketsView },
+  components: { Icon, Toasts, PopConfirm, AccountsDialog, PasswordDialog, OverviewView, InstancesView, BootView, NodeBalancersView, VolumesView, EventsView, LkeView, ImagesView, VpcsView, FirewallsView, PlacementGroupsView, MaintenanceView, BillingView, TransferView, TicketsView, CredentialsView, CredentialDialog },
   template: `
 <header class="lum-topbar">
   <div class="lum-brand" @click="go('overview')" title="回到概览">
@@ -67,26 +81,39 @@ const App = {
     <span class="lum-brand-word">Linode</span><span class="lum-brand-badge">CONSOLE</span>
   </div>
   <nav class="lum-nav">
-    <button v-for="t in primaryTabs" :key="t.name" class="lum-nav-link" :class="{ on: tab === t.name }" @click="go(t.name)">{{ t.label }}<span v-if="!t.noCount && store.res[t.name].loaded" class="lum-nav-count">{{ store.res[t.name].items.length }}</span><i v-if="tab === t.name" class="lum-nav-active"></i></button>
-    <span class="lum-nav-sep"></span>
-    <div v-for="g in navGroups" :key="g.label" class="lum-nav-drop">
-      <button class="lum-nav-link lum-nav-group" :class="{ on: g.items.some(t => t.name === tab) }" @click="toggleMenu(g.label)">{{ g.label }}<Icon name="chev" size="xs" /></button>
-      <div v-if="openMenu === g.label" class="lum-dropdown">
-        <div class="lum-drop-label">{{ g.label }} <span>/ {{ g.label === '支持' ? 'CUSTOMER SUPPORT' : g.label === '网络' ? 'NETWORK' : g.label === '运维' ? 'OPERATIONS' : 'COST' }}</span></div>
-        <button v-for="t in g.items" :key="t.name" class="lum-drop-item" :class="{ on: tab === t.name }" @click="go(t.name)">
-          <span class="lum-drop-icon"><Icon :name="t.icon" size="s" /></span>
-          <span class="lum-drop-copy"><b>{{ t.label }}</b><small>{{ SUBS[t.name] }}</small></span>
-          <span v-if="t.name === 'tickets' && ticketNewCount" class="lum-drop-badge">{{ ticketNewCount }} 待处理</span>
-          <span v-else-if="!t.noCount && store.res[t.name].loaded" class="lum-drop-count">{{ store.res[t.name].items.length }}</span>
-        </button>
+    <template v-for="n in navOrder" :key="n.key || n.name">
+      <button v-if="n.type === 'tab'" class="lum-nav-link" :class="{ on: tab === n.name }" @click="go(n.name)">{{ n.label }}<span v-if="!n.noCount && store.res[n.name].loaded" class="lum-nav-count">{{ store.res[n.name].items.length }}</span><i v-if="tab === n.name" class="lum-nav-active"></i></button>
+      <div v-else-if="n.type === 'split'" class="lum-nav-split" :class="{ on: tab === n.name || n.children.some(t => t.name === tab), open: openMenu === n.key }">
+        <button type="button" class="lum-nav-main" :aria-current="tab === n.name ? 'page' : undefined" @click="go(n.name)">{{ n.label }}<span v-if="!n.noCount && store.res[n.name].loaded" class="lum-nav-count">{{ store.res[n.name].items.length }}</span><i v-if="tab === n.name" class="lum-nav-active"></i></button>
+        <button type="button" class="lum-nav-caret" :aria-label="'展开' + n.label + '二级菜单'" aria-haspopup="menu" :aria-expanded="openMenu === n.key" @click.stop="toggleMenu(n.key)"><Icon name="chev" size="xs" /></button>
+        <div v-if="openMenu === n.key" class="lum-dropdown" role="menu" :aria-label="n.label + '二级菜单'">
+          <div class="lum-drop-label">{{ n.label }} <span>/ {{ n.en }}</span></div>
+          <button v-for="t in n.children" :key="t.name" type="button" role="menuitem" class="lum-drop-item" :class="{ on: tab === t.name }" @click="go(t.name)">
+            <span class="lum-drop-icon"><Icon :name="t.icon" size="s" /></span>
+            <span class="lum-drop-copy"><b>{{ t.label }}</b><small>{{ SUBS[t.name] }}</small></span>
+            <span v-if="!t.noCount && store.res[t.name].loaded" class="lum-drop-count">{{ store.res[t.name].items.length }}</span>
+          </button>
+        </div>
       </div>
-    </div>
+      <div v-else class="lum-nav-drop">
+        <button type="button" class="lum-nav-link lum-nav-group" :class="{ on: n.children.some(t => t.name === tab) }" aria-haspopup="menu" :aria-expanded="openMenu === n.key" @click="toggleMenu(n.key)">{{ n.label }}<Icon name="chev" size="xs" /></button>
+        <div v-if="openMenu === n.key" class="lum-dropdown" role="menu" :aria-label="n.label + '二级菜单'">
+          <div class="lum-drop-label">{{ n.label }} <span>/ {{ n.en }}</span></div>
+          <button v-for="t in n.children" :key="t.name" type="button" role="menuitem" class="lum-drop-item" :class="{ on: tab === t.name }" @click="go(t.name)">
+            <span class="lum-drop-icon"><Icon :name="t.icon" size="s" /></span>
+            <span class="lum-drop-copy"><b>{{ t.label }}</b><small>{{ SUBS[t.name] }}</small></span>
+            <span v-if="!t.noCount && store.res[t.name].loaded" class="lum-drop-count">{{ store.res[t.name].items.length }}</span>
+          </button>
+        </div>
+      </div>
+    </template>
   </nav>
   <span class="sp"></span>
   <div class="lum-top-actions">
     <label v-if="!current.noSearch" class="search lum-search">
       <Icon name="search" size="s" /><input ref="searchEl" v-model="store.search[tab]" :placeholder="current.placeholder || '搜索名称、IP、Tag'" @keydown.esc="store.search[tab] = ''; $event.target.blur()" /><kbd>Ctrl K</kbd>
     </label>
+    <button type="button" class="btn lum-ticketbtn" :class="{ on: tab === 'tickets' }" :title="ticketNewCount ? ticketNewCount + ' 条工单待处理' : '查看 Linode 支持工单'" @click="go('tickets')"><Icon name="message" size="s" />工单<span v-if="ticketNewCount" class="lum-ticket-badge">{{ ticketNewCount }}</span></button>
     <button class="btn lum-bootbtn" title="不用逐台配置，按开机模板快速创建主机" @click="openQuickBoot"><Icon name="bolt" size="s" />快速开机</button>
     <button class="btn lum-addbtn" @click="store.showAccounts = true"><Icon name="plus" size="s" />添加账号</button>
     <div class="lum-me" ref="meEl">
@@ -101,7 +128,7 @@ const App = {
 </header>
 
 <main class="main" :class="{ 'has-drawer': store.drawer }">
-  <header v-if="tab !== 'boot'" class="hd lum-hd">
+  <header v-if="tab !== 'boot' && tab !== 'credentials'" class="hd lum-hd">
     <template v-if="detail">
       <button class="back lum-back" :title="'返回' + current.label + '列表'" @click="closeDetail(tab)"><Icon name="back" size="s" /></button>
       <div class="lum-page-title lum-detail-title">
@@ -132,6 +159,7 @@ const App = {
 
 <AccountsDialog />
 <PasswordDialog />
+<CredentialDialog />
 <Toasts />
 <PopConfirm />`,
   setup() {
@@ -139,16 +167,21 @@ const App = {
     const tab = ref(TABS.some(t => t.name === initial) ? initial : 'overview');
     const current = computed(() => TABS.find(t => t.name === tab.value));
     const detail = computed(() => (current.value.detail ? store.details[tab.value] : null));
-    const sectionOf = name => { let s = '资源'; for (const t of TABS) { if (t.section) s = t.section; if (t.name === name) return s; } return s; };
-    const primaryTabs = PRIMARY.map(n => TABS.find(t => t.name === n));
-    const navGroups = GROUPS.map(label => ({ label, items: TABS.filter(t => t.section === label) })).filter(g => g.items.length);
+    const sectionOf = name => TABS.find(t => t.name === name)?.section || '资源';
+    const navOrder = NAV.map(item => {
+      if (item.type === 'tab') {
+        const t = TABS.find(x => x.name === item.name);
+        return { ...item, label: t.label, noCount: !!t.noCount };
+      }
+      return { ...item, children: item.items.map(name => TABS.find(t => t.name === name)) };
+    });
     const searchEl = ref(null);
     const openMenu = ref(null);
-    const toggleMenu = label => { openMenu.value = openMenu.value === label ? null : label; };
+    const toggleMenu = key => { openMenu.value = openMenu.value === key ? null : key; };
     const ticketNewCount = computed(() => store.res.tickets.items.filter(t => t.status === 'new').length);
     const syncedAt = ref(Date.now());
     const syncText = computed(() => '更新于 ' + new Date(syncedAt.value).toLocaleTimeString('zh-CN', { hour12: false }));
-    const ensureLoaded = v => { if (v === 'boot' || !store.res[v]) return; if (!store.res[v].loaded && !store.res[v].loading) loadResource(v); };
+    const ensureLoaded = v => { if (v === 'boot' || v === 'credentials' || !store.res[v]) return; if (!store.res[v].loaded && !store.res[v].loading) loadResource(v); };
     watch(tab, v => {
       localStorage.tab = v;
       openMenu.value = null;
@@ -175,12 +208,13 @@ const App = {
     const openQuickBoot = () => { openBoot('create'); store.goto('boot', ''); };
     const onKey = e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchEl.value?.focus(); searchEl.value?.select(); }
+      if (e.key === 'Escape' && openMenu.value) openMenu.value = null;
     };
     // signed-in user menu and nav dropdown outside-click handling
     const menu = ref(false), meEl = ref(null);
     const onDoc = e => {
       if (menu.value && meEl.value && !meEl.value.contains(e.target)) menu.value = false;
-      if (openMenu.value && !e.target.closest?.('.lum-nav-drop')) openMenu.value = null;
+      if (openMenu.value && !e.target.closest?.('.lum-nav-drop, .lum-nav-split')) openMenu.value = null;
     };
     onMounted(async () => {
       window.addEventListener('keydown', onKey);
@@ -192,12 +226,12 @@ const App = {
       await loadAccounts();
       loadMeta();
       // collections (including tickets) are cross-referenced by other tabs and the overview, so load them once
-      if (store.accounts.length) { loadAll().then(() => { syncedAt.value = Date.now(); }); if (tab.value !== 'boot' && !['instances', 'nodebalancers', 'volumes', 'lke', 'images', 'vpcs', 'firewalls', 'placementgroups'].includes(tab.value)) ensureLoaded(tab.value); }
+      if (store.accounts.length) { loadAll().then(() => { syncedAt.value = Date.now(); }); loadResource('credentials', { quiet: true }); if (tab.value !== 'boot' && !['credentials', 'instances', 'nodebalancers', 'volumes', 'lke', 'images', 'vpcs', 'firewalls', 'placementgroups'].includes(tab.value)) ensureLoaded(tab.value); }
       syncedAt.value = Date.now();
     });
     onUnmounted(() => { window.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onDoc); });
     return { TABS, SUBS, HEALTH_TIP, store, tab, current, detail, sectionOf, searchEl, countOf, refresh, go, openQuickBoot, detailRefreshing, closeDetail, accountColor, accountHealth, menu, meEl, logout,
-      primaryTabs, navGroups, openMenu, toggleMenu, ticketNewCount, syncText };
+      navOrder, openMenu, toggleMenu, ticketNewCount, syncText };
   },
 };
 

@@ -56,4 +56,7 @@ export const ICONS = {
   reply: s('<path d="M9 7L3.5 12.5 9 18"/><path d="M4 12.5h9.5a6 6 0 0 1 6 6V20"/>', 1.9),
   headset: s('<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="12.5" width="4.2" height="6.5" rx="2"/><rect x="17" y="12.5" width="4.2" height="6.5" rx="2"/><path d="M19 19a4 4 0 0 1-4 3h-3"/>', 1.8),
   bolt: s('<path d="M13 2.5L5 13.3h6.2L10.8 21.5 19 10.7h-6.2z"/>', 1.9),
+  cert: s('<circle cx="12" cy="9" r="5"/><path d="M8.7 13.1L7 21.2l5-2.8 5 2.8-1.7-8.1"/><path d="M9.8 9l1.5 1.5 3-3"/>', 1.8),
+  upload: s('<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>', 1.9),
+  file: s('<path d="M6 2.8h8l4.2 4.2V21H6z"/><path d="M14 2.8V7h4.2"/>', 1.8),
 };

@@ -1,0 +1,206 @@
+{
+  "feature": "topbar menu refresh",
+  "date": "2026-12-21",
+  "browser": "Chrome headless 1600x1000 (CDP driven, real click/keyboard events)",
+  "environment": "server/index.js + test/mock-api.js, disposable data directory",
+  "result": "passed",
+  "checksTotal": 33,
+  "checks": [
+    {
+      "name": "top-level has 8 entries",
+      "ok": true,
+      "detail": "[\"概览\",\"云主机 24\",\"Kubernetes 3\",\"网络\",\"块存储 6\",\"凭据 0\",\"费用\",\"日志\"]"
+    },
+    {
+      "name": "top-level labels match plan",
+      "ok": true,
+      "detail": "概览 | 云主机 24 | Kubernetes 3 | 网络 | 块存储 6 | 凭据 0 | 费用 | 日志"
+    },
+    {
+      "name": "old top-level items removed",
+      "ok": true,
+      "detail": "[\"概览\",\"云主机 24\",\"Kubernetes 3\",\"网络\",\"块存储 6\",\"凭据 0\",\"费用\",\"日志\"]"
+    },
+    {
+      "name": "topbar fits 1600 with freed space and ticket button",
+      "ok": true,
+      "detail": "{\"navRight\":794,\"actionsLeft\":991,\"actionsRight\":1566,\"ticketW\":88,\"vw\":1600}"
+    },
+    {
+      "name": "ticket button in right actions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compute submenu contains boot/images/placementgroups in order",
+      "ok": true,
+      "detail": "[\"开机模板 用可复用的开机配方快速创建主机；一次确认，自动完成创建、凭据、网络与开机\",\"镜像 管理私有镜像、地域副本与公共镜像 6\",\"置放群组 通过亲和 / 反亲和策略控制实例的宿主机分布 4\"]"
+    },
+    {
+      "name": "split parent active + open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "boot via submenu routes to ?tab=boot, parent stays highlighted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "boot item marked active in dropdown",
+      "ok": true,
+      "detail": "开机模板 用可复用的开机配方快速创建主机；一次确认，自动完成创建、凭据、网络与开机"
+    },
+    {
+      "name": "Escape closes nav dropdown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "images page breadcrumb follows 计算",
+      "ok": true,
+      "detail": "LINODE / 计算 / 镜像"
+    },
+    {
+      "name": "placementgroups via compute menu, breadcrumb 计算",
+      "ok": true,
+      "detail": "LINODE / 计算 / 置放群组"
+    },
+    {
+      "name": "network submenu contains nodebalancers/vpc/firewall in order",
+      "ok": true,
+      "detail": "[\"负载均衡 管理公网入口、监听端口与后端节点健康状态 4\",\"VPC 跨地域虚拟私有网络与子网 7\",\"防火墙 统一管理云端防火墙规则与设备绑定 6\"]"
+    },
+    {
+      "name": "nodebalancers via network menu, breadcrumb 网络",
+      "ok": true,
+      "detail": "LINODE / 网络 / 负载均衡"
+    },
+    {
+      "name": "network parent highlighted on child",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "VPC via network menu",
+      "ok": true,
+      "detail": "LINODE / 网络 / VPC"
+    },
+    {
+      "name": "firewalls via network menu",
+      "ok": true,
+      "detail": "LINODE / 网络 / 防火墙"
+    },
+    {
+      "name": "cost submenu billing/transfer",
+      "ok": true,
+      "detail": "[\"历史账单 按月查看各账号的账单金额、费用构成与环比变化\",\"流量使用 追踪各账号流量池使用、趋势与月底预测\"]"
+    },
+    {
+      "name": "billing via cost menu, breadcrumb 费用",
+      "ok": true,
+      "detail": "LINODE / 费用 / 历史账单"
+    },
+    {
+      "name": "transfer via cost menu",
+      "ok": true,
+      "detail": "LINODE / 费用 / 流量使用"
+    },
+    {
+      "name": "logs submenu renamed with ops/maintenance",
+      "ok": true,
+      "detail": "[\"操作日志 回看跨账号的每一次电源、网络与存储操作\",\"维护日志 查看平台维护计划与主机影响范围\"]"
+    },
+    {
+      "name": "运维 group renamed to 日志",
+      "ok": true,
+      "detail": "日志"
+    },
+    {
+      "name": "events via logs menu, breadcrumb 日志",
+      "ok": true,
+      "detail": "LINODE / 日志 / 操作日志"
+    },
+    {
+      "name": "maintenance via logs menu",
+      "ok": true,
+      "detail": "LINODE / 日志 / 维护日志"
+    },
+    {
+      "name": "Kubernetes direct entry, breadcrumb 计算",
+      "ok": true,
+      "detail": "LINODE / 计算 / Kubernetes"
+    },
+    {
+      "name": "volumes direct entry, breadcrumb 存储",
+      "ok": true,
+      "detail": "LINODE / 存储 / 块存储"
+    },
+    {
+      "name": "credentials direct entry, active and rendered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "click 云主机 text (not caret) navigates directly to instances",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "right 工单 button navigates to tickets page and becomes active",
+      "ok": true,
+      "detail": "LINODE / 支持 / 支持工单"
+    },
+    {
+      "name": "overview direct entry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outside mousedown closes dropdown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clicking the group button again toggles closed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no runtime exceptions or console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "topNav": [
+    "概览",
+    "云主机 24",
+    "Kubernetes 3",
+    "网络",
+    "块存储 6",
+    "凭据 0",
+    "费用",
+    "日志"
+  ],
+  "submenus": {
+    "compute": [
+      "开机模板 用可复用的开机配方快速创建主机；一次确认，自动完成创建、凭据、网络与开机",
+      "镜像 管理私有镜像、地域副本与公共镜像 6",
+      "置放群组 通过亲和 / 反亲和策略控制实例的宿主机分布 4"
+    ],
+    "network": [
+      "负载均衡 管理公网入口、监听端口与后端节点健康状态 4",
+      "VPC 跨地域虚拟私有网络与子网 7",
+      "防火墙 统一管理云端防火墙规则与设备绑定 6"
+    ],
+    "cost": [
+      "历史账单 按月查看各账号的账单金额、费用构成与环比变化",
+      "流量使用 追踪各账号流量池使用、趋势与月底预测"
+    ],
+    "logs": [
+      "操作日志 回看跨账号的每一次电源、网络与存储操作",
+      "维护日志 查看平台维护计划与主机影响范围"
+    ]
+  },
+  "errors": []
+}

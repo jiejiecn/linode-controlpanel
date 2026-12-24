@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · 菜单重新整理 — 前后对比总览</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+  <div class="topline">
+    <div class="study">
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+      <span>LINODE CONSOLE</span><span class="sl">/</span><span>LUMEN DESIGN SYSTEM</span><span class="sl">/</span><span class="cn">菜单重新整理</span><span class="badge">BEFORE / AFTER · 2 SCREENS</span>
+    </div>
+    <div class="meta">DEC 2026 · 2400 × 800 · SAME LUMEN TOPBAR</div>
+  </div>
+
+  <header class="head">
+    <div>
+      <div class="kicker"><i></i>INFORMATION ARCHITECTURE / NAVIGATION REFRESH</div>
+      <h1>把 16 个页面，收进 <span class="soft">8 个清晰的入口。</span><em>Menu, simplified.</em></h1>
+      <p class="lede">保持同一套 LUMEN 顶栏：把同属一个功能模块的页面收进二级菜单，保留高频页面直达，去掉单项菜单，再把支持工单移到右侧工具栏。</p>
+    </div>
+    <div class="head-summary">
+      <div class="num old"><b>12</b><small>调整前 · 一级入口</small></div>
+      <span class="arrow">→</span>
+      <div class="num new"><b>8</b><small>调整后 · 一级入口</small></div>
+    </div>
+  </header>
+
+  <section class="compare">
+    <div class="compare-row">
+      <div class="row-tag before"><span class="no">BEFORE</span><b>调整前</b><small>CURRENT MENU</small></div>
+      <div class="bar-stage before" id="before-bar"></div>
+      <div class="anno">
+        <div class="statline">
+          <div class="st before"><b>12</b><span>一级入口</span></div>
+          <div class="st before"><b>4</b><span>下拉分组</span></div>
+          <div class="st before"><b>1</b><span>单项菜单</span></div>
+        </div>
+        <p>8 个一级页面平铺，加上 4 个下拉分组；开机模板、负载均衡、镜像都占一级位置，「置放群组」挂在网络下，「支持」里只有工单。</p>
+      </div>
+    </div>
+    <div class="compare-row">
+      <div class="row-tag after"><span class="no">AFTER</span><b>调整后</b><small>PROPOSED MENU</small></div>
+      <div class="bar-stage after" id="after-bar"></div>
+      <div class="anno">
+        <div class="statline">
+          <div class="st after"><b>8</b><span>一级入口</span></div>
+          <div class="st after"><b>4</b><span>语义分组</span></div>
+          <div class="st after"><b>0</b><span>单项菜单</span></div>
+        </div>
+        <div class="chips">
+          <span><b>01</b>开机模板 / 镜像 / 置放群组 → 云主机</span>
+          <span><b>02</b>负载均衡 → 网络</span>
+          <span><b>03</b>支持工单 → 右侧「工单 3」</span>
+          <span><b>04</b>运维更名「日志」</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="submenu-head">
+    <div class="left"><h2>二级菜单全貌</h2><span class="en">ALL FOUR SUBMENUS / ONE CLICK AWAY</span></div>
+    <span class="note">「云主机」文字仍直达实例列表，右侧箭头展开相关页面；卡片按内容放大排版，实际下拉宽度沿用 342px。</span>
+  </div>
+  <section class="nav-cards" id="nav-cards"></section>
+
+  <section class="manifesto">
+    <div class="principle"><span class="pn">01</span><div><b>同类归组，先按资源对象想</b><small>开机模板、镜像、置放群组都服务于云主机；负载均衡、VPC、防火墙归入网络。</small></div></div>
+    <div class="principle"><span class="pn">02</span><div><b>高频入口不藏进菜单</b><small>云主机、Kubernetes、块存储、凭据仍是一级入口；概览保持第一位。</small></div></div>
+    <div class="principle"><span class="pn">03</span><div><b>支持工单不该是单项下拉</b><small>移到右侧工具栏，用「工单 3」带出待处理数；快速开机、添加账号位置不变。</small></div></div>
+    <div class="principle"><span class="pn">04</span><div><b>16 个页面、深链接全部保留</b><small>只调整菜单层级、当前项归属与面包屑；?tab=boot、?tab=nodebalancers 等原地址继续有效。</small></div></div>
+  </section>
+
+  <footer class="foot">
+    <span>范围：仅菜单部分（顶栏导航 / 下拉菜单 / 归属标注）。页面内容与生产代码本轮均未改动。</span>
+    <span class="mono">LUMEN · NAVIGATION REFRESH / DEC 2026</span>
+  </footer>
+
+  <script src="menu.js"></script>
+  <script>
+    document.getElementById('before-bar').innerHTML = LumenMenu.topbar('before', { active: 'instances' });
+    document.getElementById('after-bar').innerHTML = LumenMenu.topbar('after', { active: 'instances' });
+    document.getElementById('nav-cards').innerHTML = ['compute', 'network', 'cost', 'logs'].map(LumenMenu.submenuCard).join('');
+  </script>
+</body>
+</html>

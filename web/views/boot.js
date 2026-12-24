@@ -138,6 +138,8 @@ export default {
             <div class="sec-head"><span class="idx">02</span><h3>访问与凭据</h3><span class="sub">登录这台主机的方式</span><span class="right">root@</span></div>
             <div class="fieldcaps">SSH 密钥 <span style="color:#1a775a;font-weight:600">· {{ editForm.sshKeyIds.length }} 把已选择</span></div>
             <div class="chipsrow"><span v-for="k in (editOptions?.sshKeys || [])" :key="k.id" class="keychip" :class="{ on: editForm.sshKeyIds.includes(String(k.id)) }" @click="toggleKey(k.id)"><span v-if="editForm.sshKeyIds.includes(String(k.id))" class="tick">✓</span>{{ k.label }}</span><span v-if="editOptions && !editOptions.sshKeys.length" class="addchip">此账号还没有 SSH 密钥，请改用自动生成密码</span></div>
+            <div class="fieldcaps">平台 SSH 公钥 <span style="color:#1a775a;font-weight:600">· {{ editForm.credentialKeyIds.length }} 把已选择</span></div>
+            <div class="chipsrow"><span v-for="k in (editOptions?.credentialSshKeys || [])" :key="k.id" class="keychip" :class="{ on: editForm.credentialKeyIds.includes(String(k.id)), dis: k.status !== 'active' && !editForm.credentialKeyIds.includes(String(k.id)) }" @click="toggleCredentialKey(k.id)"><span v-if="editForm.credentialKeyIds.includes(String(k.id))" class="tick">✓</span>{{ k.name }}<small v-if="k.status !== 'active'" style="margin-left:4px;opacity:.7">已停用</small></span><span v-if="editOptions && !(editOptions.credentialSshKeys || []).length" class="addchip">暂无平台公钥，可到「凭据」上传</span></div>
             <div class="fieldcaps">root 密码策略</div>
             <div class="pw-opts">
               <div class="pw-opt" :class="{ on: editForm.passwordPolicy === 'disabled' }" @click="editForm.passwordPolicy = 'disabled'"><span class="radio"></span><div><b>禁用密码登录</b><small>只允许已选 SSH 密钥</small></div></div>
@@ -276,7 +278,7 @@ export default {
             </div>
           </div>
           <div class="co-access">
-            <div class="capline"><span class="k">访问</span><span class="v">{{ summaryAccess }}</span></div>
+            <div class="capline"><span class="k">访问</span><span class="v">{{ summaryAccess }}</span><button type="button" class="bk-edit" @click="openKeyPicker"><Icon name="key" size="xs" />更改</button></div>
             <div class="capline"><span class="k">网络</span><span class="v">{{ summaryNetwork }}</span></div>
             <div class="capline"><span class="k">防火墙</span><span class="v">{{ summaryFirewall }}</span></div>
           </div>
@@ -383,6 +385,38 @@ export default {
     <div class="bv-password-note"><Icon name="alert" size="xs" /><span>密码只显示这一次；关闭后无法再次查看，请立即保存到安全的位置。</span></div>
     <template #footer><button class="btn p" @click="closeReveal">我已保存，关闭</button></template>
   </Modal>
+  <Teleport to="body">
+    <div v-if="keyPicker.show" class="bv-keypick-mask" @mousedown.self="closeKeyPicker">
+      <aside class="bv-keypick" aria-label="选择 SSH 密钥">
+        <div class="kp-head"><div><div class="kp-eyebrow"><i></i>ACCESS<span class="sl">/</span><span class="cn">访问凭据</span><span class="sl">/</span>SSH KEYS</div><div class="kp-title"><div><h2>选择 SSH 密钥</h2><p>将公钥注入本次创建的 {{ createState.quantity }} 台主机，可多选。</p></div><button type="button" class="kp-x" title="关闭" @click="closeKeyPicker"><Icon name="x" size="s" /></button></div></div></div>
+        <div class="kp-body">
+          <div class="kp-tplnote"><span class="os" :class="osUiFor(selectedTemplate?.osId).family">{{ osUiFor(selectedTemplate?.osId).letter }}</span><span>模板 <b>{{ selectedTemplate?.name }}</b> 默认使用 <b>{{ templateDefaultLabel }}</b></span><span class="right"><Icon name="lock" size="xs" />不写回模板</span></div>
+          <label class="kp-search"><Icon name="search" size="xs" /><input v-model="keyPicker.search" spellcheck="false" placeholder="搜索名称、备注或指纹" /></label>
+          <div class="kp-filters"><span class="on">适用于{{ accountName(createState.accountId) }} <b>{{ (createOptions?.credentialSshKeys || []).filter(k => k.status === 'active').length + (createOptions?.sshKeys || []).length }}</b></span><span class="right">停用项不可选</span></div>
+          <div class="kp-list">
+            <div class="kp-section"><span>平台凭据 <b>{{ pickerPlatformKeys.length }}</b></span><small>来自凭据中心</small><button type="button" @click="uploadFromPicker"><Icon name="plus" size="xs" />上传新密钥</button></div>
+            <div v-for="k in pickerPlatformKeys" :key="'p' + k.id" class="kp-row" :class="{ on: pickerDraft.credentialKeyIds.includes(k.id), disabled: k.status !== 'active' }" @click="togglePickerPlatform(k)">
+              <span class="kp-cb" :class="{ on: pickerDraft.credentialKeyIds.includes(k.id) }"><Icon v-if="pickerDraft.credentialKeyIds.includes(k.id)" name="check" size="xs" /></span>
+              <div class="kp-key"><span class="kp-mark ssh"><Icon name="key" size="s" /></span><div class="kp-copy"><div class="kp-name"><b>{{ k.name }}</b><span v-if="templateUsesPlatform(k.id)" class="kp-def">模板默认</span><span class="kp-alg">{{ platformAlg(k) }}</span></div><small>{{ k.fingerprint }} · {{ k.description || '来自凭据中心' }}</small></div></div>
+              <div class="kp-meta"><b>{{ k.status === 'active' ? '平台凭据' : '已停用' }}</b><small>{{ k.keyBits }} bit · {{ k.curve || 'OpenSSH' }}</small></div>
+            </div>
+            <div v-if="!(createOptions?.credentialSshKeys || []).length" class="kp-empty"><Icon name="key" size="s" /><div><b>还没有平台 SSH 公钥</b><span>上传 .pub 文件后，会立即出现在这里并可用于本次创建。</span></div><button type="button" class="btn sm" @click="uploadFromPicker"><Icon name="plus" size="xs" />上传</button></div>
+            <div class="kp-section" v-if="pickerLegacyKeys.length"><span>Linode 账号密钥 <b>{{ pickerLegacyKeys.length }}</b></span><small>随账号同步</small></div>
+            <div v-for="k in pickerLegacyKeys" :key="'l' + k.id" class="kp-row legacy" :class="{ on: pickerDraft.sshKeyIds.includes(String(k.id)) }" @click="togglePickerLegacy(k)">
+              <span class="kp-cb" :class="{ on: pickerDraft.sshKeyIds.includes(String(k.id)) }"><Icon v-if="pickerDraft.sshKeyIds.includes(String(k.id))" name="check" size="xs" /></span>
+              <div class="kp-key"><span class="kp-mark legacy"><Icon name="server" size="s" /></span><div class="kp-copy"><div class="kp-name"><b>{{ k.label }}</b><span v-if="templateUsesLegacy(k.id)" class="kp-def">模板默认</span><span class="kp-alg">账号密钥</span></div><small>Linode 账号 SSH 密钥 · 随账号同步，不能在平台凭据库中删除</small></div></div>
+              <div class="kp-meta"><b>Linode 账号</b><small>ID {{ k.id }}</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="kp-foot">
+          <div class="kp-selected"><span class="slabel">已选 {{ pickerSelectedCount }} 把</span><template v-for="n in pickerSelectedNames" :key="n"><span class="kp-chip">{{ n }}</span></template><span v-if="!pickerSelectedCount" class="kp-none">尚未选择密钥{{ selectedTemplate?.passwordPolicy === 'disabled' ? '，禁用密码登录时至少保留一把' : '' }}</span></div>
+          <div class="kp-actions"><button type="button" class="kp-upload" @click="uploadFromPicker"><Icon name="plus" size="xs" />上传新密钥</button><button type="button" class="kp-apply" :disabled="!pickerCanApply" @click="applyKeyPicker">应用选择 · {{ pickerSelectedCount }} 把<Icon name="arrowr" size="xs" /></button></div>
+          <div class="kp-hint"><Icon name="info" size="xs" /><span>仅本次创建的 {{ createState.quantity }} 台主机生效，不会修改「{{ selectedTemplate?.name }}」模板；禁用 root 密码登录保持不变。</span></div>
+        </div>
+      </aside>
+    </div>
+  </Teleport>
 </div>`,
   setup() {
     const mode = computed(() => bootState.mode);
@@ -438,7 +472,7 @@ export default {
     function jumpBackground() { if (backgroundJob.value) openBoot('job', { jobId: backgroundJob.value.id }); }
 
     // ---------------- editor ----------------
-    const editForm = reactive({ name: '', description: '', accountId: '', osId: '', sshKeyIds: [], passwordPolicy: 'disabled', ipMode: 'public_private', vpcId: '', subnetId: '', firewallId: '', bootstrapId: 'nginx-ready', tagsText: 'managed:lumen', version: 1 });
+    const editForm = reactive({ name: '', description: '', accountId: '', osId: '', sshKeyIds: [], credentialKeyIds: [], passwordPolicy: 'disabled', ipMode: 'public_private', vpcId: '', subnetId: '', firewallId: '', bootstrapId: 'nginx-ready', tagsText: 'managed:lumen', version: 1 });
     const editingId = ref(null); const editingOrigin = ref('custom'); const editOptions = ref(null); const editOptionsLoading = ref(false); const saving = ref(false); const editError = ref('');
     const editSubnets = computed(() => editOptions.value?.vpcs.find(v => String(v.id) === String(editForm.vpcId))?.subnets || []);
     const selectedOsLabel = computed(() => editOptions.value?.os.find(o => o.id === editForm.osId)?.label || '');
@@ -446,13 +480,15 @@ export default {
     const editPreview = computed(() => {
       const o = editOptions.value; const os = o?.os.find(x => x.id === editForm.osId);
       const keys = (o?.sshKeys || []).filter(k => editForm.sshKeyIds.includes(String(k.id)));
+      const platformKeys = (o?.credentialSshKeys || []).filter(k => editForm.credentialKeyIds.includes(String(k.id)));
+      const keyNames = [...keys.map(k => k.label), ...platformKeys.map(k => k.name + (k.status === 'active' ? '' : '（已停用）'))];
       const vpc = o?.vpcs.find(v => String(v.id) === String(editForm.vpcId)); const subnet = vpc?.subnets.find(s => String(s.id) === String(editForm.subnetId));
       const fw = o?.firewalls.find(f => String(f.id) === String(editForm.firewallId)); const sc = o?.scripts.find(s => s.id === editForm.bootstrapId);
       const tags = parseTags(editForm.tagsText);
       const regions = o ? o.regions.filter(r => resolveClientNetwork({ ipMode: editForm.ipMode, vpcId: editForm.vpcId, subnetId: editForm.subnetId }, o, r.id).ok) : [];
       return {
         osLabel: os?.label || '未选择操作系统', osSub: os ? `${os.version} · ${os.id}` : '请选择操作系统', family: os?.family || 'debian', letter: os ? letterForFamily(os.family) : 'O', osVersion: os?.version || '',
-        keysLabel: keys.length ? keys.map(k => k.label).join(' + ') : '未选择 SSH 密钥', keysShort: keys.length ? keys.map(k => k.label).join(' + ') : '未选择 SSH 密钥', passwordLabel: editForm.passwordPolicy === 'disabled' ? '禁用密码登录' : 'root 密码自动生成',
+        keysLabel: keyNames.length ? keyNames.join(' + ') : '未选择 SSH 密钥', keysShort: keyNames.length ? keyNames.join(' + ') : '未选择 SSH 密钥', passwordLabel: editForm.passwordPolicy === 'disabled' ? '禁用密码登录' : 'root 密码自动生成',
         networkLabel: IP_MODE_LABEL[editForm.ipMode] || '未选择网络', networkShort: editForm.ipMode === 'public_only' ? '仅公网 IPv4' : `${vpc?.label || '未选择 VPC'} / ${subnet?.label || '子网'}`,
         networkSubShort: editForm.ipMode === 'public_only' ? '公网 IP 自动分配' : `${vpc?.label || 'VPC'} / ${subnet?.label || '子网'}`,
         firewallLabel: fw?.label || '未选择防火墙', firewallSub: fw ? fw.summary : '请选择随主机绑定的防火墙', firewallSummary: fw?.summary || '随主机自动绑定',
@@ -460,12 +496,12 @@ export default {
       };
     });
     function fillEditForm(t) {
-      Object.assign(editForm, { name: t.name || '', description: t.description || '', accountId: t.accountId, osId: t.osId, sshKeyIds: (t.sshKeyIds || []).map(String), passwordPolicy: t.passwordPolicy || 'disabled', ipMode: t.ipMode || 'public_only', vpcId: t.vpcId ? String(t.vpcId) : '', subnetId: t.subnetId ? String(t.subnetId) : '', firewallId: t.firewallId ? String(t.firewallId) : '', bootstrapId: t.bootstrapId || 'none', tagsText: (t.tags || []).join(', '), version: t.version || 1 });
+      Object.assign(editForm, { name: t.name || '', description: t.description || '', accountId: t.accountId, osId: t.osId, sshKeyIds: (t.sshKeyIds || []).map(String), credentialKeyIds: (t.credentialKeyIds || []).map(String), passwordPolicy: t.passwordPolicy || 'disabled', ipMode: t.ipMode || 'public_only', vpcId: t.vpcId ? String(t.vpcId) : '', subnetId: t.subnetId ? String(t.subnetId) : '', firewallId: t.firewallId ? String(t.firewallId) : '', bootstrapId: t.bootstrapId || 'none', tagsText: (t.tags || []).join(', '), version: t.version || 1 });
     }
     function applyNewDefaults() {
       const o = editOptions.value; if (!o) return;
       editForm.osId = 'linode/debian12';
-      const keys = o.sshKeys || []; editForm.sshKeyIds = keys.length ? [String(keys[0].id)] : []; editForm.passwordPolicy = keys.length ? 'disabled' : 'generate';
+      const keys = o.sshKeys || []; editForm.sshKeyIds = keys.length ? [String(keys[0].id)] : []; editForm.credentialKeyIds = []; editForm.passwordPolicy = keys.length ? 'disabled' : 'generate';
       const vpc = o.vpcs[0]; const sub = vpc?.subnets?.[0];
       editForm.vpcId = vpc ? String(vpc.id) : ''; editForm.subnetId = sub ? String(sub.id) : ''; editForm.ipMode = vpc && sub ? 'public_private' : 'public_only';
       editForm.firewallId = String((o.firewalls.find(f => f.status === 'enabled') || o.firewalls[0])?.id || '');
@@ -485,18 +521,19 @@ export default {
         editingId.value = t.id; editingOrigin.value = t.origin; fillEditForm(t); await loadEditOptions(t.accountId);
       } else {
         editingId.value = null; editingOrigin.value = 'custom';
-        Object.assign(editForm, { name: '', description: '', accountId: bootState.accountId || store.accounts[0]?.id || '', osId: '', sshKeyIds: [], passwordPolicy: 'disabled', ipMode: 'public_private', vpcId: '', subnetId: '', firewallId: '', bootstrapId: 'nginx-ready', tagsText: 'managed:lumen', version: 1 });
+        Object.assign(editForm, { name: '', description: '', accountId: bootState.accountId || store.accounts[0]?.id || '', osId: '', sshKeyIds: [], credentialKeyIds: [], passwordPolicy: 'disabled', ipMode: 'public_private', vpcId: '', subnetId: '', firewallId: '', bootstrapId: 'nginx-ready', tagsText: 'managed:lumen', version: 1 });
         await loadEditOptions(editForm.accountId); if (editOptions.value) applyNewDefaults();
       }
     }
     async function onEditAccountChange() { await loadEditOptions(editForm.accountId); if (editOptions.value) applyNewDefaults(); }
     function toggleKey(id) { const s = String(id); const i = editForm.sshKeyIds.indexOf(s); if (i >= 0) editForm.sshKeyIds.splice(i, 1); else editForm.sshKeyIds.push(s); }
+    function toggleCredentialKey(id) { const s = String(id); const k = editOptions.value?.credentialSshKeys?.find(x => x.id === s); if (k && k.status !== 'active' && !editForm.credentialKeyIds.includes(s)) return; const i = editForm.credentialKeyIds.indexOf(s); if (i >= 0) editForm.credentialKeyIds.splice(i, 1); else editForm.credentialKeyIds.push(s); }
     function onEditVpcChange() { editForm.subnetId = editSubnets.value[0] ? String(editSubnets.value[0].id) : ''; }
     function setEditIpMode(m) { editForm.ipMode = m; if (m !== 'public_only' && !editForm.vpcId && editOptions.value?.vpcs[0]) { editForm.vpcId = String(editOptions.value.vpcs[0].id); editForm.subnetId = String(editOptions.value.vpcs[0].subnets?.[0]?.id || ''); } }
     async function saveEdit(goCreate) {
       if (saving.value) return; saving.value = true; editError.value = '';
       try {
-        const body = { name: editForm.name, description: editForm.description, osId: editForm.osId, sshKeyIds: [...editForm.sshKeyIds], passwordPolicy: editForm.passwordPolicy, ipMode: editForm.ipMode, vpcId: editForm.ipMode === 'public_only' ? null : editForm.vpcId || null, subnetId: editForm.ipMode === 'public_only' ? null : editForm.subnetId || null, firewallId: editForm.firewallId || null, bootstrapId: editForm.bootstrapId, tags: parseTags(editForm.tagsText) };
+        const body = { name: editForm.name, description: editForm.description, osId: editForm.osId, sshKeyIds: [...editForm.sshKeyIds], credentialKeyIds: [...editForm.credentialKeyIds], passwordPolicy: editForm.passwordPolicy, ipMode: editForm.ipMode, vpcId: editForm.ipMode === 'public_only' ? null : editForm.vpcId || null, subnetId: editForm.ipMode === 'public_only' ? null : editForm.subnetId || null, firewallId: editForm.firewallId || null, bootstrapId: editForm.bootstrapId, tags: parseTags(editForm.tagsText) };
         let saved;
         if (editingId.value) saved = await api('/boot-templates/' + encodeURIComponent(editingId.value), { method: 'PUT', body });
         else saved = await api('/boot-templates', { method: 'POST', body: { ...body, accountId: editForm.accountId } });
@@ -515,7 +552,7 @@ export default {
     }
 
     // ---------------- quick create ----------------
-    const createState = reactive({ accountId: '', templateId: '', configId: 'general', customTypeId: '', regionId: '', quantity: 5, namingPattern: '', namingEdited: false });
+    const createState = reactive({ accountId: '', templateId: '', configId: 'general', customTypeId: '', regionId: '', quantity: 5, namingPattern: '', namingEdited: false, sshKeyIds: [], credentialKeyIds: [] });
     const createOptions = ref(null); const createOptionsLoading = ref(false); const createError = ref(''); const submitting = ref(false); let idemKey = null;
     const preflight = ref(null); const preflightLoading = ref(false); const preflightError = ref(''); let preflightTimer = null; let preflightSeq = 0; let createSeq = 0;
     const createAccounts = computed(() => (store.accounts || []).filter(a => templates.value.some(t => t.accountId === a.id)));
@@ -562,6 +599,8 @@ export default {
       createState.regionId = avail[0] || options.regions[0]?.id || '';
       if (!createState.regionId) { const preferred = options.regions.find(r => r.preferredRegion) || options.regions[0]; createState.regionId = preferred?.id || ''; }
       createState.namingPattern = clientDefaultPattern(tpl, createState.regionId, options);
+      createState.sshKeyIds = (tpl.sshKeyIds || []).map(String);
+      createState.credentialKeyIds = (tpl.credentialKeyIds || []).map(String);
     }
     async function applyCreateIntent() {
       clearTimeout(preflightTimer); preflightSeq++; tokenizeCreate(); createError.value = '';
@@ -619,7 +658,7 @@ export default {
       if (!tpl || !createOptions.value) { preflight.value = null; preflightLoading.value = false; return; }
       preflightLoading.value = true; preflightError.value = '';
       try {
-        const res = await api(`/boot-templates/${encodeURIComponent(tpl.id)}/preflight`, { method: 'POST', body: { configId: effectiveConfigId.value, region: createState.regionId || null, quantity: createState.quantity, namingPattern: createState.namingPattern } });
+        const res = await api(`/boot-templates/${encodeURIComponent(tpl.id)}/preflight`, { method: 'POST', body: { configId: effectiveConfigId.value, region: createState.regionId || null, quantity: createState.quantity, namingPattern: createState.namingPattern, sshKeyIds: createState.sshKeyIds, credentialKeyIds: createState.credentialKeyIds } });
         if (seq !== preflightSeq) return;
         preflight.value = res;
         if (res.availableRegions?.length && (!createState.regionId || !res.availableRegions.includes(createState.regionId))) {
@@ -635,12 +674,54 @@ export default {
       submitting.value = true; createError.value = '';
       try {
         if (!idemKey) idemKey = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
-        const job = await api('/boot-jobs', { method: 'POST', body: { templateId: createState.templateId, configId: effectiveConfigId.value, region: createState.regionId, quantity: createState.quantity, namingPattern: createState.namingPattern, idempotencyKey: idemKey } });
+        const job = await api('/boot-jobs', { method: 'POST', body: { templateId: createState.templateId, configId: effectiveConfigId.value, region: createState.regionId, quantity: createState.quantity, namingPattern: createState.namingPattern, sshKeyIds: createState.sshKeyIds, credentialKeyIds: createState.credentialKeyIds, idempotencyKey: idemKey } });
         toast.push({ type: 'success', title: '开机任务已创建', desc: '#' + job.number + ' · ' + job.quantity + ' 台 · ' + job.templateName });
         idemKey = null; openBoot('job', { jobId: job.id });
       } catch (e) { createError.value = e.message; toast.push({ type: 'error', title: '创建失败', desc: e.message }); }
       finally { submitting.value = false; }
     }
+
+    // ---------------- create host · SSH key picker ----------------
+    const keyPicker = reactive({ show: false, search: '' });
+    const pickerDraft = reactive({ sshKeyIds: [], credentialKeyIds: [] });
+    const pickerKw = computed(() => keyPicker.search.trim().toLowerCase());
+    const pickerPlatformKeys = computed(() => (createOptions.value?.credentialSshKeys || [])
+      .filter(k => !pickerKw.value || [k.name, k.description, k.fingerprint, k.comment, k.keyType].some(x => String(x || '').toLowerCase().includes(pickerKw.value)))
+      .slice().sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1) || a.name.localeCompare(b.name)));
+    const pickerLegacyKeys = computed(() => (createOptions.value?.sshKeys || [])
+      .filter(k => !pickerKw.value || String(k.label || '').toLowerCase().includes(pickerKw.value)));
+    const templateDefaultLabel = computed(() => {
+      const t = selectedTemplate.value, o = createOptions.value; if (!t || !o) return '未绑定';
+      const legacy = (t.sshKeyIds || []).map(id => o.sshKeys.find(k => String(k.id) === String(id))?.label).filter(Boolean);
+      const platform = (t.credentialKeyIds || []).map(id => o.credentialSshKeys.find(k => k.id === id)?.name).filter(Boolean);
+      return [...legacy, ...platform].join(' + ') || '未绑定任何密钥';
+    });
+    const pickerSelectedCount = computed(() => pickerDraft.sshKeyIds.length + pickerDraft.credentialKeyIds.length);
+    const pickerSelectedNames = computed(() => {
+      const o = createOptions.value || {};
+      return [...pickerDraft.sshKeyIds.map(id => o.sshKeys?.find(k => String(k.id) === String(id))?.label).filter(Boolean),
+        ...pickerDraft.credentialKeyIds.map(id => o.credentialSshKeys?.find(k => k.id === id)?.name).filter(Boolean)];
+    });
+    const pickerCanApply = computed(() => pickerSelectedCount.value > 0 || selectedTemplate.value?.passwordPolicy === 'generate');
+    const platformAlg = k => k.keyType === 'ssh-ed25519' ? 'ED25519' : k.keyType === 'ssh-rsa' ? 'RSA ' + (k.keyBits || '') : k.keyType?.startsWith('ecdsa-') ? 'ECDSA P-' + (k.curve === 'nistp521' ? '521' : k.curve === 'nistp384' ? '384' : '256') : (k.keyType || 'SSH');
+    const templateUsesPlatform = id => (selectedTemplate.value?.credentialKeyIds || []).includes(id);
+    const templateUsesLegacy = id => (selectedTemplate.value?.sshKeyIds || []).includes(String(id));
+    function openKeyPicker() { Object.assign(pickerDraft, { sshKeyIds: [...createState.sshKeyIds], credentialKeyIds: [...createState.credentialKeyIds] }); keyPicker.search = ''; keyPicker.show = true; }
+    function closeKeyPicker() { keyPicker.show = false; }
+    function togglePickerPlatform(k) { if (k.status !== 'active') return; const i = pickerDraft.credentialKeyIds.indexOf(k.id); if (i >= 0) pickerDraft.credentialKeyIds.splice(i, 1); else pickerDraft.credentialKeyIds.push(k.id); }
+    function togglePickerLegacy(k) { const id = String(k.id); const i = pickerDraft.sshKeyIds.indexOf(id); if (i >= 0) pickerDraft.sshKeyIds.splice(i, 1); else pickerDraft.sshKeyIds.push(id); }
+    function applyKeyPicker() {
+      if (!pickerCanApply.value) return;
+      createState.sshKeyIds = [...pickerDraft.sshKeyIds]; createState.credentialKeyIds = [...pickerDraft.credentialKeyIds];
+      keyPicker.show = false; tokenizeCreate(); runPreflight();
+    }
+    function uploadFromPicker() {
+      Object.assign(store.credentialDialog, { show: true, type: 'ssh', mode: 'create', item: null, onSaved: async key => {
+        await loadCreateOptions(createState.accountId);
+        if (key?.id && !pickerDraft.credentialKeyIds.includes(key.id)) pickerDraft.credentialKeyIds.push(key.id);
+      } });
+    }
+    function onBootKeydown(e) { if (e.key === 'Escape' && keyPicker.show && !store.credentialDialog.show) closeKeyPicker(); }
 
     // ---------------- job ----------------
     const job = ref(null); const jobLoading = ref(false); const jobError = ref(''); let pollTimer = null; let notifiedJobId = null;
@@ -790,9 +871,9 @@ export default {
         await applyJobIntent(); if (seq === intentSeq) syncUrl();
       }
     }
-    onMounted(() => { applyIntent(); });
+    onMounted(() => { applyIntent(); window.addEventListener('keydown', onBootKeydown); });
     watch(() => bootState.ts, () => { applyIntent(); });
-    onUnmounted(() => { pollTimer && clearTimeout(pollTimer); clearTimeout(preflightTimer); intentSeq++; preflightSeq++; createSeq++; });
+    onUnmounted(() => { pollTimer && clearTimeout(pollTimer); clearTimeout(preflightTimer); intentSeq++; preflightSeq++; createSeq++; window.removeEventListener('keydown', onBootKeydown); });
 
     return {
       store, mode, rootKind, now, IP_MODES, STEPS, backgroundJob,
@@ -800,9 +881,10 @@ export default {
       templates, stats, libAccounts, libErrors, libLoaded, libLoading, libFilter, libAccount, libKeyword, filteredTemplates, presetPct, accountBreakdown, refreshTemplates,
       newTemplate, editTemplate, useTemplate, cloneTemplate, backToList, jumpBackground,
       editForm, editingId, editingOrigin, editOptions, editOptionsLoading, editError, saving, editSubnets, selectedOsLabel, selectedOsVersion, editPreview,
-      toggleKey, onEditAccountChange, onEditVpcChange, setEditIpMode, saveEdit, deleteCurrent,
+      toggleKey, toggleCredentialKey, onEditAccountChange, onEditVpcChange, setEditIpMode, saveEdit, deleteCurrent,
       createState, createOptions, createOptionsLoading, createError, submitting, preflight, preflightLoading, preflightErrors, createAccounts, countForAccount, createAccountTemplates, selectedTemplate, createRegion, activeConfig, createRegionChoices, namesPreview, costLabel, summaryAccess, summaryNetwork, summaryFirewall, summaryChecks, canSubmit,
       pickAccount, pickTemplate, pickRegion, changeQty, selectConfig, onCustomTypeChange, onNamingInput, submitCreate,
+      keyPicker, pickerDraft, pickerPlatformKeys, pickerLegacyKeys, templateDefaultLabel, pickerSelectedCount, pickerSelectedNames, pickerCanApply, platformAlg, templateUsesPlatform, templateUsesLegacy, openKeyPicker, closeKeyPicker, togglePickerPlatform, togglePickerLegacy, applyKeyPicker, uploadFromPicker,
       job, jobLoading, jobError, jobActive, readyCount, percentReady, countOf, displayElapsed, jobTitle, jobSubtitle, doneHeadStyle, jobProgressText, jobFootText, selectedTemplateDescription, sshSummary, heroTitle, heroText, heroEta, etaStyle, etaDotStyle, ringBackground, sideNote, hostStatusLabel, hostPillClass, hostPending, jobKpis,
       retryLoadJob, retryHost, retryAllFailed, backgroundRun, goInstances, openAnother, revealHostPassword, closeReveal, copyPassword, reveal,
     };

@@ -90,6 +90,16 @@ button { background: none; }
 .lum-nav-drop { position: relative; display: flex; align-items: center; height: 100%; }
 .lum-nav-group .ico { opacity: .55; margin-left: -1px; }
 .lum-nav-group.on { background: rgba(20, 41, 31, .075); color: #14291f; }
+.lum-nav-split { position: relative; display: inline-flex; align-items: center; height: 38px; border-radius: 99px; color: #3f5d4e; flex: none; transition: background .16s, color .16s; }
+.lum-nav-split:hover:not(.on):not(.open) { background: rgba(20, 40, 31, .055); color: #14291f; }
+.lum-nav-split.on { background: #14291f; color: #f7faf8; box-shadow: 0 8px 18px -10px rgba(18, 40, 29, .7); }
+.lum-nav-split.open:not(.on) { background: rgba(20, 41, 31, .075); color: #14291f; }
+.lum-nav-main { display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 7px 0 12px; border: 0; border-radius: 99px 0 0 99px; background: transparent; color: inherit; font: 500 11.5px var(--lum-cn); letter-spacing: .05px; white-space: nowrap; cursor: pointer; }
+.lum-nav-caret { width: 24px; height: 38px; padding: 0; display: grid; place-items: center; border: 0; border-left: 1px solid rgba(17, 37, 29, .11); border-radius: 0 99px 99px 0; background: transparent; color: inherit; cursor: pointer; }
+.lum-nav-split.on .lum-nav-caret { border-left-color: rgba(255, 255, 255, .18); }
+.lum-nav-caret .ico { width: 10px; height: 10px; opacity: .62; }
+.lum-nav-split .lum-dropdown { top: 38px; left: -4px; }
+.lum-nav-split.on .lum-nav-count { opacity: .76; }
 .lum-dropdown { position: absolute; left: -16px; top: 52px; z-index: 50; min-width: 342px; padding: 8px; border-radius: 18px; border: 1px solid rgba(17, 37, 29, .1); background: rgba(250, 252, 250, .975); -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px); box-shadow: 0 28px 64px -24px rgba(15, 38, 28, .45), 0 2px 8px rgba(15, 38, 28, .05); }
 .lum-drop-label { padding: 7px 10px 8px; color: #879c90; font: 500 8px var(--mono); letter-spacing: 1.15px; display: flex; gap: 5px; align-items: baseline; }
 .lum-drop-label span { opacity: .62; font-size: 7.4px; letter-spacing: 1.25px; }
@@ -111,6 +121,13 @@ button { background: none; }
 .lum-addbtn { height: 37px; padding: 0 16px; border-radius: 99px; background: #14291f; color: #f8fbf9; border: 1px solid #14291f; font: 600 10.5px var(--lum-cn); gap: 5px; box-shadow: 0 8px 20px -12px rgba(17, 41, 29, .8); }
 .lum-addbtn:hover:not(:disabled) { background: #1c392b; border-color: #1c392b; }
 .lum-addbtn .ico { color: #ff845a; width: 12px; height: 12px; }
+.btn.lum-ticketbtn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 37px; padding: 0 11px 0 13px; border-radius: 99px; border: 1px solid rgba(17, 37, 29, .11); background: rgba(255, 255, 255, .48); color: #365747; font: 500 10.5px var(--lum-cn); white-space: nowrap; flex: none; box-shadow: none; }
+.btn.lum-ticketbtn:hover { background: rgba(255, 255, 255, .9); border-color: rgba(17, 37, 29, .17); color: #365747; }
+.btn.lum-ticketbtn .ico { color: #5e806e; width: 12px; height: 12px; flex: none; }
+.lum-ticket-badge { margin-left: 1px; display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #ff6940; color: #fff; font: 600 8.2px var(--mono); letter-spacing: 0; box-shadow: 0 4px 8px -5px rgba(190, 68, 29, .65); }
+.btn.lum-ticketbtn.on { background: #14291f; border-color: #14291f; color: #f7faf8; box-shadow: 0 8px 18px -10px rgba(18, 40, 29, .7); }
+.btn.lum-ticketbtn.on:hover { background: #1c392b; border-color: #1c392b; color: #f7faf8; }
+.btn.lum-ticketbtn.on .ico { color: #ff845a; }
 .lum-me { position: relative; display: flex; align-items: center; height: 100%; }
 .lum-user-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(17, 37, 29, .13); background: rgba(255, 255, 255, .55); color: #254433; font: 600 12px var(--lum-sans); cursor: pointer; transition: .15s; }
 .lum-user-btn:hover, .lum-user-btn.on { background: #fff; border-color: rgba(17, 37, 29, .24); box-shadow: 0 6px 16px -10px rgba(20, 42, 31, .4); }

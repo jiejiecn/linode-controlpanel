@@ -1,9 +1,10 @@
 import { ref, reactive, computed, watch } from 'vue';
 import {
   api, store, fmtDate, bps, gbFromMb, rowKey, hl, esc, popconfirm, toast, ops, copyText,
-  useResourceList, patchItem, removeItem, regionName, canWrite, READONLY_TIP, bindDrawer, isPrivateIp,
+  useResourceList, patchItem, removeItem, regionName, canWrite, READONLY_TIP, bindDrawer, isPrivateIp, loadResource,
 } from '../common.js';
 import { Icon, Pill, Kpi, GRADS, Spark, GroupList, Drawer, Modal, DangerDialog, Combo, Stepper } from '../ui.js';
+import LoadBalancerCreate from './loadbalancer-create.js';
 
 const NB_TYPES = { common: '普通', premium: '高级' };
 const ALGO = { roundrobin: '轮询', leastconn: '最少连接', source: '源地址哈希', ring_hash: '一致性哈希' };
@@ -19,8 +20,9 @@ const health = nb => {
 
 export default {
   props: ['active'],
-  components: { Icon, Pill, Kpi, Spark, GroupList, Drawer, Modal, DangerDialog, Combo, Stepper },
+  components: { Icon, Pill, Kpi, Spark, GroupList, Drawer, Modal, DangerDialog, Combo, Stepper, LoadBalancerCreate },
   template: `
+<div class="nb-createbar"><button class="btn p" @click="createOpen = true"><Icon name="plus" size="xs" />创建负载均衡</button></div>
 <div class="kpis">
   <Kpi icon="lb" label="负载均衡" :value="items.length" :grad="GRADS.blue"
     :parts="[{ label: '普通', value: items.filter(n => (n.type || 'common') === 'common').length, color: '#263d32' }, { label: '高级', value: items.filter(n => n.type === 'premium').length, color: '#6c95af' }]" />
@@ -141,7 +143,8 @@ export default {
 </Modal>
 
 <DangerDialog :show="del.show" :title="'删除负载均衡 ' + (del.row?.label || '')" :subject="del.subject" :items="del.items" :confirm-name="del.row?.label" :busy="del.busy"
-  @close="del.show = false" @confirm="doDelete" />`,
+  @close="del.show = false" @confirm="doDelete" />
+<LoadBalancerCreate v-if="createOpen" @close="createOpen = false" @created="onLbCreated" />`,
   setup(props) {
     const list = useResourceList({
       name: 'nodebalancers',
@@ -162,6 +165,12 @@ export default {
       return t;
     });
     const accountEmail = id => store.accounts.find(a => a.id === id)?.email || '';
+    const createOpen = ref(false);
+    async function onLbCreated(res) {
+      createOpen.value = false;
+      toast.push({ type: 'success', title: '负载均衡已创建', desc: `${res.record?.label || res.nodebalancer?.label || ''} · 正在刷新列表` });
+      await loadResource('nodebalancers', { quiet: true });
+    }
 
     // ----- detail -----
     const DTABS = [['ports', '端口与节点'], ['monitor', '监控'], ['settings', '设置']];
@@ -282,7 +291,7 @@ export default {
       finally { del.busy = false; }
     }
 
-    return { list, modes, store, items, totals, accountEmail, health, GRADS, NB_TYPES, ALGO, STICKY, CHECK, nodeSt, DTABS,
+    return { list, modes, store, items, totals, accountEmail, createOpen, onLbCreated, health, GRADS, NB_TYPES, ALGO, STICKY, CHECK, nodeSt, DTABS,
       showDetail, selKey, dtab, d, dHealth, downNodes, detailLoading, writable, openDetail,
       settings, labelOk, settingsDirty, saveSettings, nodeDlg, ipOptions, ipOk, nodeLabelOk, openAddNode, addNode, removeNode,
       del, askDelete, doDelete, hl, rowKey, fmtDate, bps, gbFromMb, regionName, canWrite, READONLY_TIP, copyText };

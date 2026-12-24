@@ -14,6 +14,8 @@ import {
   sortTicketsNewestFirst, sortRepliesOldestFirst,
 } from './tickets.js';
 import { createBootService } from './boot.js';
+import { createCredentialService } from './credentials.js';
+import { createLoadBalancerService } from './loadbalancers.js';
 
 const EVENT_MAX_PAGES = 2; // at most 1000 most recent events per account per request
 
@@ -39,7 +41,11 @@ const HOST = process.env.HOST || '127.0.0.1';
 const AUTH_FILE = process.env.AUTH_FILE ? path.resolve(process.env.AUTH_FILE) : path.join(path.dirname(DATA_FILE), 'auth.json');
 const auth = createAuth(AUTH_FILE);
 const throttle = createThrottle();
-const boot = createBootService({ loadAccounts, getMeta, dataDir: path.dirname(DATA_FILE) });
+const DATA_DIR = path.dirname(DATA_FILE);
+let boot, creds, lbs;
+boot = createBootService({ loadAccounts, getMeta, dataDir: DATA_DIR, getCredentialService: () => creds });
+creds = createCredentialService({ loadAccounts, dataDir: DATA_DIR, getBootService: () => boot, getLbService: () => lbs });
+lbs = createLoadBalancerService({ loadAccounts, getMeta, getCredentialService: () => creds, dataDir: DATA_DIR });
 
 // ---------- token store ----------
 function loadAccounts() {
@@ -161,9 +167,13 @@ function send(res, status, data) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(data));
 }
-async function readBody(req) {
-  let s = '';
-  for await (const c of req) s += c;
+async function readBody(req, maxBytes = 1_000_000) {
+  let s = '', bytes = 0;
+  for await (const c of req) {
+    bytes += Buffer.byteLength(c);
+    if (bytes > maxBytes) throw new LinodeError(413, '请求体过大');
+    s += c;
+  }
   try { return s ? JSON.parse(s) : {}; } catch { throw new LinodeError(400, '请求体不是合法的 JSON'); }
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -301,6 +311,58 @@ async function handleApi(req, res, url) {
   }
   if (parts[0] === 'boot-jobs' && parts.length === 5 && parts[2] === 'hosts' && parts[4] === 'password' && m === 'POST') {
     return send(res, 200, boot.revealPassword(bootParam(parts[1]), Number(parts[3])));
+  }
+
+  // ----- credential library (SSH public keys + HTTPS certificates) -----
+  if (parts[0] === 'credentials') {
+    const rest = parts.slice(1);
+    const param = s => { try { return decodeURIComponent(s); } catch { return s; } };
+    if (!rest.length && m === 'GET') {
+      return send(res, 200, creds.list({ accountId: url.searchParams.get('accountId') || undefined, usableFor: url.searchParams.get('usableFor') || undefined }));
+    }
+    if (rest[0] === 'ssh-keys') {
+      if (rest.length === 2 && rest[1] === 'preview' && m === 'POST') {
+        const body = await readBody(req, 64 * 1024);
+        return send(res, 200, { key: creds.previewSshKey(body.publicKey ?? body.text ?? body.key) });
+      }
+      if (rest.length === 1 && m === 'POST') return send(res, 201, { key: creds.createSshKey(await readBody(req, 64 * 1024)) });
+      if (rest.length === 2 && m === 'PUT') return send(res, 200, { key: creds.updateSshKey(param(rest[1]), await readBody(req, 64 * 1024)) });
+      if (rest.length === 2 && m === 'DELETE') return send(res, 200, creds.deleteSshKey(param(rest[1])));
+      if (rest.length === 3 && rest[2] === 'status' && (m === 'POST' || m === 'PATCH')) {
+        const body = await readBody(req, 8 * 1024);
+        return send(res, 200, { key: creds.setSshKeyStatus(param(rest[1]), String(body.status || '')) });
+      }
+    }
+    if (rest[0] === 'certificates') {
+      if (rest.length === 2 && rest[1] === 'preview' && m === 'POST') return send(res, 200, creds.previewCertificate(await readBody(req, 2_000_000)));
+      if (rest.length === 1 && m === 'POST') return send(res, 201, { certificate: creds.createCertificate(await readBody(req, 2_000_000)) });
+      if (rest.length === 2 && m === 'GET') {
+        const c = creds.list().certificates.find(x => x.id === param(rest[1]));
+        if (!c) return send(res, 404, { error: 'HTTPS 证书不存在' });
+        return send(res, 200, { certificate: c });
+      }
+      if (rest.length === 2 && m === 'PUT') return send(res, 200, { certificate: creds.updateCertificate(param(rest[1]), await readBody(req, 64 * 1024)) });
+      if (rest.length === 2 && m === 'DELETE') return send(res, 200, creds.deleteCertificate(param(rest[1])));
+      if (rest.length === 3 && rest[2] === 'status' && (m === 'POST' || m === 'PATCH')) {
+        const body = await readBody(req, 8 * 1024);
+        return send(res, 200, { certificate: creds.setCertificateStatus(param(rest[1]), String(body.status || '')) });
+      }
+      if (rest.length === 3 && rest[2] === 'replace' && m === 'POST') return send(res, 200, { certificate: creds.replaceCertificate(param(rest[1]), await readBody(req, 2_000_000)) });
+    }
+    return send(res, 404, { error: 'Not found' });
+  }
+
+  // ----- create NodeBalancer (HTTPS terminates with a platform certificate) -----
+  if (parts[0] === 'nodebalancer-options' && parts.length === 1 && m === 'GET') {
+    return send(res, 200, await lbs.options(url.searchParams.get('accountId') || ''));
+  }
+  if (parts[0] === 'nodebalancers' && parts.length === 2 && parts[1] === 'preflight' && m === 'POST') {
+    return send(res, 200, await lbs.preflight(await readBody(req)));
+  }
+  if (parts[0] === 'nodebalancers' && parts.length === 1 && m === 'POST') {
+    const body = await readBody(req);
+    if (!body.idempotencyKey && req.headers['idempotency-key']) body.idempotencyKey = req.headers['idempotency-key'];
+    return send(res, 201, await lbs.create(body));
   }
 
   // ----- accounts -----
@@ -646,6 +708,10 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ...nb, accountId: a.id, accountName: a.name, configs: withNodes, stats: stats?.data || null });
     }
     if (m !== 'GET') requireScope(a, 'nodebalancers', 'read_write', '负载均衡');
+    if (rest.length === 1 && rest[0] === 'certificate' && m === 'POST') {
+      const body = await readBody(req);
+      return send(res, 200, await lbs.applyCertificate(a.id, parts[3], String(body.certificateId || '')));
+    }
     if (!rest.length && m === 'PUT') {
       const { label, client_conn_throttle } = await readBody(req);
       const body = {};
@@ -655,6 +721,7 @@ async function handleApi(req, res, url) {
     }
     if (!rest.length && m === 'DELETE') {
       await linodeFetch(a.token, base, { method: 'DELETE' });
+      lbs.removeRecord(a.id, parts[3]);
       return send(res, 200, { ok: true });
     }
     if (rest[0] === 'configs' && rest[1] && rest[2] === 'nodes') {

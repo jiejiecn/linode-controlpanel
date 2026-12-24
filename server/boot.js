@@ -113,7 +113,7 @@ export function summarizeFirewall(fw) {
 /**
  * @param {{loadAccounts:()=>any[], getMeta:()=>Promise<any>, dataDir:string, pollMs?:number, timeoutMs?:number, concurrency?:number}} opts
  */
-export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Number(process.env.BOOT_POLL_MS || 600), timeoutMs = Number(process.env.BOOT_TIMEOUT_MS || 300000), concurrency = Number(process.env.BOOT_CONCURRENCY || 3) }) {
+export function createBootService({ loadAccounts, getMeta, dataDir, getCredentialService, pollMs = Number(process.env.BOOT_POLL_MS || 600), timeoutMs = Number(process.env.BOOT_TIMEOUT_MS || 300000), concurrency = Number(process.env.BOOT_CONCURRENCY || 3) }) {
   const templatesFile = process.env.BOOT_TEMPLATES_FILE || path.join(dataDir, 'boot-templates.json');
   const jobsFile = process.env.BOOT_JOBS_FILE || path.join(dataDir, 'boot-jobs.json');
   const keyFile = path.join(dataDir, 'boot-secrets.key');
@@ -122,6 +122,7 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
   if (!Number.isInteger(jobsState.nextNumber)) jobsState.nextNumber = 1287;
   const activeJobs = new Map();
   let secretKey = null;
+  const creds = () => getCredentialService?.() || null;
 
   const loadTplStore = () => {
     const d = readJson(templatesFile, () => ({ version: 1, seeded: [], templates: [] }));
@@ -230,7 +231,7 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
     const fwCi = chooseFw(['ci-runner', 'web-public', 'staging-fw', 'edge-fw', 'us-fw']) || fwWeb;
     const mk = (suffix, name, description, slug, extra) => ({
       id: `${account.id}:preset:${suffix}`, accountId: account.id, name, description, slug, origin: 'preset', version: 1, createdAt: now, updatedAt: now,
-      osId: 'linode/debian12', sshKeyIds: primaryKeyIds, passwordPolicy: pol(primaryKeyIds), ipMode: webNet.ipMode, vpcId: webNet.vpcId, subnetId: webNet.subnetId,
+      osId: 'linode/debian12', sshKeyIds: primaryKeyIds, credentialKeyIds: [], passwordPolicy: pol(primaryKeyIds), ipMode: webNet.ipMode, vpcId: webNet.vpcId, subnetId: webNet.subnetId,
       firewallId: fwWeb ? nid(fwWeb.id) : null, bootstrapId: 'none', tags: ['managed:lumen', 'role:boot'], ...extra,
     });
     return [
@@ -241,9 +242,14 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
     ];
   }
   function labelsForTemplate(t, ctx) {
+    const c = creds();
+    const platformLabels = (t.credentialKeyIds || []).map(id => {
+      const found = c?.listSshForAccount(t.accountId, { activeOnly: false }).find(k => k.id === id);
+      return found ? found.name : null;
+    }).filter(Boolean);
     return {
       osLabel: OS_CATALOG.find(o => o.id === t.osId)?.label || t.osId,
-      sshKeys: (t.sshKeyIds || []).map(id => ctx.sshKeys.find(k => nid(k.id) === nid(id))?.label).filter(Boolean),
+      sshKeys: [...(t.sshKeyIds || []).map(id => ctx.sshKeys.find(k => nid(k.id) === nid(id))?.label).filter(Boolean), ...platformLabels],
       firewall: ctx.firewalls.find(f => nid(f.id) === nid(t.firewallId))?.label || null,
       bootstrap: (BOOTSTRAP_SCRIPTS.find(s => s.id === t.bootstrapId) || BOOTSTRAP_SCRIPTS[0]).label,
       vpc: t.vpcId ? ctx.vpcs.find(v => nid(v.id) === nid(t.vpcId))?.label || null : null,
@@ -312,9 +318,11 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
     if (!OS_CATALOG.some(o => o.id === osId)) errs.push('请选择有效的操作系统镜像');
     let sshKeyIds = Array.isArray(body.sshKeyIds) ? body.sshKeyIds.map(nid).filter(Boolean) : [];
     sshKeyIds = [...new Set(sshKeyIds)];
+    let credentialKeyIds = Array.isArray(body.credentialKeyIds ?? existing?.credentialKeyIds) ? (body.credentialKeyIds ?? existing.credentialKeyIds).map(nid).filter(Boolean) : [];
+    credentialKeyIds = [...new Set(credentialKeyIds)];
     const passwordPolicy = String(body.passwordPolicy ?? existing?.passwordPolicy ?? 'disabled');
     if (!['disabled', 'generate'].includes(passwordPolicy)) errs.push('密码策略无效');
-    if (passwordPolicy === 'disabled' && !sshKeyIds.length) errs.push('禁用密码登录时，至少需要选择一把 SSH 密钥');
+    if (passwordPolicy === 'disabled' && !sshKeyIds.length && !credentialKeyIds.length) errs.push('禁用密码登录时，至少需要选择一把 SSH 密钥');
     const ipMode = String(body.ipMode ?? existing?.ipMode ?? 'public_private');
     if (!['public_private', 'private_only', 'public_only'].includes(ipMode)) errs.push('IP 模式无效');
     let vpcId = nid(body.vpcId ?? existing?.vpcId), subnetId = nid(body.subnetId ?? existing?.subnetId);
@@ -331,12 +339,17 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
     if (tags.length > 20) errs.push('标签最多 20 个');
     for (const t of tags) if (!/^[A-Za-z0-9_.:-]{1,50}$/.test(t)) { errs.push(`标签「${t}」格式无效（仅支持字母、数字、_ . : -）`); break; }
     if (errs.length) throw new LinodeError(400, errs[0]);
-    return { accountId, name, description, osId, sshKeyIds, passwordPolicy, ipMode, vpcId, subnetId, firewallId, bootstrapId, tags };
+    return { accountId, name, description, osId, sshKeyIds, credentialKeyIds, passwordPolicy, ipMode, vpcId, subnetId, firewallId, bootstrapId, tags };
   }
   async function validateTemplateResources(account, t) {
     const ctx = await getContext(account);
     if (t.sshKeyIds.length && ctx.errors.some(e => e.resource === 'sshKeys')) throw new LinodeError(403, '无法读取该账号的 SSH 密钥，请检查 Token 的 Account 读取权限');
     for (const id of t.sshKeyIds) if (!ctx.sshKeys.some(k => nid(k.id) === id)) throw new LinodeError(400, `SSH 密钥不存在（ID ${id}）`);
+    if (t.credentialKeyIds?.length) {
+      const c = creds(); if (!c) throw new LinodeError(500, '凭据服务未初始化');
+      const r = c.resolveSshKeys(account.id, t.credentialKeyIds);
+      if (!r.ok) throw new LinodeError(400, r.errors[0]);
+    }
     if (ctx.errors.some(e => e.resource === 'firewalls')) throw new LinodeError(403, '无法读取该账号的防火墙，请检查 Token 权限');
     if (!ctx.firewalls.some(f => nid(f.id) === t.firewallId)) throw new LinodeError(400, '所选防火墙不存在或不属于该账号');
     if (t.ipMode !== 'public_only') {
@@ -384,6 +397,7 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
       configs: [...buildConfigs(meta), { id: 'custom', name: '自定义', typeId: null, badge: '', description: '自由选择 Linode 规格', transferTb: null, isCustom: true }],
       types: allTypes(meta), regions: metaRegions(meta),
       sshKeys: ctx.sshKeys.map(k => ({ id: nid(k.id), label: k.label })),
+      credentialSshKeys: creds()?.listSshForAccount(accountId, { activeOnly: false }).map(k => ({ ...k })) || [],
       firewalls: ctx.firewalls.map(f => ({ id: nid(f.id), label: f.label, status: f.status, summary: summarizeFirewall(f) })),
       vpcs: ctx.vpcs.map(v => ({ id: nid(v.id), label: v.label, region: v.region, subnets: (v.subnets || []).map(s => ({ id: nid(s.id), label: s.label, ipv4: s.ipv4 })) })),
       errors: ctx.errors, can: { linodesWrite: scopeAllows(account.scopes, 'linodes', 'read_write'), firewallWrite: scopeAllows(account.scopes, 'firewall', 'read_write') },
@@ -409,12 +423,16 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) errors.push(`开机数量必须是 1–${MAX_QUANTITY} 之间的整数`);
     let namingPattern = String(body.namingPattern || '').trim();
     const ctx = await getContext(account);
-    if (ctx.errors.some(e => e.resource === 'sshKeys') && template.sshKeyIds?.length) errors.push('无法读取该账号的 SSH 密钥，请检查 Token 的 Account 读取权限');
+    const useLegacyKeys = Array.isArray(body.sshKeyIds) ? body.sshKeyIds.map(nid).filter(Boolean) : (template.sshKeyIds || []);
+    const usePlatformKeys = Array.isArray(body.credentialKeyIds) ? body.credentialKeyIds.map(nid).filter(Boolean) : (template.credentialKeyIds || []);
+    const legacyIds = [...new Set(useLegacyKeys)], platformIds = [...new Set(usePlatformKeys)];
+    if (ctx.errors.some(e => e.resource === 'sshKeys') && legacyIds.length) errors.push('无法读取该账号的 SSH 密钥，请检查 Token 的 Account 读取权限');
     if (ctx.errors.some(e => e.resource === 'firewalls')) errors.push('无法读取该账号的防火墙，请检查 Token 的权限');
-    const sshKeyIds = template.sshKeyIds || [];
-    const resolvedKeys = sshKeyIds.map(id => ctx.sshKeys.find(k => nid(k.id) === nid(id))).filter(Boolean);
-    if (resolvedKeys.length !== sshKeyIds.length) errors.push('模板引用的部分 SSH 密钥已不存在，请更新模板');
-    if (template.passwordPolicy === 'disabled' && !resolvedKeys.length) errors.push('模板禁用了密码登录，但没有可用的 SSH 密钥');
+    const resolvedKeys = legacyIds.map(id => ctx.sshKeys.find(k => nid(k.id) === nid(id))).filter(Boolean);
+    if (resolvedKeys.length !== legacyIds.length) errors.push('所选的部分 Linode 账号 SSH 密钥已不存在，请更新模板或重新选择');
+    const platformRes = creds() ? creds().resolveSshKeys(account.id, platformIds) : { ok: platformIds.length === 0, errors: platformIds.length ? ['凭据服务未初始化'] : [], keys: [] };
+    if (!platformRes.ok) errors.push(...platformRes.errors);
+    if (template.passwordPolicy === 'disabled' && !resolvedKeys.length && !platformRes.keys.length) errors.push('模板禁用了密码登录，但没有可用的 SSH 密钥');
     const firewall = ctx.firewalls.find(f => nid(f.id) === nid(template.firewallId));
     if (!firewall) errors.push('模板绑定的防火墙不存在，请更新模板');
     else if (firewall.status === 'disabled') errors.push('模板绑定的防火墙处于停用状态');
@@ -451,7 +469,9 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
         account: { id: account.id, name: account.name, email: account.email || '' },
         template: { id: template.id, name: template.name, version: template.version, origin: template.origin, slug: template.slug, description: template.description },
         os, config, region, quantity, namingPattern, names,
-        sshKeys: resolvedKeys.map(k => ({ id: nid(k.id), label: k.label })),
+        sshKeys: [...resolvedKeys.map(k => ({ id: nid(k.id), label: k.label, source: 'linode' })), ...platformRes.keys.map(k => ({ id: k.id, label: k.name, source: 'platform' }))],
+        sshKeyIds: legacyIds, credentialKeyIds: platformIds,
+        credentialKeys: platformRes.keys.map(k => ({ id: k.id, label: k.name, keyType: k.keyType, fingerprint: k.fingerprint })),
         firewall: firewall ? { id: nid(firewall.id), label: firewall.label, status: firewall.status, summary: summarizeFirewall(firewall) } : null,
         network: networkRes.ok ? { vpcId: nid(networkRes.vpc?.id), vpcLabel: networkRes.vpc?.label || null, vpcRegion: networkRes.vpc?.region || null, subnetId: nid(networkRes.subnet?.id), subnetLabel: networkRes.subnet?.label || null, subnetIpv4: networkRes.subnet?.ipv4 || null } : null,
         passwordPolicy: template.passwordPolicy, bootstrap: script, tags: template.tags || [],
@@ -492,7 +512,7 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
       configId: r.config.id, configName: r.config.name, configTypeId: r.config.typeId, config: r.config,
       region: r.region, regionId: r.region.id, regionLabel: r.region.label, regionShort: r.region.short,
       quantity: r.quantity, namingPattern: r.namingPattern, names: r.names, estimatedMonthly: r.estimatedMonthly,
-      os: r.os, sshKeyIds: tpl.sshKeyIds, passwordPolicy: tpl.passwordPolicy, ipMode: tpl.ipMode, vpcId: r.network?.vpcId || null, vpcLabel: r.network?.vpcLabel || null,
+      os: r.os, sshKeyIds: r.sshKeyIds || [], credentialKeyIds: r.credentialKeyIds || [], passwordPolicy: tpl.passwordPolicy, ipMode: tpl.ipMode, vpcId: r.network?.vpcId || null, vpcLabel: r.network?.vpcLabel || null,
       subnetId: r.network?.subnetId || null, subnetLabel: r.network?.subnetLabel || null, subnetIpv4: r.network?.subnetIpv4 || null,
       firewallId: r.firewall?.id || null, firewallLabel: r.firewall?.label || null, bootstrapId: tpl.bootstrapId, bootstrapLabel: r.bootstrap.label,
       tags: r.tags, createdAt: now, startedAt: null, completedAt: null, updatedAt: now, status: 'queued', elapsedSeconds: 0,
@@ -547,13 +567,17 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
     const context = await getContext(a);
     const keys = (job.sshKeyIds || []).map(id => context.sshKeys.find(k => nid(k.id) === nid(id))).filter(Boolean);
     if (keys.length !== (job.sshKeyIds || []).length) throw new Error('模板引用的 SSH 密钥已不存在');
+    const platformIds = job.credentialKeyIds || [];
+    const platformRes = platformIds.length ? creds()?.resolveSshKeys(job.accountId, platformIds) : { ok: true, errors: [], keys: [] };
+    if (!platformRes?.ok) throw new Error((platformRes?.errors || ['凭据服务未初始化']).join('；'));
     const rootPass = generateRootPassword();
     const interfaces = [];
     if (job.ipMode === 'public_only' || job.ipMode === 'public_private') interfaces.push({ purpose: 'public', primary: true });
     if (job.ipMode === 'private_only' || job.ipMode === 'public_private') interfaces.push({ purpose: 'vpc', subnet_id: Number(job.subnetId), primary: job.ipMode === 'private_only' });
     const body = {
       region: job.regionId, type: job.configTypeId, label: host.name, image: job.os.id, root_pass: rootPass, booted: false,
-      interface_generation: 'legacy_config', interfaces, authorized_keys: keys.map(k => k.ssh_key).filter(Boolean),
+      interface_generation: 'legacy_config', interfaces,
+      authorized_keys: [...new Set([...keys.map(k => k.ssh_key), ...platformRes.keys.map(k => k.publicKey)].filter(Boolean))],
       metadata: { user_data: Buffer.from(buildUserData(job.bootstrapId, job.passwordPolicy), 'utf8').toString('base64') },
       tags: job.tags || [], backups_enabled: false,
     };
@@ -669,5 +693,32 @@ export function createBootService({ loadAccounts, getMeta, dataDir, pollMs = Num
     if (changed) saveJobs();
   }
 
-  return { listTemplates, getTemplate, createTemplate, updateTemplate, cloneTemplate, deleteTemplate, options, preflight, createJob, getJob: getJobState, retryHost, revealPassword, resume, files: { templatesFile, jobsFile } };
+  // Usage map for the credential library: count boot templates and hosts that depend on each
+  // platform SSH key. Hosts still being provisioned count as active references and cannot be
+  // removed until their job settles.
+  function credentialUsage() {
+    const out = {};
+    const touch = id => (out[id] ||= { templates: 0, hosts: 0, activeJobs: 0, lastUsedAt: null });
+    for (const t of loadTplStore().templates) {
+      for (const id of new Set(t.credentialKeyIds || [])) touch(id).templates++;
+    }
+    for (const j of jobsState.jobs) {
+      const ids = new Set(j.credentialKeyIds || []);
+      if (!ids.size) continue;
+      for (const id of ids) {
+        const u = touch(id);
+        for (const h of j.hosts || []) {
+          if (h.status === 'ready' || h.instanceId != null) {
+            u.hosts++;
+            const at = h.finishedAt || j.completedAt || j.updatedAt || j.createdAt;
+            if (at && (!u.lastUsedAt || at > u.lastUsedAt)) u.lastUsedAt = at;
+          }
+          if (h.status === 'queued' || h.status === 'running') u.activeJobs++;
+        }
+      }
+    }
+    return out;
+  }
+
+  return { listTemplates, getTemplate, createTemplate, updateTemplate, cloneTemplate, deleteTemplate, options, preflight, createJob, getJob: getJobState, retryHost, revealPassword, resume, credentialUsage, files: { templatesFile, jobsFile } };
 }

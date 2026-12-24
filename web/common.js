@@ -63,7 +63,7 @@ export const store = reactive({
   accounts: [],
   accountsLoaded: false,
   meta: { regions: {}, types: {}, typeSpecs: {}, regionCaps: {} },
-  res: Object.fromEntries(['overview', 'instances', 'nodebalancers', 'volumes', 'lke', 'images', 'vpcs', 'firewalls', 'placementgroups', 'events', 'maintenance', 'billing', 'transfer', 'tickets'].map(k => [k, emptyRes()])),
+  res: Object.fromEntries(['overview', 'instances', 'nodebalancers', 'volumes', 'lke', 'images', 'vpcs', 'firewalls', 'placementgroups', 'events', 'maintenance', 'billing', 'transfer', 'tickets', 'credentials'].map(k => [k, emptyRes()])),
   search: { overview: '', instances: '', nodebalancers: '', volumes: '', lke: '', images: '', vpcs: '', firewalls: '', placementgroups: '', events: '', maintenance: '', billing: '', transfer: '', tickets: '' },
   // detail pages inside a tab: { accountId, id, label } or null
   details: { lke: null, vpcs: null, firewalls: null, placementgroups: null },
@@ -76,6 +76,8 @@ export const store = reactive({
   drawer: false, // a detail drawer is open (main area shrinks)
   ticketFocus: null, // { accountId, id } set by overview / create -> ticket view opens this conversation
   ticketFilter: null, // status preset when jumping from an overview ticket stat
+  // global credential dialog: { show, type:'ssh'|'tls', mode:'create'|'edit'|'replace', item, onSaved }
+  credentialDialog: { show: false, type: 'ssh', mode: 'create', item: null, onSaved: null },
 });
 export function openDetail(tab, item) {
   store.details[tab] = { accountId: item.accountId, id: item.id, label: item.label };
@@ -120,7 +122,14 @@ export async function loadResource(name, { quiet = false } = {}) {
   r.loading = true;
   try {
     const d = await api(name === 'events' ? `/events?days=${store.eventsDays}` : '/' + name);
-    r.items = d.items; r.accounts = d.accounts; r.loaded = true;
+    if (name === 'credentials') {
+      r.items = [...(d.sshKeys || []), ...(d.certificates || [])];
+      r.extra = { sshKeys: d.sshKeys || [], certificates: d.certificates || [], stats: d.stats || null, serverTime: d.serverTime, accounts: d.accounts || [] };
+      r.accounts = d.accounts || [];
+    } else {
+      r.items = d.items; r.accounts = d.accounts;
+    }
+    r.loaded = true;
   } catch (e) { if (!quiet) toast.push({ type: 'error', title: '加载失败', desc: e.message }); }
   finally { r.loading = false; }
 }
