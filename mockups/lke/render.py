@@ -16,6 +16,7 @@ SCREENS = [
     ("07-node-pools", 1600, 1000),
     ("08-upgrade-dialog", 1600, 1000),
     ("09-access-security", 1600, 1000),
+    ("10-create-regions", 1600, 1000),
     ("00-overview-board", 3000, 1840),
 ]
 

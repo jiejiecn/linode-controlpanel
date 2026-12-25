@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 创建集群 · 地域分组选择</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+<link rel="stylesheet" href="region-picker.css">
+</head>
+<body class="lke-body lke-page-regions">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main">
+    <header class="create-head">
+      <button class="backb"><span class="ico" data-ic="back"></span></button>
+      <div class="create-title">
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 计算 <span class="slash">/</span> <span class="cn">KUBERNETES</span> <span class="slash">/</span> CREATE CLUSTER</div>
+        <h1>创建 Kubernetes 集群</h1>
+        <p>选择基础信息；之后配置控制平面访问边界和节点池。</p>
+      </div>
+      <div class="head-actions"><span class="pill blue">LKE Standard</span><span class="pill gray">异步创建 · 约 2–5 分钟</span></div>
+    </header>
+
+    <div class="create-layout">
+      <section class="create-left">
+        <div class="steps">
+          <button class="step active"><span class="n">01</span><span class="tx"><small>BASICS &amp; VERSION</small><b>基础与版本</b></span><span class="st">●</span></button>
+          <button class="step"><span class="n">02</span><span class="tx"><small>CONTROL PLANE</small><b>控制平面与访问</b></span></button>
+          <button class="step todo"><span class="n">03</span><span class="tx"><small>NODE POOLS</small><b>节点池</b></span></button>
+        </div>
+
+        <div class="card flow-card">
+          <div class="sec-title">
+            <span class="idx">01</span>
+            <div><h2>基础信息与版本</h2><p>名称、归属账号、地域与 Kubernetes 版本；地区目录按大区分组，并标注所属国家 / 州。</p></div>
+            <span class="sp"></span>
+            <span class="pill ok">可创建 · lke:read_write</span>
+          </div>
+
+          <div class="form-stack">
+            <div class="form-row">
+              <div class="form-label"><b>集群名称</b><small>显示名称，可稍后修改</small></div>
+              <div>
+                <div class="input focus"><span>checkout-prod</span><span class="counter">13 / 32</span></div>
+                <div class="form-hint" style="margin-left:0;margin-top:4px">1–32 个字符。创建后会作为集群标题与搜索关键词。</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label"><b>归属账号</b><small>决定 Token、地域与配额</small></div>
+              <div class="choice-row">
+                <button class="acct-pick"><span class="ad" style="background:#1e7f66">张</span><span><b>zhiwangyunjie</b><small>chendai@wanshinet.cn</small></span><span class="rad"></span></button>
+                <button class="acct-pick"><span class="ad" style="background:#5a91ad">张</span><span><b>talkie_ai</b><small>chendai@wanshinet.cn</small></span><span class="rad"></span></button>
+                <button class="acct-pick on"><span class="ad" style="background:#c06e45">W</span><span><b>wanshitech</b><small>chendai@wanshinet.cn</small></span><span class="rad"></span></button>
+                <button class="acct-pick off" aria-disabled="true" title="该账号的 Token 没有 Kubernetes 读写权限"><span class="ad" style="background:#7d8f86">Y</span><span><b>yostar_tech</b><small>chendai@wanshinet.cn · 只读</small></span><span class="rad"></span></button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label"><b>地域</b><small>先选大区，<br>再选具体区域</small></div>
+              <div>
+                <div class="region-v2" id="regionPicker">
+                  <div class="rp-current">
+                    <span class="rp-current-ico"><span class="ico" data-ic="globe"></span></span>
+                    <span class="rp-current-copy"><small>当前选择 · SELECTED REGION</small><b><span id="rpCurCity">东京 2</span><em id="rpCurCountry">日本 · 东京都</em></b></span>
+                    <span class="rp-current-cont" id="rpCurCont">亚洲</span>
+                    <span class="rp-current-id mono" id="rpCurId">ap-northeast</span>
+                    <span class="rp-current-pill"><i></i>支持 Kubernetes</span>
+                  </div>
+                  <div class="rp-toolbar">
+                    <div class="rp-tabwrap">
+                      <span class="rp-tablabel">区域大类</span>
+                      <div class="rp-tabs" id="rpTabs" role="tablist" aria-label="选择区域大类"></div>
+                    </div>
+                    <label class="rp-search"><span class="ico" data-ic="search"></span><input id="rpSearch" type="search" placeholder="搜索城市 / 国家 / Region ID" autocomplete="off" aria-label="搜索地域" /></label>
+                  </div>
+                  <div class="rp-pane">
+                    <div class="rp-panehead">
+                      <span class="rp-continent"><span id="rpContName">亚洲</span><small id="rpContEn">ASIA</small></span>
+                      <span class="rp-count" id="rpCount">9 个可用地域</span>
+                      <span class="rp-note" id="rpNote">国家 / 州标注在区域名称旁</span>
+                    </div>
+                    <div class="rp-grid" id="rpGrid" role="tabpanel"></div>
+                    <div class="rp-empty" id="rpEmpty" style="display:none">当前大区暂无可用地域，试试其他大区或搜索条件。</div>
+                  </div>
+                  <div class="rp-foot"><span class="ico" data-ic="info"></span><span>仅显示当前账号可用且支持 Kubernetes 的地域；<b>地域创建后不可更改</b>。切换大区不会改变已选地域。</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label"><b>Kubernetes 版本</b><small>可用版本由 API 提供</small></div>
+              <div>
+                <div class="ver-row">
+                  <button class="ver-pick on"><span class="tagtop">最新稳定</span><b>v1.37</b><small>最新补丁随创建部署</small></button>
+                  <button class="ver-pick"><b>v1.36</b><small>上一个次版本</small></button>
+                  <button class="ver-pick"><b>v1.35</b><small>兼容旧工作负载</small></button>
+                </div>
+                <div class="form-hint" style="margin-left:0;margin-top:3px">只能升级到下一个次版本，不支持降级。此处展示的版本号仅为效果图示意。</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label"><b>标签</b><small>可选，用于组织与搜索</small></div>
+              <div class="tagline">
+                <span class="tagchip">env:prod</span>
+                <span class="tagchip">team:checkout</span>
+                <span class="tag-add"><span class="ico xs" data-ic="plus"></span>添加标签</span>
+                <span class="form-hint" style="margin:0 0 0 4px">写入集群的 <span class="mono">tags[]</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="api-box">
+            <div class="api-notes">
+              <div class="after-k">创建完成后 <span>READY TO CONNECT</span></div>
+              <div class="after-item"><span class="ai"><span class="ico" data-ic="download"></span></span><div><b>下载 kubeconfig</b><small>需要 <span class="mono">lke:read_write</span>；包含集群管理员凭据。</small></div></div>
+              <div class="after-item"><span class="ai"><span class="ico" data-ic="terminal"></span></span><div><b>打开 Dashboard / API Endpoints</b><small>控制平面就绪后生成；通常需要 2–5 分钟。</small></div></div>
+            </div>
+            <div class="codebox">
+              <div class="codehead"><span class="dot"></span>POST /v4/lke/clusters<span class="r">REQUEST PREVIEW</span></div>
+<pre>{
+  <span class="k">"label"</span>: <span class="s">"checkout-prod"</span>,
+  <span class="k">"region"</span>: <span class="s">"ap-northeast"</span>,
+  <span class="k">"k8s_version"</span>: <span class="s">"1.37"</span>,
+  <span class="k">"tags"</span>: [<span class="s">"env:prod"</span>, <span class="s">"team:checkout"</span>]
+}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-actions">
+          <span class="hint">步骤 1 / 3 · 基础信息完整</span><span class="sp"></span>
+          <button class="btn">取消</button>
+          <button class="btn primary">下一步：控制平面与访问<span class="ico s" data-ic="arrowr"></span></button>
+        </div>
+      </section>
+
+      <aside class="card summary">
+        <div class="sum-eyebrow"><i></i>本次创建 <span>/</span> NEW CLUSTER</div>
+        <div class="sum-head">
+          <span class="sum-mark"><span class="ico" data-ic="k8s"></span></span>
+          <div class="sum-name"><b>checkout-prod</b><small>wanshitech · 日本 · 东京 2</small></div>
+          <span class="pill gray">配置中</span>
+        </div>
+        <div class="sum-divider"></div>
+        <div class="sum-grid">
+          <div class="sum-cell"><small><span class="ico" data-ic="layers"></span>Kubernetes 版本</small><b>v1.37 <span class="mono">· 最新稳定</span></b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="globe"></span>地域</small><b>日本 · 东京 2 <span class="mono">ap-northeast</span></b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="server"></span>归属账号</small><b>wanshitech</b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="shield"></span>控制平面</small><b>下一步选择</b></div>
+        </div>
+
+        <div class="sum-section">
+          <div class="sum-label">控制平面与访问</div>
+          <div class="sum-empty">尚未配置 · 下一步选择高可用与 ACL</div>
+        </div>
+        <div class="sum-section">
+          <div class="sum-label">节点池</div>
+          <div class="sum-empty">尚未添加 · 至少需要 1 个节点池</div>
+        </div>
+
+        <div class="sum-cost">
+          <div class="sum-cost-top"><small>估算费用</small><b>$ —</b><span>/ 月</span></div>
+          <p>选择节点池后生成月费用估算；控制平面、HA 与节点按账号可见的 LKE / Linode 目录价格计算。</p>
+          <div class="sum-checks"><span class="check"><span class="ico" data-ic="check"></span>名称可用</span><span class="check"><span class="ico" data-ic="check"></span>版本可用</span><span class="check wait"><span class="ico" data-ic="check"></span>控制平面</span><span class="check wait"><span class="ico" data-ic="check"></span>节点池</span></div>
+          <button class="btn primary sum-primary">下一步：控制平面与访问<span class="ico s" data-ic="arrowr"></span></button>
+          <div class="sum-note"><span class="ico" data-ic="info"></span>提交后由 Linode 异步创建。创建开始时即可返回列表；控制平面与节点就绪通常需要 2–5 分钟。</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script><script src="regions-data.js"></script>
+<script>
+(function () {
+  const DATA = window.LKE_REGION_DATA || [];
+  const CONTINENTS = [
+    { id: 'na', name: '北美', en: 'NORTH AMERICA' },
+    { id: 'sa', name: '南美', en: 'SOUTH AMERICA' },
+    { id: 'eu', name: '欧洲', en: 'EUROPE' },
+    { id: 'asia', name: '亚洲', en: 'ASIA' },
+    { id: 'af', name: '非洲', en: 'AFRICA' },
+    { id: 'oceania', name: '澳洲', en: 'OCEANIA' },
+  ];
+  let activeContinent = 'asia';
+  let selectedId = 'ap-northeast';
+  let keyword = '';
+  const $ = id => document.getElementById(id);
+  const countOf = id => DATA.filter(r => r.continent === id).length;
+  const contName = id => (CONTINENTS.find(c => c.id === id) || {}).name || '';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function renderTabs() {
+    $('rpTabs').innerHTML = CONTINENTS.map(c => {
+      const n = countOf(c.id);
+      return `<button type="button" class="rp-tab${c.id === activeContinent ? ' on' : ''}" data-cont="${c.id}" role="tab" aria-selected="${c.id === activeContinent}"${n === 0 ? ' disabled aria-disabled="true" title="当前账号没有该大区的可用地域"' : ''}>${c.name}<b>${n}</b></button>`;
+    }).join('');
+  }
+
+  function visibleRegions() {
+    const k = keyword.trim().toLowerCase();
+    if (k) return DATA.filter(r => [r.city, r.country, r.state, r.id, r.api].some(v => String(v).toLowerCase().includes(k)));
+    return DATA.filter(r => r.continent === activeContinent);
+  }
+
+  function renderGrid() {
+    const list = visibleRegions();
+    const searching = !!keyword.trim();
+    const c = CONTINENTS.find(x => x.id === activeContinent) || CONTINENTS[3];
+    $('rpContName').textContent = searching ? '搜索结果' : c.name;
+    $('rpContEn').textContent = searching ? `${list.length} MATCHES` : c.en;
+    $('rpCount').textContent = `${list.length} 个可用地域`;
+    $('rpNote').textContent = searching ? '跨大区搜索，点击卡片选择地域' : '国家 / 州标注在区域名称旁';
+    $('rpEmpty').style.display = list.length ? 'none' : '';
+    $('rpGrid').innerHTML = list.map(r => {
+      const state = r.state ? `${r.state} · ` : '';
+      const on = r.id === selectedId;
+      return `<button type="button" class="rp-tile${on ? ' on' : ''}" data-id="${esc(r.id)}" role="option" aria-selected="${on}" title="${esc(r.api)}">
+        <span class="rp-tile-copy">
+          <span class="rp-tile-top"><b>${esc(r.city)}</b><span class="rp-country">${esc(r.country)}</span></span>
+          <span class="rp-tile-sub">${esc(state + r.id)}</span>
+        </span>
+        <span class="rp-tick" aria-hidden="true">✓</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderCurrent() {
+    const r = DATA.find(x => x.id === selectedId);
+    if (!r) return;
+    const continent = contName(r.continent);
+    $('rpCurCity').textContent = r.city;
+    $('rpCurCountry').textContent = r.country + (r.state ? ' · ' + r.state : '');
+    $('rpCurId').textContent = r.id;
+    $('rpCurCont').textContent = continent;
+    const sumSmall = document.querySelector('.sum-name small');
+    if (sumSmall) sumSmall.textContent = `wanshitech · ${r.country} · ${r.city}`;
+    const sumRegion = document.querySelectorAll('.sum-grid .sum-cell')[1];
+    if (sumRegion) sumRegion.querySelector('b').innerHTML = `${esc(r.country)} · ${esc(r.city)} <span class="mono">${esc(r.id)}</span>`;
+  }
+
+  function renderAll() {
+    renderTabs();
+    renderGrid();
+    renderCurrent();
+    if (window.LkeUI && LkeUI.hydrateIcons) LkeUI.hydrateIcons();
+  }
+
+  $('rpTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.rp-tab');
+    if (!btn || btn.disabled) return;
+    activeContinent = btn.getAttribute('data-cont');
+    keyword = '';
+    $('rpSearch').value = '';
+    renderAll();
+  });
+  $('rpGrid').addEventListener('click', e => {
+    const btn = e.target.closest('.rp-tile');
+    if (!btn) return;
+    selectedId = btn.getAttribute('data-id');
+    renderAll();
+  });
+  $('rpSearch').addEventListener('input', e => {
+    keyword = e.target.value || '';
+    renderGrid();
+    if (window.LkeUI && LkeUI.hydrateIcons) LkeUI.hydrateIcons();
+  });
+
+  // Initial page: Asia selected; Tokyo 2 (Japan) is the current selection.
+  LkeUI.init();
+  renderAll();
+})();
+</script>
+</body>
+</html>
