@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · 简版 — 概览</title>
+<link rel="stylesheet" href="topbar.css">
+<link rel="stylesheet" href="concise.css">
+</head>
+<body class="pg-overview">
+<div class="page">
+  <header class="lum-topbar" id="topbar"></header>
+  <main class="shell overview-shell">
+    <section class="page-head">
+      <div class="page-title">
+        <div class="eyebrow"><span class="eyebrow-mark"></span>概览<span class="slash">/</span><span class="cn">OVERVIEW</span></div>
+        <div class="title-row">
+          <h1>概览</h1>
+          <span class="head-note"><i class="dot ok"></i>3 个账号 · 全部正常</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span class="updated">更新于 01:50</span>
+        <button class="icon-btn" aria-label="刷新" title="刷新"><span data-icon="refresh" class="ico s"></span></button>
+      </div>
+    </section>
+
+    <section class="attention" aria-label="需要留意">
+      <div class="attention-title"><span class="ring"><span data-icon="alert"></span></span>2 项需要留意</div>
+      <div class="att-list">
+        <span class="att-item"><i class="dot warn"></i><span><strong>海外业务</strong> 流量已超出 238 GB</span></span>
+        <span class="att-item"><i class="dot ok"></i>2 条支持工单待处理</span>
+      </div>
+      <button class="text-link">查看工单<span data-icon="arrowRight"></span></button>
+    </section>
+
+    <section class="pulse card" aria-label="跨账号摘要">
+      <div class="pulse-item">
+        <div class="metric-label"><span data-icon="dollar"></span>待付账单</div>
+        <div class="pulse-value"><b>$296.37</b></div>
+        <div class="pulse-foot"><b>3 个账号</b><span class="sep"></span>本期未出账</div>
+      </div>
+      <div class="pulse-item">
+        <div class="metric-label"><span data-icon="activity"></span>本月流量</div>
+        <div class="pulse-value"><b>21.0</b><span class="unit">TB</span><small>/ 30.0 TB</small></div>
+        <div class="meter-row">
+          <span class="meter"><i style="width:70%"></i></span>
+          <span class="pct">70%</span>
+        </div>
+      </div>
+      <div class="pulse-item">
+        <div class="metric-label"><span data-icon="server"></span>云主机</div>
+        <div class="pulse-value"><b>24</b><span class="unit">台</span></div>
+        <div class="pulse-foot">20 运行中<span class="sep"></span>3 已关机<span class="sep"></span><span class="warn-ink">1 转换中</span></div>
+      </div>
+    </section>
+
+    <div class="section-title-row">
+      <h2>账号</h2>
+    </div>
+
+    <section class="accounts card" aria-label="账号概览">
+      <article class="acct">
+        <div class="acct-identity">
+          <span class="avatar prod">生</span>
+          <div>
+            <div class="acct-name-row"><span class="acct-name">生产账号</span><span class="acct-status"><i class="dot ok"></i>正常</span></div>
+            <div class="acct-email">prod-admin@example.com</div>
+          </div>
+        </div>
+        <div class="acct-bill">
+          <div class="cell-label">待付账单</div>
+          <div class="cell-value">$186.42</div>
+        </div>
+        <div class="traffic">
+          <div class="cell-label">本月流量</div>
+          <div class="traffic-value"><span>9.2 <span class="quota">/ 16 TB</span></span><span class="pct">57%</span></div>
+          <div class="meter"><i style="width:57%"></i></div>
+        </div>
+        <div class="acct-resources">
+          <div class="cell-label">主要资源</div>
+          <div class="res-line"><b>12</b> 台云主机 <span class="dotsep">·</span> <b>43</b> vCPU <span class="dotsep">·</span> <b>126</b> GB 内存</div>
+        </div>
+        <button class="acct-more" title="展开全部 9 项资源">全部资源<span data-icon="chev" class="ico"></span></button>
+      </article>
+
+      <article class="acct">
+        <div class="acct-identity">
+          <span class="avatar test">测</span>
+          <div>
+            <div class="acct-name-row"><span class="acct-name">测试账号</span><span class="acct-status"><i class="dot ok"></i>正常</span></div>
+            <div class="acct-email">dev-ops@example.com</div>
+          </div>
+        </div>
+        <div class="acct-bill">
+          <div class="cell-label">待付账单</div>
+          <div class="cell-value">$12.80</div>
+        </div>
+        <div class="traffic">
+          <div class="cell-label">本月流量</div>
+          <div class="traffic-value"><span>0.6 <span class="quota">/ 3 TB</span></span><span class="pct">19%</span></div>
+          <div class="meter"><i style="width:19%"></i></div>
+        </div>
+        <div class="acct-resources">
+          <div class="cell-label">主要资源</div>
+          <div class="res-line"><b>5</b> 台云主机 <span class="dotsep">·</span> <b>8</b> vCPU <span class="dotsep">·</span> <b>15</b> GB 内存</div>
+        </div>
+        <button class="acct-more" title="展开全部 9 项资源">全部资源<span data-icon="chev" class="ico"></span></button>
+      </article>
+
+      <article class="acct">
+        <div class="acct-identity">
+          <span class="avatar overseas">海</span>
+          <div>
+            <div class="acct-name-row"><span class="acct-name">海外业务</span><span class="acct-status"><i class="dot ok"></i>正常</span></div>
+            <div class="acct-email">global-admin@example.com</div>
+          </div>
+        </div>
+        <div class="acct-bill">
+          <div class="cell-label">待付账单</div>
+          <div class="cell-value">$97.15</div>
+        </div>
+        <div class="traffic">
+          <div class="cell-label">本月流量</div>
+          <div class="traffic-value"><span>11.2 <span class="quota">/ 11 TB</span></span><span class="pct warn">102%</span></div>
+          <div class="meter warn"><i style="width:100%"></i></div>
+        </div>
+        <div class="acct-resources">
+          <div class="cell-label">主要资源</div>
+          <div class="res-line"><b>7</b> 台云主机 <span class="dotsep">·</span> <b>17</b> vCPU <span class="dotsep">·</span> <b>34</b> GB 内存</div>
+        </div>
+        <button class="acct-more" title="展开全部 9 项资源">全部资源<span data-icon="chev" class="ico"></span></button>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="chrome.js"></script>
+<script>
+  document.getElementById('topbar').innerHTML = Concise.topbar({ active: 'overview' });
+  Concise.hydrate();
+</script>
+</body>
+</html>

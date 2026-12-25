@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE Explorer · 集群资源概览</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body class="lke-body" data-nav="overview" data-ns="全部命名空间">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <div class="exp-top" id="ctxbar"></div>
+  <div class="exp-body">
+    <aside class="exp-side" id="sidebar"></aside>
+    <main class="exp-main">
+      <header class="exp-head">
+        <div>
+          <div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> CLUSTER EXPLORER <span class="slash">/</span> OVERVIEW</div>
+          <h1>集群资源概览</h1>
+          <p>在 LUMEN 面板内直接查看并管理 <b>prod-k8s</b> 的 Kubernetes 资源。</p>
+        </div>
+        <div class="head-actions">
+          <span class="sync"><i></i>API 同步于 16:42:08</span>
+          <button class="btn"><span class="ico s" data-ic="refresh"></span>刷新</button>
+          <button class="btn primary"><span class="ico s" data-ic="plus"></span>创建 Deployment</button>
+        </div>
+      </header>
+
+      <div class="conn-banner">
+        <span class="cbdot"></span><b>已通过服务端 kubeconfig 连接集群</b><span>·</span><span>API <span class="mono">https://4c483-7d2b.ap-northeast-2.linodelke.net:443</span></span>
+        <span>·</span><span>凭据不下发到浏览器</span><span class="sp"></span><span>命名空间范围：全部</span><span class="link">集群详情<span class="ico" data-ic="arrowr"></span></span>
+      </div>
+
+      <section class="stat-grid">
+        <article class="card stat-card">
+          <div class="stat-head"><span class="ico s" data-ic="k8s"></span>Pods<span class="mark">ALL NAMESPACES</span></div>
+          <div class="stat-value">14<small>个 Pod</small></div>
+          <div class="stat-sub"><b>12</b> Running · <b style="color:#b4633a">1</b> Pending · <b style="color:#b14c32">1</b> 异常</div>
+          <div class="stat-bar"><i style="width:86%;background:#2a8768"></i><i style="width:7%;background:#d69565"></i><i style="width:7%;background:#c75b3e"></i></div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-head"><span class="ico s" data-ic="grid"></span>Deployments<span class="mark">WORKLOADS</span></div>
+          <div class="stat-value">6<small>个部署</small></div>
+          <div class="stat-sub"><b>5</b> 可用 · <b style="color:#b4633a">1</b> 更新中 · 12 / 13 副本就绪</div>
+          <div class="stat-bar"><i style="width:92%;background:#263d32"></i><i style="width:8%;background:#ff8a5d"></i></div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-head"><span class="ico s" data-ic="server"></span>Nodes<span class="mark">CAPACITY</span></div>
+          <div class="stat-value">7<small>个工作节点</small></div>
+          <div class="stat-sub"><b>6</b> Ready · <b style="color:#b4633a">1</b> NotReady · 32 vCPU · 104 GB</div>
+          <div class="stat-bar"><i style="width:86%;background:#2a8768"></i><i style="width:14%;background:#d08b5e"></i></div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-head"><span class="ico s" data-ic="disk"></span>PersistentVolumeClaims<span class="mark">STORAGE</span></div>
+          <div class="stat-value">3<small>个声明</small></div>
+          <div class="stat-sub"><b>2</b> Bound · <b style="color:#b4633a">1</b> Pending · 30 / 80 GiB</div>
+          <div class="stat-bar"><i style="width:60%;background:#6c95af"></i><i style="width:40%;background:#d69b75"></i></div>
+        </article>
+      </section>
+
+      <div class="dash-grid">
+        <section class="dash-main">
+          <article class="card dash-card">
+            <div class="dash-head"><span class="ch-ic"><span class="ico" data-ic="alert"></span></span><h3>需要关注</h3><small>3 项 · 按影响排序</small><span class="rt">仅显示异常资源 <span class="ico" data-ic="arrowr"></span></span></div>
+            <div class="alert-list">
+              <div class="alert-row warn">
+                <span class="alert-ic"><span class="ico" data-ic="grid"></span></span>
+                <div class="alert-copy"><b>worker <span class="ns-tag blue">prod</span> <span>Deployment 更新中</span></b><small>可用副本 2 / 3 · 新版本 Pod 1 个尚未就绪；正在等待 RollingUpdate 完成。</small></div>
+                <div class="alert-right"><span class="pill warn"><i></i>Progressing</span><span class="age">刚刚</span><span class="link">查看 Deployment →</span></div>
+              </div>
+              <div class="alert-row err">
+                <span class="alert-ic"><span class="ico" data-ic="k8s"></span></span>
+                <div class="alert-copy"><b>image-puller-5b8d7c9c6f-q2x7n <span class="ns-tag orange">staging</span></b><small>Pod Pending · 0 / 1 就绪 · Events: <span class="mono">0/7 nodes are available: 3 Insufficient cpu.</span></small></div>
+                <div class="alert-right"><span class="pill red"><i></i>Pending</span><span class="age">12m</span><span class="link">查看 Pod →</span></div>
+              </div>
+              <div class="alert-row warn">
+                <span class="alert-ic"><span class="ico" data-ic="disk"></span></span>
+                <div class="alert-copy"><b>uploads-staging <span class="ns-tag blue">staging</span> <span>PersistentVolumeClaim</span></b><small>Pending · 50 GiB · StorageClass <span class="mono">linode-block-storage-retain</span> 尚未完成绑定。</small></div>
+                <div class="alert-right"><span class="pill warn"><i></i>Pending</span><span class="age">12m</span><span class="link">查看 PVC →</span></div>
+              </div>
+              <div class="alert-row">
+                <span class="alert-ic" style="background:rgba(20,41,31,.06);color:#59816b"><span class="ico" data-ic="info"></span></span>
+                <div class="alert-copy"><b>Kubeconfig 连接正常 <span>api-gateway</span></b><small>服务端最近一次刷新在 16:42:08；无需手动上传或粘贴 kubeconfig。</small></div>
+                <div class="alert-right"><span class="pill ok"><i></i>已连接</span><span class="age">2s</span></div>
+              </div>
+            </div>
+            <div class="dash-note"><span class="ico" data-ic="info"></span>资源状态来自 Kubernetes API；写入操作同时受 Kubernetes RBAC 与面板 Token scope 校验。</div>
+          </article>
+        </section>
+
+        <aside class="dash-right">
+          <article class="card dash-card">
+            <div class="dash-head"><span class="ch-ic"><span class="ico" data-ic="grid"></span></span><h3>工作负载健康</h3><small>按副本就绪度</small><span class="rt">全部 Deployments <span class="ico" data-ic="arrowr"></span></span></div>
+            <div class="wl-list">
+              <div class="wl-row"><span class="nm">api-gateway</span><div class="mini-bars"><i></i><i></i><i></i></div><span class="rd">3/3</span><span class="pill ok"><i></i>Available</span></div>
+              <div class="wl-row"><span class="nm">worker</span><div class="mini-bars"><i></i><i></i><i class="off"></i></div><span class="rd">2/3</span><span class="pill warn"><i></i>Progressing</span></div>
+              <div class="wl-row"><span class="nm">frontend</span><div class="mini-bars"><i></i><i></i></div><span class="rd">2/2</span><span class="pill ok"><i></i>Available</span></div>
+              <div class="wl-row"><span class="nm">orders-api</span><div class="mini-bars"><i></i><i></i><i></i><i></i></div><span class="rd">4/4</span><span class="pill ok"><i></i>Available</span></div>
+              <div class="wl-row"><span class="nm">payments-worker</span><div class="mini-bars"><i></i><i></i></div><span class="rd">2/2</span><span class="pill ok"><i></i>Available</span></div>
+              <div class="wl-row"><span class="nm">image-puller</span><div class="mini-bars"><i></i></div><span class="rd">1/1</span><span class="pill ok"><i></i>Available</span></div>
+            </div>
+            <div class="dash-note"><span class="ico" data-ic="info"></span>Deployment 的“Available”条件来自 <span class="mono">status.conditions</span>，不是由副本数猜测。</div>
+          </article>
+
+          <article class="card dash-card" style="flex:1;min-height:0;overflow:hidden">
+            <div class="dash-head"><span class="ch-ic"><span class="ico" data-ic="activity"></span></span><h3>最近事件</h3><small>Kubernetes Events</small><span class="rt">全部事件 <span class="ico" data-ic="arrowr"></span></span></div>
+            <div class="event-list">
+              <div class="ev-row"><i class="ev-code warn"></i><div class="ev-copy"><b>ScalingReplicaSet · deployment/worker</b><small>Scaled up replica set worker-7c9f to 1</small></div><span class="ev-time">just now</span></div>
+              <div class="ev-row"><i class="ev-code err"></i><div class="ev-copy"><b>FailedScheduling · pod/image-puller-…-q2x7n</b><small>0/7 nodes are available: 3 Insufficient cpu.</small></div><span class="ev-time">12m</span></div>
+              <div class="ev-row"><i class="ev-code warn"></i><div class="ev-copy"><b>ProvisioningFailed · pvc/uploads-staging</b><small>waiting for provisioning volume</small></div><span class="ev-time">12m</span></div>
+              <div class="ev-row"><i class="ev-code"></i><div class="ev-copy"><b>Scheduled · pod/api-gateway-…-m7k2p</b><small>Successfully assigned prod/api-gateway to node lke312451-501-4e1506</small></div><span class="ev-time">2d</span></div>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>
+

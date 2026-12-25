@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="board-body">
+<head>
+<meta charset="UTF-8" />
+<title>LUMEN · 多用户权限与强制 2FA · 效果图总览</title>
+<link rel="stylesheet" href="board.css" />
+</head>
+<body class="board-body">
+  <div class="topline">
+    <div class="study">
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+      <span>LINODE CONSOLE</span><span class="sl">/</span><span>LUMEN DESIGN SYSTEM</span><span class="sl">/</span><span class="cn">多用户权限 · 强制 2FA</span><span class="badge">ACCESS CONTROL · UI CONCEPT</span>
+    </div>
+    <div class="meta">DEC 2026 · 3000 × 2400 · DESIGN ONLY</div>
+  </div>
+
+  <header class="head">
+    <div class="left">
+      <div class="kicker"><i></i>ACCESS CONTROL / SIGN-IN · BIND · AUTHORIZE · RESET</div>
+      <h1>谁能看见，谁能动手，<span class="soft">每一步都有边界。</span><em>Access with intent.</em></h1>
+      <p class="lede">最高管理员按 Linode 账号为普通用户分配「仅访问 / 可操作」权限；所有成员强制 2FA，首次登录先完成密码与登录令牌绑定；管理员可重置密码与 2FA。</p>
+    </div>
+    <div class="head-right">
+      <div class="stat"><b>12</b><small>交互屏幕</small></div><span class="vr"></span>
+      <div class="stat"><b>03</b><small>首次登录步骤</small></div><span class="vr"></span>
+      <div class="stat"><b>03</b><small>访问级别</small></div>
+    </div>
+  </header>
+
+  <div class="group-head"><span class="no">01</span><h2>全员强制 2FA · 首次登录绑定</h2><span class="en">MANDATORY 2FA / FIRST SIGN-IN WIZARD</span><span class="note">密码通过后仍必须验证动态令牌；未绑定令牌的用户先走 3 步向导，管理员也不能跳过或关闭。</span></div>
+  <section class="shots">
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">01</span><div><b>登录 · 输入密码</b><small>PASSWORD / STEP 1 OF 2</small></div><span class="tag">入口</span></figcaption><img src="01-login-password.png" alt="登录输入密码"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">02</span><div><b>登录 · 动态令牌</b><small>2FA / STEP 2 OF 2</small></div><span class="tag">第二步</span></figcaption><img src="02-login-token.png" alt="登录输入动态令牌"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">03</span><div><b>首次登录 · 设置新密码</b><small>WIZARD / STEP 1 OF 3</small></div><span class="tag">改密</span></figcaption><img src="03-first-login-password.png" alt="首次登录设置新密码"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">04</span><div><b>首次登录 · 扫码绑定令牌</b><small>WIZARD / STEP 2 OF 3 · SCAN</small></div><span class="tag">绑定</span></figcaption><img src="04-first-login-bind-token.png" alt="首次登录扫码绑定登录令牌"></figure>
+  </section>
+
+  <section class="shots row2">
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">05</span><div><b>首次登录 · 验证动态码</b><small>WIZARD / STEP 2 OF 3 · VERIFY</small></div><span class="tag">验证</span></figcaption><img src="05-first-login-verify-token.png" alt="首次登录验证 6 位动态码"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">06</span><div><b>首次登录 · 保存恢复码</b><small>WIZARD / STEP 3 OF 3 · RECOVERY</small></div><span class="tag">备用</span></figcaption><img src="06-first-login-recovery-codes.png" alt="首次登录保存恢复码"></figure>
+    <article class="info-card">
+      <div class="ic-eyebrow"><i></i>AUTH STATE MACHINE / 登录状态机</div>
+      <h3>一次登录，两条分支</h3>
+      <p>密码通过只是发出一个短期 pending 挑战；只有完成动态令牌验证才签发正式会话。</p>
+      <div class="flowbox">
+        <div class="flowline"><span class="fn">01</span><b>账号密码</b><span class="arr">→</span><span class="code">失败 3 次 → 锁定 10 分钟</span></div>
+        <div class="flowline"><span class="fn">02</span><b>已绑定令牌</b><span class="arr">→</span><span>动态码或恢复码</span></div>
+        <div class="flowline"><span class="fn">03</span><b>未绑定令牌</b><span class="arr">→</span><span>首次登录向导（不能跳过）</span></div>
+        <div class="flowline"><span class="fn">04</span><b>进入控制台</b><span class="arr">→</span><span class="code">2FA 后才签发 session</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="ic-eyebrow"><i></i>RESET &amp; RECOVERY / 重置与找回</div>
+      <p style="margin-top:5px">管理员重置密码不会解除 2FA；重置 2FA 后旧令牌与恢复码全部作废。最高管理员应离线保存自己的恢复码。</p>
+    </article>
+    <article class="info-card">
+      <div class="ic-eyebrow"><i></i>2FA SPEC / 令牌规格</div>
+      <h3>用通行验证器 App，不发短信</h3>
+      <p>标准 TOTP：<span class="mono">SHA-1 · 6 位 · 30 秒</span>，允许前后各 1 个时间步的时钟偏差。</p>
+      <div class="info-list">
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>动态码一次使用</b>，同一动态码不能重放；连续 5 次输入错误暂停验证 5 分钟。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>首次登录必须绑定</b>：展示二维码与手动密钥，输入 App 当前 6 位码成功后才算完成。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>10 个一次性恢复码</b>：手机丢失时使用；管理员重置 2FA 后全部作废。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>密钥只在绑定时出现</b>：TOTP 密钥加密存储，之后界面不再回显，也不能二次查看。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>记住登录不绕过 2FA</b>：30 天会话只在完成两步验证后签发。</span></div>
+      </div>
+    </article>
+  </section>
+
+  <div class="group-head"><span class="no">02</span><h2>管理员：创建用户、分配账号权限</h2><span class="en">ADMIN / USERS · GRANTS · DETAIL</span><span class="note">入口位于最高管理员头像菜单下的「用户与权限」；管理员为每个普通用户按 Linode 账号授予「仅访问 / 可操作」。</span></div>
+  <section class="shots">
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">07</span><div><b>用户与权限列表</b><small>USERS &amp; ACCESS</small></div><span class="tag">总览</span></figcaption><img src="07-admin-users.png" alt="用户与权限列表"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">08</span><div><b>新建用户与账号授权</b><small>CREATE USER / ACCOUNT GRANTS</small></div><span class="tag">创建</span></figcaption><img src="08-admin-create-user.png" alt="新建用户并分配账号权限"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">09</span><div><b>成员详情抽屉</b><small>DETAIL DRAWER / EDIT &amp; SECURITY</small></div><span class="tag">详情</span></figcaption><img src="09-admin-user-detail-drawer.png" alt="成员详情抽屉"></figure>
+    <article class="info-card">
+      <div class="ic-eyebrow"><i></i>PERMISSION MODEL / 权限模型</div>
+      <h3>账号是最小授权单元</h3>
+      <p>三档访问级别直接映射到界面与 API 两层，不做“先显示按钮再让请求失败”。</p>
+      <div class="perminfo">
+        <div class="piline"><span class="role-badge owner" style="display:inline-flex;padding:3px 7px;border-radius:6px;background:#1b3528;color:#f3faf6;font:600 8px var(--cn)">最高管理员</span><span><b>全部账号 + 全部操作</b> · 唯一可管理用户与凭据</span></div>
+        <div class="piline"><span class="access-level write" style="display:inline-flex;padding:3px 7px;border-radius:6px;background:#e6f3ec;color:#1a7054;font:600 8px var(--cn)">可操作</span><span><b>读取 + 写入</b> · 创建、开关机、重启、销毁、扩容、删除</span></div>
+        <div class="piline"><span class="access-level read" style="display:inline-flex;padding:3px 7px;border-radius:6px;background:#edf3f7;color:#486f86;font:600 8px var(--cn)">仅访问</span><span><b>只读</b> · 写操作按钮禁用并解释原因，API 拒绝写入</span></div>
+        <div class="piline"><span class="access-level none" style="display:inline-flex;padding:3px 7px;border-radius:6px;border:1px dashed rgba(17,37,29,.14);color:#8ea295;font:600 8px var(--cn)">无权限</span><span><b>完全隐藏</b> · 列表、统计、搜索、导出和直链均不出现</span></div>
+      </div>
+      <div class="divider"></div>
+      <p style="margin-top:0"><b style="color:#315745">授权即时生效</b>：每次请求读取当前有效权限；收回或改档后下一次请求立刻生效，在线会话也不能绕过。</p>
+    </article>
+  </section>
+
+  <div class="group-head"><span class="no">03</span><h2>凭据重置 · 普通用户视图</h2><span class="en">RESET PASSWORD · RESET 2FA · MEMBER EXPERIENCE</span><span class="note">管理员重置密码与 2FA 都有明确后果说明；普通用户只看到已授权账号，只读操作在控件层就被禁用。</span></div>
+  <section class="shots">
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">10</span><div><b>重置密码 · 临时密码</b><small>RESET PASSWORD / ONE-TIME PASSWORD</small></div><span class="tag">重置密码</span></figcaption><img src="10-admin-reset-password.png" alt="管理员重置密码结果"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">11</span><div><b>重置 2FA 绑定 · 确认</b><small>RESET 2FA / TYPE USERNAME TO CONFIRM</small></div><span class="tag">重置 2FA</span></figcaption><img src="11-admin-reset-2fa.png" alt="管理员重置 2FA 绑定确认"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">12</span><div><b>普通用户 · 云主机只读视图</b><small>MEMBER CONSOLE / SCOPED &amp; READ-ONLY</small></div><span class="tag">成员端</span></figcaption><img src="12-member-console.png" alt="普通用户的云主机只读视图"></figure>
+    <article class="info-card dark acldark">
+      <div class="ic-eyebrow"><i></i>SCOPE &amp; GUARDRAILS / 边界与守卫</div>
+      <h3>权限不是按钮的装饰</h3>
+      <p>界面的禁用与隐藏只是反馈；真正的边界由服务端每次请求校验。</p>
+      <div class="info-list">
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>最高管理员独占</b>：添加 / 删除 Linode 账号、管理 Token、创建与停用用户、重置凭据。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>隐藏也要防猜</b>：未授权账号不进任何汇总、搜索、导出；直接访问详情或 API 返回无权限。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>重置密码</b>：撤销会话并强制改密；现有 2FA 保留，下次先过动态码再设置新密码。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>重置 2FA</b>：旧登录令牌与恢复码立即作废，撤销会话，必须重新扫码绑定。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>最高管理员自身</b>：不能在界面里被重置，需离线保存恢复码。</span></div>
+      </div>
+      <div class="divider"></div>
+      <p style="margin-top:0">设计稿 · 未修改生产代码。真实实现需按目录 README 的接口与守卫矩阵补齐服务端校验。</p>
+    </article>
+  </section>
+
+  <footer class="board-foot"><span>范围：多用户权限模型 · 强制 2FA 登录 · 首次登录绑定向导 · 管理员重置密码 / 2FA · 成员只读视图。</span><span>静态 HTML / CSS 原稿与 Chrome 渲染脚本均在目录内。</span><span class="sp"></span><span class="mono">12 SCREENS · 3 ACCESS LEVELS · FORCED 2FA</span></footer>
+
+  <script src="icons.js"></script>
+  <script>document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = (window.LKEIcons || {})[el.dataset.ic] || ''; });</script>
+</body>
+</html>

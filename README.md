@@ -1,6 +1,6 @@
 # Linode Console · LUMEN
 
-一个可独立运行的 **多账号 Linode 云控制面板**：统一管理云主机、负载均衡、块存储、Kubernetes、VPC、防火墙、镜像与账单，接入 Linode 官方 **支持工单** 能力，并在本轮新增了可实际使用的 **开机模板 + 快速创建主机 + 后台批量开机**、**SSH 公钥 / HTTPS 证书凭据中心**，以及 **使用平台证书创建负载均衡**。
+一个可独立运行的 **多账号 Linode 云控制面板**：统一管理云主机、负载均衡、块存储、Kubernetes、VPC、防火墙、镜像与账单，接入 Linode 官方 **支持工单** 能力，并支持可实际使用的 **开机模板 + 快速创建主机 + 后台批量开机**、**SSH 公钥 / HTTPS 证书凭据中心**、**使用平台证书创建负载均衡**、**置放群组创建与编辑**、**LKE 集群生命周期与 Kubernetes Cluster Explorer**，以及可配置开关的 **TOTP 两步验证（2FA）**。
 
 ![开机模板 + 快速创建：LUMEN 实机界面](docs/screenshots/10-boot-quick-create.png)
 
@@ -118,7 +118,23 @@
 
 ![创建支持工单](docs/screenshots/04-new-ticket-modal.png)
 
-### 5. LUMEN 主面板
+### 5. 置放群组 · 创建与编辑（真实功能）
+
+置放群组由只读展示补齐为可创建、可编辑：列表标题下的「创建置放群组」沿用 NodeBalancer 的创建按钮落点，行尾新增编辑铅笔，详情页右上新增「编辑置放群组」；只读 Token 对应的入口会禁用并说明原因。
+
+- **创建**：全页工作台沿用已审批效果图（[效果图目录](mockups/placement-groups/README.md)）——01 基本信息（名称、账号、地域；类型只提供当前可用的反亲和 `anti_affinity:local`）、严格 / 宽松策略卡（上限取所选地域的 `placement_group_limits`，缺省回退为 5 / 250 台）、02 可选初始成员（同账号、同地域、尚未入组的主机；已属于其它群组的主机置灰并标出来源，支持搜索和筛选）。右侧「本次创建」实时回显成员分布预览、校验项、自动流程与 CTA。
+- **编辑**：只开放名称与成员。账号、地域、类型、策略是带锁的只读面板；当前成员可移出 / 撤销，可加入候选可勾选，右侧「本次变更」列出改名、移出、加入的 diff 与保存后的分布预览。离开未保存的编辑会二次确认。
+- **多步操作如实反馈**：创建带成员是 `POST /placement/groups` → `POST /placement/groups/:id/assign`；编辑依次按需执行 `PUT /placement/groups/:id`（只改名称）→ `unassign` → `assign`。服务端逐项返回 `steps`、`partial` 与实际群组，前端重新拉取列表并展示真实结果；例如严格策略拒绝加入时，群组仍会创建或名称 / 移出仍可能生效，Toast 会明确写明「已保存部分变更」并提供「查看群组」，不会显示虚假成功。
+- **真实边界**：Linode API 只允许改 `label`，成员通过独立的 assign / unassign 接口增删，策略、地域、类型创建后不可更改；一台主机只能属于一个置放群组。服务端校验名称规则、重复名称、区域配额、账号写权限（`linodes:read_write`）与全部成员资格；未授权 / 只读 Token 返回 403。
+- **实现位置**：服务端 [server/placementgroups.js](server/placementgroups.js)（校验、options、create / update 编排），路由 `GET /api/placement-group-options?accountId=&groupId=`、`POST /api/placement-groups`、`PUT /api/placement-groups/:accountId/:id` 位于 [server/index.js](server/index.js)；前端 [web/views/placementgroup-editor.js](web/views/placementgroup-editor.js)、[web/views/placementgroups.js](web/views/placementgroups.js)、[web/placementgroup.js](web/placementgroup.js) 与 [web/placementgroups.css](web/placementgroups.css)。
+
+![置放群组列表：创建按钮、行尾编辑与详情入口（实机）](docs/screenshots/19-placement-groups-list.png)
+
+![创建置放群组：策略卡、初始成员与右侧摘要（实机）](docs/screenshots/20-create-placement-group.png)
+
+![编辑置放群组：改名、移出 / 加入成员与变更摘要（实机）](docs/screenshots/21-edit-placement-group.png)
+
+### 6. LUMEN 主面板
 
 - 固定玻璃顶栏：**8 个一级入口** —— 概览、云主机 ▾、Kubernetes、网络 ▾、块存储、凭据、费用 ▾、日志 ▾。云主机采用拆分菜单：点击文字直接进入实例列表，点击右侧箭头展开「开机模板 / 镜像 / 置放群组」，进入任一副页时父级保持高亮；网络包含负载均衡 / VPC / 防火墙；费用包含历史账单 / 流量使用；日志（由原「运维」更名）包含操作日志 / 维护日志。支持工单从主导航移到右侧工具栏的「工单」按钮，并以橙色角标显示待处理数量。
 - 统一 LUMEN 视觉的 KPI、玻璃卡、详情抽屉、账号与 Token 弹窗、确认气泡、Toast 通知与加载状态；登录页和登录前的公共静态资源白名单也已更新。
@@ -142,6 +158,105 @@
 
 ![账号与 Token 管理](docs/screenshots/07-accounts-tokens.png)
 
+### 7. 两步验证（TOTP）· 可选配置，默认关闭
+
+- **默认关闭**：`server/config.json` 中 `security.require2fa` 默认为 `false`；登录保持原来的「用户名 + 密码」流程，不出现 2FA。配置文件或该字段不存在时也按关闭处理。
+- **开启方式**：把 `security.require2fa` 改为 `true` 后重启服务（可用 `PANEL_CONFIG_FILE` 指定其他配置文件）。首次登录时，密码校验通过后不会直接签发会话，而是进入向导：扫描二维码绑定登录令牌（TOTP，6 位 / 30 秒）→ 输入 App 动态码校验 → 保存 10 个一次性恢复码（支持下载 TXT / 复制全部）→ 完成并进入控制台。
+- **已绑定后的登录**：密码验证通过后输入 6 位动态码，也可改用恢复码登录。动态码允许 ±1 步时钟偏差且只能使用一次；验证失败连续 5 次暂停 5 分钟；密码错误仍是连续 3 次锁定 10 分钟。
+- **关闭开关**：登录恢复为密码单因素；已保存的 TOTP 密钥与恢复码保留不删除。重新开启时旧绑定继续生效，未绑定的账号重新进入绑定向导；开启开关会使此前按密码单独签发的旧会话失效。
+- **数据保护**：TOTP 密钥使用 `auth.json` 随机 secret 派生的 AES-256-GCM 密钥加密保存；恢复码只保存 HMAC-SHA256 哈希，使用后即从可用列表中移除；`auth.json` 不保存明文密钥或恢复码。
+- **范围说明**：本次实现的是唯一管理员账号的 2FA 认证与配置开关；设计稿中的多用户权限 / 创建普通用户 / 管理员重置他人凭据见 [access-control 设计稿](mockups/access-control/README.md)，未包含在本次代码中。
+- 公开资源白名单新增 `login-2fa.css` 与 `vendor/qrcode.js`（MIT，qrcode-generator 1.4.4，本地离线生成绑定二维码）。
+- 相关接口：`POST /api/auth/login`（开启时返回 `next: 'totp' | 'enroll'`）、`POST /api/auth/totp`、`POST /api/auth/recovery`、`POST /api/auth/enroll-start`、`POST /api/auth/enroll-verify`；`GET /api/auth/state` 增加 `twoFactorRequired`、`twoFactorEnrolled`、`pending` 等状态。
+
+![首次绑定登录令牌：扫描二维码或手动输入密钥](docs/screenshots/22-2fa-enroll.png)
+
+![保存 10 个一次性恢复码](docs/screenshots/23-2fa-recovery-codes.png)
+
+![登录第二步：输入动态令牌](docs/screenshots/24-2fa-login.png)
+
+### 8. LKE 集群生命周期 + Kubernetes Explorer（真实功能）
+
+在 LKE 集群创建之后，继续在同一套 LUMEN 界面里管理集群本身以及集群内的 Kubernetes 资源。设计基线来自 [LKE 生命周期效果图](mockups/lke/README.md) 与 [LKE Explorer 效果图](mockups/lke-explorer/README.md)，实现落在 `server/lke.js`、`server/kube.js`、`web/views/lke.js`、`web/views/lke-create.js`、`web/views/lke-pool-editor.js`、`web/views/lke-confirm.js`、`web/views/lke-explorer.js`、`web/views/lke-deployment-create.js`、`web/views/lke-service-create.js`、`web/views/lke-yaml.js` 与作用域化样式 `web/lke-console.css`。
+
+![LKE 集群列表：真实 API 数据与 LUMEN 视觉](docs/screenshots/25-lke-clusters.png)
+
+![LKE 集群概览：拓扑、资源分布、节点池状态与 Explorer 入口](docs/screenshots/26-lke-cluster-overview.png)
+
+#### LKE 生命周期
+
+| 能力 | 已实现的行为 |
+|---|---|
+| 集群列表 | 聚合多账号 LKE 集群、KPI（集群 / 节点 / vCPU / 内存）、按账号 / 地域 / 版本分组、状态与版本筛选、搜索、刷新；入口按钮为 Dashboard、下载 kubeconfig、打开 Explorer |
+| 创建向导 | 三步：基础与版本 → 控制平面与访问 → 节点池。选项来自当前账号的 `/lke/versions`、`/regions`、`/linode/types`、`/lke/types`；实时校验名称、地域、版本、池规格、自动伸缩范围、标签与污点；请求前调用 preflight 并展示估算月费用；默认关闭 HA 与 ACL，需用户主动开启 |
+| 控制平面 | 概览显示控制平面拓扑、HA 副本、ACL 摘要、API Endpoint、节点池与节点；只允许升级到下一个可用次版本，拒绝降级 / 跳版；支持为已有标准集群开启 HA（有节点逐台替换与本地数据清空的强提醒），开启后拒绝关闭 |
+| 节点池 | 新增（规格 / 数量 / 自动伸缩 / 标签 / 污点）、编辑数量与自动伸缩、标签与污点原地整组更新、删除、回收整个节点池、逐节点回收；数量受 1–100 约束；拒绝修改规格；拒绝删除最后一个节点池；旧节点版本检测为待回收并支持一键回收所有旧版本节点池 |
+| 访问与安全 | 读取 / 保存 ACL 允许列表（IPv4 / IPv6 与 CIDR 校验、默认 DENY 警告、首次启用不可撤销确认、开关与规则变更确认）；查看 HA 状态、scope 与实际可用写操作；kubeconfig 下载、重新生成、Dashboard；删除集群前展示影响确认 |
+| 真实调用 | 所有写操作通过账号 Token 调用 Linode API v4，并由服务端按 scope 检查；`lke:read_only` 账号的写按钮禁用，服务端同样拒绝写入 |
+
+![LKE 节点池：版本、Ready、自动伸缩、标签 / 污点与回收操作](docs/screenshots/27-lke-node-pools.png)
+
+![LKE 访问与安全：ACL 规则、HA、凭据与权限说明](docs/screenshots/28-lke-access-security.png)
+
+创建向导与节点池弹窗（同一组件也用于已有集群编辑节点池）：
+
+![创建向导：基础信息与版本，右侧实时费用摘要](docs/screenshots/29-lke-create-basics.png)
+
+![节点池弹窗：规格来自 Linode types，可配置自动伸缩、标签与污点](docs/screenshots/30-lke-pool-editor.png)
+
+![创建向导：节点池清单、估算费用与创建](docs/screenshots/31-lke-create-node-pools.png)
+
+#### Kubernetes Cluster Explorer
+
+集群详情提供「LKE Explorer」入口；保留 LUMEN 顶栏，上下文条固定在 Explorer 顶部（集群、版本、地域、HA / ACL、命名空间选择器、API 连接状态、刷新、Dashboard），左侧是 Rancher 风格的分组资源菜单。
+
+| 资源域 | 已实现的行为 |
+|---|---|
+| 概览 | Pods / Deployments / Nodes / PVC 统计来自 Kubernetes API；异常列表、Deployment 健康（`Available` 来自 `status.conditions`）、最近事件；支持按命名空间刷新 |
+| Deployments | 列表（状态、副本、镜像、策略、创建时间）、状态筛选与搜索；行菜单：扩缩容、重启（restart annotation）、暂停 / 恢复发布（`spec.paused`）、查看 / 编辑 YAML、下载 YAML、删除；创建表单实时生成 YAML |
+| Pods 与日志 | 列表与阶段 / 就绪 / 重启 / 节点 / Pod IP 查看；Pod 详情展示状态、容器、标签与条件；日志支持容器选择、末尾 200 / 1000 行、时间戳开关、上一个已终止容器、每 5 秒自动刷新与下载 `.log`；不提供 exec / terminal / port-forward |
+| Services | 列表显示类型、Cluster IP、External IP（含 Pending）、端口映射、selector 与 Endpoint 估算；创建 Service 支持 ClusterIP（含 Headless）/ NodePort / LoadBalancer、选择器、端口、协议、会话亲和、NodePort、外部流量策略；LoadBalancer 明确提示 Linode CCM 创建 NodeBalancer 与费用；支持查看 / 编辑 YAML、下载与删除 |
+| Storage | PVC 列表显示 Bound / Pending、容量、访问模式、StorageClass、绑定 PV；Pending / Retain 风险提示；PV / StorageClass 只读列表；PVC 支持 YAML 查看 / 编辑 / 删除 |
+| Nodes | 列表显示 Ready / NotReady、角色、kubelet、内网 IP、CPU / 内存 requests 与 allocatable、Pod 数；explain requests 不是实时使用率；只读，不提供删除 Node；节点扩缩容、回收与升级入口回 LKE 节点池 |
+| 其他菜单 | Namespaces、Events、StatefulSets、DaemonSets、Jobs、CronJobs、Ingresses、PersistentVolumes、StorageClasses、ConfigMaps、Secrets 已接入真实列表 / 搜索 / YAML 查看；Secrets 的值由 BFF 移除，只返回键名与类型 |
+
+![Explorer 概览：服务端 kubeconfig 连接、资源统计、需要关注与事件](docs/screenshots/32-lke-explorer-overview.png)
+
+![Deployments 列表与行操作菜单](docs/screenshots/33-lke-explorer-deployments.png)
+
+![创建 Deployment：表单与同步 YAML](docs/screenshots/34-lke-explorer-create-deployment.png)
+
+![Pod 详情与容器日志](docs/screenshots/35-lke-explorer-pod-logs.png)
+
+![Services 列表](docs/screenshots/36-lke-explorer-services.png)
+
+![创建 LoadBalancer Service](docs/screenshots/37-lke-explorer-create-service.png)
+
+![Nodes requests 与 Ready 状态](docs/screenshots/38-lke-explorer-nodes.png)
+
+![PersistentVolumeClaims](docs/screenshots/39-lke-explorer-pvc.png)
+
+#### 服务端连接、权限与边界
+
+- **只在服务端使用 kubeconfig。** Explorer BFF 用当前账号 Token 调用 `GET /lke/clusters/{id}/kubeconfig`，Base64 解码后在 Node 进程内存中缓存（按 `accountId + clusterId`，5 分钟 TTL）；API 返回 401 时废弃缓存并重取一次。Explorer 的响应从不包含 kubeconfig。既有的「下载 kubeconfig」是用户主动发起的 LKE 凭据导出功能，文件由浏览器下载，不等同于 Explorer 的资源接口。
+- **连接前置条件。** Linode 的 kubeconfig 接口需要 `lke:read_write`；只有 `lke:read_only` 的账号能看集群列表但不能拉 kubeconfig，Explorer 会显示连接失败原因，写按钮与 API 都会拒绝。kubeconfig 默认是集群管理员凭据，所以资源操作仍由 Kubernetes RBAC 强制执行，并受面板同源 Cookie 与账号 scope 双重保护。
+- **kubeconfig 解析支持** HTTPS API Endpoint、CA data / CA 文件、Bearer token、客户端 certificate / key 与 Basic auth；不支持依赖 `exec` 插件的 kubeconfig。**BFF 资源白名单**：只映射白名单资源，不把浏览器 URL 直接透传给任意的 Kubernetes API 路径；Deployment 只开放带校验的 scale / restart / pause / YAML PUT / delete，Service / PVC / Pod 等只开放实现中声明的动作。Secret 在 BFF 中删除 `data` / `stringData`，只保留 `dataKeys`。
+- **不伪造状态。** 列表与概览只展示 API 返回的 `status.conditions` / `phase` / `status.loadBalancer.ingress` 等字段；Pending、空 Endpoints、没有 metrics-server 时不会编造成功或使用率。节点池版本从节点实例 image 的 `kube-v…` 标识推导，无法解析时不标记“待回收”（升级后的旧池状态仍以实际节点镜像为准）。
+- **本版未纳入**：Deployment 基于历史 ReplicaSet 的回滚、Helm / Apps / CRD / Operator、Pod exec / attach / port-forward、RBAC 编辑、PV / StorageClass / Node 的写操作、Secret 的写入、告警 / 日志聚合与多集群联合搜索。kubeconfig 刷新、metrics-server 接入与 Watch 推送（当前列表刷新与日志自动刷新为轮询）可作为后续迭代。
+- **Mock 环境**：`test/mock-api.js` 同时提供 `/kube/{clusterId}/api/...` 的假 Kubernetes API；kubeconfig 指向它，BFF 走与真实集群相同的 kubeconfig → API 调用链路。新增的 Node 池、ACL、升级与回收在 Mock 数据上生效，便于本地体验；真实账号仍以 Linode / Kubernetes API 返回为准。集群页面所有版本、IP、Pod、价格等演示数据均来自 Mock，不能当作生产数据。
+
+#### 路由与数据入口
+
+- LKE：`GET /api/lke-options?accountId=`、`POST /api/lke-clusters/preflight`、`POST /api/lke-clusters`；`GET/PUT/DELETE /api/accounts/:a/lke/:id`；`GET/PUT /api/accounts/:a/lke/:id/control_plane_acl`；`POST /api/accounts/:a/lke/:id/pools`；`PUT/DELETE /api/accounts/:a/lke/:id/pools/:pid`；`POST …/pools/:pid/recycle`、`POST …/nodes/:nid/recycle`、`POST …/kubeconfig/regenerate`。
+- Explorer：`GET/POST /api/kube/:accountId/:clusterId/:kind`（namespace 存在时 scoped）；`GET/PUT/DELETE /api/kube/:accountId/:clusterId/:kind/:namespace/:name`；`POST …/deployments/:ns/:name/scale|restart|pause`；`GET …/pods/:ns/:name/logs?container=&tailLines=&timestamps=&previous=`。资源类型使用 `namespaces / nodes / events / deployments / statefulsets / daemonsets / pods / jobs / cronjobs / services / ingresses / pvc / pv / storageclasses / configmaps / secrets` 等白名单位。
+- 代码目录：`server/lke.js` 负责 LKE 集群 / 池 / ACL 的校验与 Linode API 编排；`server/kube.js` 负责 kubeconfig 解析、受控 Kubernetes HTTP 客户端与 Secret 清洗；`web/lke-console.css` 由已审批的静态稿样式作用域化生成并适配主程序布局，只影响 `.lke-app` 内部。
+
+#### 验证
+
+- 自动化测试：`test/lke-helpers.test.js`（YAML 往返、kubeconfig 解析、ACL / 标签 / 污点校验、Secret 清洗）与 `test/lke.integration.test.js`（真实形状的 Mock Linode API + Mock Kubernetes API 上覆盖创建、preflight、升级、节点池、ACL、HA、回收、删除、Explorer BFF、资源 CRUD、RBAC 与 Secret 脱敏）已加入 `npm test` / `npm run test:integration`。
+- 真实浏览器验证（Chrome 1600×1000，CDP 驱动真实 DOM 点击 / 输入，无 console error、无未捕获异常）：**39 / 39 通过**，包括 LKE 列表 / 详情 / 创建向导 / 节点池弹窗 / 新集群创建、Explorer 概览与统计、Deployments 菜单 / 扩缩容 / 重启 / 暂停恢复 / YAML 编辑保存 / 创建、Pods 日志、Services 与 LoadBalancer 创建、Nodes、PVC、Secrets 脱敏、StatefulSets / Events 通用列表以及命名空间切换。完整结果见 [lke-ui-results.json](docs/verification/lke-ui-results.json)；本轮实机截图见上面 25–39 号图。
+- 本轮未连接真实 Linode / LKE 账号：真实集群上的 API 行为仍取决于账号权限、集群版本、network / dashboard 可用性与 Linode API 当前返回。建议上线前在测试 LKE 集群确认 kubeconfig 格式（token / 客户端证书）与节点 image 的版本标识。
+
 ## 启动
 
 需要 Node.js 18+（无构建步骤、无 npm 依赖）。
@@ -152,11 +267,11 @@ node server\index.js        # 默认 http://127.0.0.1:8080；PORT / HOST 可改
 npm test                    # 全部 Node 单元与 HTTP 集成测试
 ```
 
-首次打开如果没有配置管理员：本机可以直接设置；其他机器需要服务器控制台打印的初始化码。也可以使用环境变量 `PANEL_USER` / `PANEL_PASSWORD` 预设管理员。添加账号后，在界面「添加账号」粘贴 Linode Personal Access Token；Token 只保存在服务器本机。
+首次打开如果没有配置管理员：本机可以直接设置；其他机器需要服务器控制台打印的初始化码。也可以使用环境变量 `PANEL_USER` / `PANEL_PASSWORD` 预设管理员。添加账号后，在界面「添加账号」粘贴 Linode Personal Access Token；Token 只保存在服务器本机。2FA 默认关闭；需要时把 `server/config.json` 中的 `security.require2fa` 改为 `true` 并重启，开启后会要求绑定登录令牌并验证动态码。
 
 ### 用自带 Mock API 看完整效果（不会碰真实账号）
 
-`test/mock-api.js` 是独立进程的内存假 Linode API：3 个演示账号、实例、负载均衡、块存储、VPC、防火墙、工单、SSH 密钥，以及开机所需的实例创建 / 自动开机 / 防火墙绑定接口；同时支持 NodeBalancer 创建、HTTPS / HTTP 配置创建与节点添加、配置更新，用于本地完整体验「上传证书 → 创建负载均衡 → 替换证书 → 更新监听」。仓库提供了三账号演示 Token 文件 `test/demo-accounts.json`。
+`test/mock-api.js` 是独立进程的内存假 Linode API：3 个演示账号、实例、负载均衡、块存储、VPC、防火墙、工单、SSH 密钥，以及开机所需的实例创建 / 自动开机 / 防火墙绑定接口；同时支持 NodeBalancer 创建、HTTPS / HTTP 配置创建与节点添加、配置更新，以及置放群组的 options、创建、改名、加入 / 移出成员（含区域能力与 `placement_group_limits`）。测试账号（`lumen-dev-b`）在新加坡共有 6 台可选初始成员实例，便于体验严格 / 宽松策略与成员增删。仓库提供了三账号演示 Token 文件 `test/demo-accounts.json`。
 
 ```powershell
 # 终端 A：假 Linode API（默认 18999；可设 MOCK_PORT）
@@ -174,7 +289,7 @@ $env:PORT = '18080'
 node server\index.js
 ```
 
-打开 `http://127.0.0.1:18080/login.html`，用 `admin / ChangeMe#2026` 登录，点击顶栏「快速开机」即可从零体验。Mock 账号的 Token 规则：包含 `dev` 走测试账号、包含 `global` 走海外账号、其余走生产账号；`test/demo-accounts.json` 中分别是 `lumen-prod-a`、`lumen-dev-b`、`lumen-global-c`。重启 Mock 会恢复初始实例数据；第一次读取模板时面板自动生成每账号 4 套预制模板。
+打开 `http://127.0.0.1:18080/login.html`，用 `admin / ChangeMe#2026` 登录，点击顶栏「快速开机」即可从零体验；进入「云主机 ▾ → 置放群组」可体验创建、改名与成员增删。Mock 账号的 Token 规则：包含 `dev` 走测试账号、包含 `global` 走海外账号、其余走生产账号；`test/demo-accounts.json` 中分别是 `lumen-prod-a`、`lumen-dev-b`、`lumen-global-c`。Token 末尾为 `rolin` 时模拟 `linodes:read_only`，用于验证置放群组写入口禁用。重启 Mock 会恢复初始实例数据；第一次读取模板时面板自动生成每账号 4 套预制模板。
 体验凭据中心时，在「凭据」页上传一把 OpenSSH 公钥或一套公钥基础设施签发的完整证书链（需要被操作系统信任的根；本地自签测试可用 `CREDENTIAL_TRUSTED_ROOTS_FILE` 指向包含根证书的 PEM 文件）。Mock 环境同样会真实校验证书链、私钥配对与有效期，不会放行自签测试证书，除非把它的根加入信任来源。
 
 > Mock 只用于本地演示。接入真实 Linode 时不要设置 `LINODE_API_URL`（默认 `https://api.linode.com/v4`）。Mock 的 `203.0.113.x` / `10.0.1.x` IP、价格与耗时来自本地模拟。
@@ -186,6 +301,7 @@ node server\index.js
 | `PORT` / `HOST` | 面板监听地址，默认 `127.0.0.1:8080` |
 | `DATA_FILE` | 面板 Token 存储文件，默认 `server/data/tokens.json`；开机模板、任务与密钥默认放在同目录 |
 | `AUTH_FILE` | 管理员哈希 / 签名密钥文件，默认与 `DATA_FILE` 同目录的 `auth.json` |
+| `PANEL_CONFIG_FILE` | 可选：覆盖配置文件路径，默认 `server/config.json`；`security.require2fa` 控制是否强制 TOTP 2FA（默认 `false`） |
 | `PANEL_USER` / `PANEL_PASSWORD` | 预设管理员，优先于 `auth.json`；此时网页不能修改密码 |
 | `LINODE_API_URL` | 仅用于切换 Mock / 其他 API 基址；不设则请求官方 API |
 | `BOOT_TEMPLATES_FILE` / `BOOT_JOBS_FILE` | 可选覆盖开机模板 / 任务数据文件路径 |
@@ -197,21 +313,22 @@ node server\index.js
 | `MOCK_PORT` | Mock API 监听端口，默认 `18999` |
 | `MOCK_CREATE_MS` / `MOCK_BOOT_MS` | Mock 实例创建到可开机、开机到 running 的模拟延迟（默认 900ms / 1400ms） |
 
-安全说明：管理员密码使用 scrypt 加盐哈希保存，会话为 HttpOnly + SameSite=Strict 签名 Cookie；写操作拒绝跨站 Origin；新增接口不返回 Token。自动生成的 root 密码仅加密保存，查看接口需要管理员登录且只能成功读取一次。HTTPS 证书私钥仅以 AES-256-GCM 密文落盘，接口从不返回私钥 / 密文 / 密码，也不提供导出。`server/data/` 已被 `.gitignore` 忽略，切勿提交 Token、任务文件、`boot-secrets.key`、`credentials.json`、`credential-secrets.key` 或 `lb-records.json`。
+安全说明：管理员密码使用 scrypt 加盐哈希保存，会话为 HttpOnly + SameSite=Strict 签名 Cookie；开启 2FA 后会话只在动态令牌验证通过后签发，密码验证通过只会得到短期 `lp_2fa` 挑战 Cookie；写操作拒绝跨站 Origin；新增接口不返回 Token。TOTP 密钥仅以 AES-256-GCM 密文保存，恢复码仅保存哈希。自动生成的 root 密码仅加密保存，查看接口需要管理员登录且只能成功读取一次。HTTPS 证书私钥仅以 AES-256-GCM 密文落盘，接口从不返回私钥 / 密文 / 密码，也不提供导出。`server/data/` 已被 `.gitignore` 忽略，切勿提交 Token、任务文件、`boot-secrets.key`、`credentials.json`、`credential-secrets.key` 或 `lb-records.json`。
 
 ## 测试与验证
 
 ```powershell
 npm test
-# 等价于 node --test test/core.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js
+# 等价于 node --test test/core.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js
 ```
 
-- **35 项 Node 测试全部通过**：原有 34 项核心 / 工单 / 开机集成测试，加上 `test/credentials.integration.test.js` 的完整凭据与 LB 集成测试：SSH 上传 / 重复指纹 / 私钥拒绝 / 启停 / 引用守卫 / 创建主机时注入 `authorized_keys`；HTTPS 证书链、私钥配对、有效性与信任校验（含加密私钥与错误密码）、密钥加密落盘、替换版本、显式更新 LB 监听、引用删除守卫，以及 NodeBalancer 创建 / 幂等 / 实际配置和节点校验。`test/cert-helper.js` 是测试专用的最小 X.509 证书链生成器，不参与运行时。
+- **39 项 Node 测试全部通过**：本轮新增 TOTP 单元测试（RFC 6238 测试向量、重放保护、恢复码、配置默认值）与 [2FA HTTP 集成测试](test/twofactor.integration.test.js)（首次绑定登录令牌、动态码 / 恢复码登录、待验证 Cookie 不能当会话、配置关闭后密码单因素、重新开启后旧会话失效并恢复 2FA 要求）；此前 37 项核心 / 工单 / 开机 / 凭据 / LB / 置放群组测试保持通过。`test/cert-helper.js` 是测试专用的最小 X.509 证书链生成器，不参与运行时。
 - **浏览器实测 63 项全部通过**（Chrome 1600×1000，真实点击与输入）：
   - 既有回归 **35 项**：支持工单、概览 Ticket、VPC / LKE / 防火墙等详情、抽屉与账号弹窗，无 console error；
   - 开机快速创建 **17 项**：模板库搜索、数量 1↔10 边界（含禁用态）、配置 / 区域切换、命名冲突 preflight 阻止创建、5 台后台批量开机、五阶段 / IP / 防火墙校验、新主机出现在「云主机」、任务深链接刷新恢复、模板使用量与本月统计更新；
   - 模板编辑与凭据 **11 项**：新建自定义模板、自动密码策略、自定义 Linode 类型配置、使用模板创建 1 台、一次性密码弹窗与查看后消失、查看后 API 不再保留可读密文。
-- **本轮新增功能浏览器实测**（Chrome 1600×1000，真实点击、输入与文件选择）：SSH 粘贴 / 文件上传、公钥预览、名称 / 备注编辑、停用 / 启用、删除确认；HTTPS 粘贴验证、解析信息、保存、详情抽屉、停用 / 启用、替换证书与版本差异标记；快速创建主机打开密钥抽屉并加入平台公钥、preflight 通过；创建负载均衡选择平台证书并成功创建、证书引用计数与「更新监听」切换。验证过程无 console error（仅 Chromium 对无 form 包裹密码框的 verbose 建议）。
+- **本轮新增置放群组浏览器实测 32 项全部通过**（Chrome 1600×1000，真实 DOM 点击 / 输入 / 选择，无 console error / runtime warning）：创建页默认反亲和 + 严格策略、账号切换后地域与候选自动刷新、选择 2 台初始成员并创建、列表真实出现 2 台成员、详情入口 → 编辑 → 无改动返回；行尾编辑中改名、移出 1 台并加入 2 台、保存后列表刷新为 3 台；严格上限拦截第 6 台、未保存离开二次确认、放弃后不产生新群组。另在 Mock 测试钩子下验证 6 项部分失败反馈：编辑改名成功但加入成员被拒时，Toast 说明「已保存部分变更」且列表仍为 2 台真实成员；创建群组后初始成员被拒时，列表出现空群组并明确提示。验证记录见 [placement-groups-ui-results.json](docs/verification/placement-groups-ui-results.json)。
+- **此前各轮功能浏览器实测**（Chrome 1600×1000，真实点击、输入与文件选择）：SSH 粘贴 / 文件上传、公钥预览、名称 / 备注编辑、停用 / 启用、删除确认；HTTPS 粘贴验证、解析信息、保存、详情抽屉、停用 / 启用、替换证书与版本差异标记；快速创建主机打开密钥抽屉并加入平台公钥、preflight 通过；创建负载均衡选择平台证书并成功创建、证书引用计数与「更新监听」切换。验证过程无 console error（仅 Chromium 对无 form 包裹密码框的 verbose 建议）。
 - 本轮浏览器验证记录：[credentials-ui-results.json](docs/verification/credentials-ui-results.json)。
 - 记录文件：[既有 UI 回归结果](docs/verification/ui-test-results.json)、[快速创建浏览器测试结果](docs/verification/boot-quick-create-ui-results.json)、[编辑器与凭据浏览器测试结果](docs/verification/boot-editor-ui-results.json)。截图位于 [docs/screenshots](docs/screenshots/)。
 
@@ -224,16 +341,33 @@ web/views/credentials.js    凭据中心：SSH / HTTPS 表格、详情抽屉、�
 web/credentials-dialog.js   凭据上传 / 编辑 / 替换通用弹窗
 web/views/loadbalancer-create.js  使用平台证书创建 NodeBalancer 的全屏创建视图
 web/credentials.css         凭据中心 / 弹窗 / SSH 选择抽屉 / 创建 LB 专用样式
+web/views/placementgroup-editor.js  置放群组创建 / 编辑全页工作台
+web/views/placementgroups.js  置放群组列表、详情与写入入口
+web/views/lke.js             LKE 集群列表、概览、节点池与访问安全
+web/views/lke-create.js      LKE 创建向导（基础 / 控制平面 / 节点池）
+web/views/lke-pool-editor.js 节点池规格、数量、自动伸缩、标签与污点弹窗
+web/views/lke-explorer.js    LKE Explorer 上下文条、侧栏、概览与资源列表
+web/views/lke-deployment-create.js / lke-service-create.js / lke-yaml.js / lke-confirm.js
+web/lke-console.css          LKE / Explorer 作用域化样式
+web/placementgroup.js       置放群组浏览器侧共享 helper（标签 / 配额 / 默认地域）
+web/placementgroups.css     置放群组工作台、列表与详情入口样式
 web/app.js                  顶栏分组导航 / 云主机拆分菜单 / 工单按钮 / 面包屑与 View 接入
 web/views/tickets.js        支持工单：列表、会话、回复、新建
 web/lumen.css, fonts/       LUMEN 样式与本地字体
 server/boot.js              模板 / 预检 / 后台 BootJob 编排 / 加密凭据
 server/credentials.js       SSH 公钥解析、X.509 校验、私钥 AES-256-GCM 加密、CRUD 与引用守卫
 server/loadbalancers.js     NodeBalancer 创建 / 预检、平台证书部署与显式更新监听
+server/placementgroups.js   置放群组 options / 校验 / 创建与成员变更编排（含部分失败）
+server/lke.js                LKE 校验、创建 / 升级 / 节点池 / ACL 与 HA 编排
+server/kube.js               Explorer BFF：kubeconfig 解析、Kubernetes 客户端、Secret 清洗
 server/index.js             面板 API 与服务端静态资源
 server/tickets.js           工单校验与标准化
 test/boot.integration.test.js  开机模板 + 快速创建的 HTTP 集成测试
 test/credentials.integration.test.js  SSH / HTTPS 凭据 + 创建 LB 完整 HTTP 集成测试
+test/placementgroups.integration.test.js  置放群组 helper、HTTP 编排、权限与部分失败集成测试
+test/lke-helpers.test.js    LKE / Kubernetes helper 单元测试
+test/lke.integration.test.js  LKE 生命周期与 Explorer BFF 集成测试
+test/mock-kube.js           Mock Kubernetes API（供本地与测试使用）
 test/cert-helper.js         测试用 ECDSA X.509 证书链生成器
 test/mock-api.js            可变演示数据与 Mock API（含 SSH 密钥 / 实例创建 / 防火墙）
 test/core.test.js           原有核心逻辑测试
@@ -242,6 +376,7 @@ test/demo-accounts.json     Mock 三账号演示 Token（仅本地演示）
 docs/boot-template-quick-create-design.md  已审批设计基线 + 实现状态与取舍
 mockups/boot-templates/     静态设计稿（可离线打开；不是实际程序运行所需）
 mockups/credentials/        凭据中心与创建 LB 的审批效果图、总览板与实现说明
+mockups/placement-groups/   置放群组创建 / 编辑的审批效果图、总览板与落地状态说明
 docs/screenshots/           实机截图
 docs/verification/          浏览器测试记录
 mockups/navigation-refresh/ 菜单重新整理的前后对比效果图、可编辑 HTML 与实际落地说明
@@ -252,5 +387,7 @@ mockups/navigation-refresh/ 菜单重新整理的前后对比效果图、可编�
 [开机模板与快速创建主机 · 设计方案](docs/boot-template-quick-create-design.md) 与 [mockups/boot-templates](mockups/boot-templates/) 是审批时的视觉与交互基线：左侧三步 + 右侧确认清单、开机数量在右侧独立一行、模板编辑页左右分栏、开机队列五阶段等都在实际页面中实现。文档顶部和末尾已补充「已实现」状态、实际范围取舍与文件入口；静态稿保留用于离线对照，不参与运行时。
 
 [凭据中心设计稿说明](mockups/credentials/README.md) 与 [mockups/credentials](mockups/credentials/) 记录了本轮 SSH 密钥 / HTTPS 证书中心、上传弹窗、证书详情抽屉、创建主机选密钥与创建 LB 选证书的效果图。实际实现沿用相同的页面结构、字段与视觉语言；与 Linode API 能力不一致的两处（SNI 多证书、自动 HTTP→HTTPS 301）在实现时已按真实能力收紧，并在页面上明确说明。静态稿保留作为评审基线，不参与运行时。
+
+[置放群组效果图说明](mockups/placement-groups/README.md) 记录了创建 / 编辑工作台、列表与详情入口的视觉基线（[效果图目录](mockups/placement-groups/)）。实现沿用同一结构：只开放 Linode API 真正可改的 `label` 与成员增删，账号 / 地域 / 类型 / 策略以带锁只读呈现；严格 / 宽松策略卡、上限与部分失败的说明文案按真实 API 返回值呈现。静态效果图保留作为审批基线，实机截图见 [docs/screenshots](docs/screenshots/) 的 19–21。
 
 ![LUMEN 登录页](docs/screenshots/01-login.png)

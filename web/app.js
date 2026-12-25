@@ -1,5 +1,5 @@
 import { createApp, ref, computed, watch, onMounted, onUnmounted } from 'vue';
-import { store, loadAccounts, loadMeta, loadResource, loadAll, accountColor, accountHealth, closeDetail, logout } from './common.js';
+import { store, loadAccounts, loadMeta, loadResource, RESOURCES, accountColor, accountHealth, closeDetail, logout } from './common.js';
 import { Icon, Toasts, PopConfirm } from './ui.js';
 import AccountsDialog from './views/accounts.js';
 import PasswordDialog from './views/password.js';
@@ -57,6 +57,26 @@ const SUBS = {
   tickets: '查看、回复并创建 Linode 支持工单',
   billing: '按月查看各账号的账单金额、费用构成与环比变化',
   transfer: '追踪各账号流量池使用、趋势与月底预测',
+};
+// Resources each tab reads from the shared in-memory store. We no longer load every
+// collection on startup: a page pull only what it renders (plus cross-referenced data).
+const TAB_DEPS = {
+  overview: [...RESOURCES, 'tickets', 'overview'],
+  instances: ['instances', 'volumes'],
+  nodebalancers: ['nodebalancers', 'instances'],
+  volumes: ['volumes', 'instances'],
+  lke: ['lke'],
+  images: ['images', 'instances'],
+  vpcs: ['vpcs', 'instances', 'nodebalancers'],
+  firewalls: ['firewalls', 'instances', 'nodebalancers'],
+  placementgroups: ['placementgroups', 'instances'],
+  events: ['events'],
+  maintenance: ['maintenance', 'instances'],
+  tickets: ['tickets'],
+  billing: ['billing'],
+  transfer: ['transfer'],
+  credentials: ['credentials'],
+  boot: ['firewalls'],
 };
 // Topbar navigation: eight first-level entries; related pages live in four submenus.
 // `split` keeps 云主机 as a direct link while its caret opens the other compute pages.
@@ -128,7 +148,7 @@ const App = {
 </header>
 
 <main class="main" :class="{ 'has-drawer': store.drawer }">
-  <header v-if="tab !== 'boot' && tab !== 'credentials'" class="hd lum-hd">
+  <header v-if="tab !== 'boot' && tab !== 'credentials' && tab !== 'lke'" class="hd lum-hd">
     <template v-if="detail">
       <button class="back lum-back" :title="'返回' + current.label + '列表'" @click="closeDetail(tab)"><Icon name="back" size="s" /></button>
       <div class="lum-page-title lum-detail-title">
@@ -181,7 +201,12 @@ const App = {
     const ticketNewCount = computed(() => store.res.tickets.items.filter(t => t.status === 'new').length);
     const syncedAt = ref(Date.now());
     const syncText = computed(() => '更新于 ' + new Date(syncedAt.value).toLocaleTimeString('zh-CN', { hour12: false }));
-    const ensureLoaded = v => { if (v === 'boot' || v === 'credentials' || !store.res[v]) return; if (!store.res[v].loaded && !store.res[v].loading) loadResource(v); };
+    const ensureLoaded = v => {
+      for (const name of (TAB_DEPS[v] || [])) {
+        const r = store.res[name];
+        if (r && !r.loaded && !r.loading) loadResource(name);
+      }
+    };
     watch(tab, v => {
       localStorage.tab = v;
       openMenu.value = null;
@@ -200,7 +225,7 @@ const App = {
         detailRefreshing.value = true; store.detailReload++;
         setTimeout(() => { detailRefreshing.value = false; }, 800);
       }
-      await loadResource(tab.value);
+      await loadResource(tab.value, { force: true });
       syncedAt.value = Date.now();
     };
     // clicking the active nav item again leaves a detail page
@@ -225,8 +250,9 @@ const App = {
       }).catch(() => {});
       await loadAccounts();
       loadMeta();
-      // collections (including tickets) are cross-referenced by other tabs and the overview, so load them once
-      if (store.accounts.length) { loadAll().then(() => { syncedAt.value = Date.now(); }); loadResource('credentials', { quiet: true }); if (tab.value !== 'boot' && !['credentials', 'instances', 'nodebalancers', 'volumes', 'lke', 'images', 'vpcs', 'firewalls', 'placementgroups'].includes(tab.value)) ensureLoaded(tab.value); }
+      // Load only the active tab's dependencies (the overview still needs every collection
+      // because its cards show the accounts' resource counts).
+      if (store.accounts.length) { loadResource('credentials', { quiet: true }); ensureLoaded(tab.value); }
       syncedAt.value = Date.now();
     });
     onUnmounted(() => { window.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onDoc); });

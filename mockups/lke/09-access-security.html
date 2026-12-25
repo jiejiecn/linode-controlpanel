@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 集群详情 · 访问与安全</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+</head>
+<body class="lke-body">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main">
+    <header class="detail-head">
+      <button class="backb"><span class="ico" data-ic="back"></span></button>
+      <div class="dtitle">
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 计算 <span class="slash">/</span> <span class="cn">KUBERNETES</span> <span class="slash">/</span> CLUSTER #312451</div>
+        <div class="titleline">
+          <h1>prod-k8s</h1>
+          <span class="pill ok"><i></i>运行中</span>
+          <span class="pill blue">v1.37 · 最新</span>
+          <span class="pill blue"><span class="ico xs" data-ic="shield"></span>高可用 · 3</span>
+          <span class="pill gray"><span class="ico xs" data-ic="lock"></span>ACL 已启用</span>
+        </div>
+        <div class="meta"><b>生产账号</b><span class="dotsep">·</span> 东京 ap-northeast <span class="dotsep">·</span> 创建于 2025-08-02 <span class="dotsep">·</span> 控制平面与访问边界</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn"><span class="ico s" data-ic="terminal"></span>Dashboard</button>
+        <button class="btn primary"><span class="ico s" data-ic="download"></span>下载 kubeconfig</button>
+        <button class="btn danger icon" title="删除集群"><span class="ico s" data-ic="trash"></span></button>
+      </div>
+    </header>
+
+    <nav class="dtabs">
+      <button class="dtab">概览</button>
+      <button class="dtab">节点池 <b>3</b></button>
+      <button class="dtab">节点 <b>7</b></button>
+      <button class="dtab on">访问与安全</button>
+      <span class="rt"><span class="sync"><i></i>更新于 16:29:49</span><span>｜</span><span>ACL 修改可能需要数小时生效</span></span>
+    </nav>
+
+    <div class="access-grid">
+      <div class="access-col">
+        <section class="card access-card">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="lock"></span></span><b>控制平面访问控制（ACL）</b><small>限制哪些公网来源可以访问 Kubernetes API</small></div>
+          <div class="acl-head" style="margin-top:11px">
+            <span class="cp-ico acl"><span class="ico m" data-ic="shield"></span></span>
+            <div class="cp-copy"><b>ACL 已启用</b><small>默认策略：DENY · 仅允许列表中的 IPv4 / IPv6 地址或 CIDR</small></div>
+            <span class="acl-state"><span class="pill ok"><i></i>生效中</span><span class="toggle on"></span></span>
+          </div>
+          <div class="acl-body">
+            <div class="acl-caption">允许的地址或 CIDR <small>3 条规则 · 留空时拒绝所有公网访问</small></div>
+            <div class="rule-list">
+              <div class="rule"><span class="rule-kind">IPv4</span><span class="rule-cidr">203.0.113.0/24</span><span class="x"><span class="ico" data-ic="x"></span></span></div>
+              <div class="rule"><span class="rule-kind">IPv4</span><span class="rule-cidr">198.51.100.14/32</span><span class="x"><span class="ico" data-ic="x"></span></span></div>
+              <div class="rule"><span class="rule-kind">IPv6</span><span class="rule-cidr">2001:db8:4:2::/64</span><span class="x"><span class="ico" data-ic="x"></span></span></div>
+            </div>
+            <div class="rule-add">
+              <div class="input"><span class="ico s" data-ic="plus" style="margin-right:6px;color:#7a9686"></span><span class="ph">添加 IPv4 / IPv6 地址或 CIDR，例如 192.0.2.10/32…</span></div>
+              <button class="btn">添加规则</button>
+            </div>
+            <div class="callout warn" style="margin-top:9px"><span class="ico" data-ic="alert"></span><span>ACL 启用后不可撤销，之后只能切换开关状态或更新规则。启用 ACL 的首次应用可能因 DNS 传播等待数小时；更新期间请保留现有允许来源。</span></div>
+            <div class="access-foot"><button class="btn primary"><span class="ico xs" data-ic="check"></span>保存 ACL 修改</button><span class="save-note">仅提交有变更的规则；使用 <span class="mono">PUT /lke/clusters/312451/control_plane_acl</span></span><span class="sp"></span><span style="color:#8a9f92;font:400 7.6px var(--cn)">最近更新 12-23 17:41</span></div>
+          </div>
+        </section>
+
+        <section class="card access-card">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="key"></span></span><b>连接凭证与 Dashboard</b><small>kubeconfig 与 Dashboard 都提供集群管理权限</small><span class="meta">ACCESS</span></div>
+          <div class="cred-list">
+            <div class="cred-row"><span class="cico"><span class="ico" data-ic="file"></span></span><div class="ccopy"><b>kubeconfig <span class="pill ok" style="height:18px;font-size:7px"><i></i>已生成</span></b><small>包含集群管理员凭据；下载需要 <span class="mono">lke:read_write</span></small></div><button class="btn"><span class="ico xs" data-ic="download"></span>下载 kubeconfig</button><button class="btn soft-red"><span class="ico xs" data-ic="refresh"></span>重新生成</button></div>
+            <div class="cred-row"><span class="cico"><span class="ico" data-ic="terminal"></span></span><div class="ccopy"><b>Kubernetes Dashboard</b><small>通过 <span class="mono">GET /lke/clusters/312451/dashboard</span> 获取登录 URL</small></div><button class="btn"><span class="ico xs" data-ic="external"></span>打开 Dashboard</button></div>
+          </div>
+          <div class="callout warn" style="margin-top:10px"><span class="ico" data-ic="alert"></span><span><b>重新生成 kubeconfig 会让旧文件立即失效。</b> 该操作不会更改集群、节点池或 ACL；重新下载新文件后请更新 CI / 运维机上的凭据。请勿把 kubeconfig 提交到 Git 仓库或共享给无关人员。</span></div>
+        </section>
+      </div>
+
+      <aside class="access-col">
+        <section class="card access-card">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="shield"></span></span><b>高可用控制平面</b><span class="meta">AVAILABILITY</span></div>
+          <div class="ha-hero">
+            <span class="hi"><span class="ico" data-ic="shield"></span></span>
+            <div><b>高可用控制平面已启用</b><small>3 个控制平面副本 · 自动故障转移</small></div>
+            <span class="lockstate"><span class="ico" data-ic="lock"></span>已开启 · 不可关闭</span>
+          </div>
+          <div class="replica-row"><span><b>01</b>control-plane</span><span><b>02</b>control-plane</span><span><b>03</b>control-plane</span></div>
+          <div class="ha-facts">
+            <div class="ha-fact"><span class="ico" data-ic="check"></span><span>控制平面组件（etcd、API Server 等）多副本，单点故障时自动切换。</span></div>
+            <div class="ha-fact"><span class="ico" data-ic="check"></span><span>HA 开启状态写入集群对象，之后无法通过 API 关闭。</span></div>
+            <div class="ha-fact"><span class="ico" data-ic="alert" style="color:#b8744d"></span><span>创建时开启不影响节点；如果为已有集群从单副本升级到 HA，Linode 会逐台替换所有节点并清空本地存储。</span></div>
+          </div>
+          <div class="access-foot"><span class="save-note">控制平面 HA 配置：<span class="mono">control_plane.high_availability</span></span><span class="sp"></span><span class="pill gray">当前 3 副本 · +$60/月估算</span></div>
+        </section>
+
+        <section class="card access-card">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="key"></span></span><b>操作权限</b><small>由所属账号 Token 的 scope 决定</small><span class="meta">SCOPES</span></div>
+          <div class="perm-list">
+            <div class="perm-row"><span class="code">lke:read_only</span><small>查看集群、节点池与访问设置</small></div>
+            <div class="perm-row"><span class="code">lke:read_write</span><small>创建 / 升级 / 回收 / 删除；修改计数与访问控制</small></div>
+            <div class="perm-row"><span class="code">account:read_only</span><small>读取 VPC 与可用类型等辅助数据</small></div>
+          </div>
+          <div class="callout info" style="margin-top:10px"><span class="ico" data-ic="info"></span><span>下载 kubeconfig 和修改控制平面设置需要 <span class="mono">lke:read_write</span>；只有只读权限时按钮应禁用并说明原因。Token 的管理入口在「账号 → Token」。</span></div>
+        </section>
+
+        <section class="card access-card" style="background:linear-gradient(150deg,#183326,#10251b);border-color:rgba(255,255,255,.08);color:#eef7f1">
+          <div class="card-head"><span class="ch-ic" style="background:rgba(255,255,255,.08);color:#ff9a74"><span class="ico" data-ic="lock"></span></span><b style="color:#f3faf5">安全提示</b><span class="meta" style="color:#92ad9e">BEYOND LUMEN</span></div>
+          <div style="margin-top:8px;color:#b4cbbd;font:400 8.3px/1.65 var(--cn)">LKE 的 ACL 只保护控制平面 API 端点；应用流量与 Ingress 仍需通过 NodeBalancer、防火墙和 Kubernetes NetworkPolicy 管理。启用 ACL 前请确认当前出口 IP、CI Runner 与运维跳板机已加入允许列表。</div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>
+

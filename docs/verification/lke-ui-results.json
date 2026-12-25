@@ -1,0 +1,171 @@
+{
+  "timestamp": "2026-12-25T11:29:51.848Z",
+  "viewport": "1600x1000",
+  "browser": "Chrome headless via CDP",
+  "passed": 39,
+  "failed": 0,
+  "results": [
+    {
+      "name": "LKE 列表加载",
+      "pass": true
+    },
+    {
+      "name": "列表 KPI 与创建入口可见",
+      "pass": true
+    },
+    {
+      "name": "集群详情：prod-k8s 概览",
+      "pass": true
+    },
+    {
+      "name": "拓扑、资源与 API Endpoint 已加载",
+      "pass": true
+    },
+    {
+      "name": "节点池标签页显示 3 个池",
+      "pass": true
+    },
+    {
+      "name": "访问与安全显示 ACL 规则与 HA 状态",
+      "pass": true
+    },
+    {
+      "name": "创建向导步骤 1 与实时期望可创建",
+      "pass": true
+    },
+    {
+      "name": "向导步骤 2 控制平面与访问",
+      "pass": true
+    },
+    {
+      "name": "HA 开关可切换并更新预估",
+      "pass": true
+    },
+    {
+      "name": "向导步骤 3 节点池",
+      "pass": true
+    },
+    {
+      "name": "添加节点池弹窗与规格目录",
+      "pass": true
+    },
+    {
+      "name": "节点池加入创建清单",
+      "pass": true
+    },
+    {
+      "name": "创建集群并进入详情",
+      "pass": true,
+      "detail": "h1=verify-e2e"
+    },
+    {
+      "name": "新集群控制平面高可用、节点池与标签已返回",
+      "pass": true
+    },
+    {
+      "name": "Explorer 概览与侧栏导航",
+      "pass": true
+    },
+    {
+      "name": "Explorer 概览真实统计（Pods 15 / Nodes 7 / PVC 3）",
+      "pass": true
+    },
+    {
+      "name": "Deployments 列表读取 6 个对象",
+      "pass": true
+    },
+    {
+      "name": "Deployments 行操作菜单完整",
+      "pass": true
+    },
+    {
+      "name": "UI 扩缩容写入 spec.replicas=4",
+      "pass": true,
+      "detail": "replicas=4"
+    },
+    {
+      "name": "UI 重启写入 restartedAt 注解",
+      "pass": true
+    },
+    {
+      "name": "YAML 查看/编辑弹窗显示可编辑内容",
+      "pass": true
+    },
+    {
+      "name": "YAML 编辑保存后 replicas=5 且注解保留",
+      "pass": true,
+      "detail": "replicas=5"
+    },
+    {
+      "name": "UI 暂停发布写入 spec.paused=true",
+      "pass": true
+    },
+    {
+      "name": "UI 恢复发布写入 spec.paused=false",
+      "pass": true
+    },
+    {
+      "name": "创建 Deployment 表单 YAML 实时同步并变为可创建",
+      "pass": true
+    },
+    {
+      "name": "UI 创建 Deployment 并出现在 default 命名空间",
+      "pass": true,
+      "detail": "verify-dep"
+    },
+    {
+      "name": "Pods 列表读取 16 个对象（含新建验证 Pod 未展开）",
+      "pass": true
+    },
+    {
+      "name": "Pod 详情与 200 行日志",
+      "pass": true
+    },
+    {
+      "name": "Services 列表读取 6 个对象并显示 LoadBalancer 外部地址",
+      "pass": true
+    },
+    {
+      "name": "创建 Service 表单校验通过并显示 LoadBalancer 提示",
+      "pass": true
+    },
+    {
+      "name": "UI 创建 LoadBalancer Service 并分配 External IP（mock）",
+      "pass": true
+    },
+    {
+      "name": "Nodes 列表读取 7 个节点与 requests 汇总",
+      "pass": true
+    },
+    {
+      "name": "PVC 列表读取 3 个声明（2 Bound / 1 Pending）",
+      "pass": true
+    },
+    {
+      "name": "Secrets 菜单仅显示键名与类型且无值",
+      "pass": true
+    },
+    {
+      "name": "StatefulSets 通用列表可读取",
+      "pass": true
+    },
+    {
+      "name": "Events 通用列表可读取",
+      "pass": true
+    },
+    {
+      "name": "命名空间切换后侧栏计数按范围更新",
+      "pass": true
+    },
+    {
+      "name": "所有步骤无浏览器 console error",
+      "pass": true
+    },
+    {
+      "name": "所有步骤无未捕获异常",
+      "pass": true
+    }
+  ],
+  "consoleErrors": [],
+  "exceptions": []
+}

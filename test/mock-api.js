@@ -6,7 +6,13 @@
 //   ends with "bad"   -> 401 Invalid Token everywhere
 //   ends with "nonb"  -> scopes without nodebalancers (NodeBalancer endpoints return 401)
 //   ends with "rovol" -> volumes:read_only
+//   ends with "rolin" -> linodes:read_only (placement group write endpoints return 401)
+// Placement-group test hooks (optional): MOCK_PG_REJECT_ASSIGN_IDS / MOCK_PG_REJECT_ASSIGN_LABELS
+// make assign fail for chosen groups so partial-success UI / API flows can be verified.
 import http from 'node:http';
+import { createKubeMock } from './mock-kube.js';
+
+const kubeMock = createKubeMock();
 
 const now = '2025-06-14T09:21:00';
 const spec = (vcpus, memory, disk, transfer) => ({ vcpus, memory, disk, transfer });
@@ -68,6 +74,10 @@ const data = {
     instances: [
       inst(201, 'staging-api', 'running', 'ap-south', 'g6-standard-1', ['139.162.12.40'], 'linode/ubuntu22.04', spec(1, 2048, 51200, 2000)),
       inst(202, 'ci-runner', 'offline', 'ap-south', 'g6-nanode-1', ['139.162.12.77'], 'linode/alpine3.20', spec(1, 1024, 25600, 1000)),
+      inst(203, 'staging-worker-01', 'running', 'ap-south', 'g6-standard-1', ['139.162.12.41'], 'linode/ubuntu24.04', spec(1, 2048, 51200, 2000)),
+      inst(204, 'staging-worker-02', 'running', 'ap-south', 'g6-standard-1', ['139.162.12.42'], 'linode/ubuntu24.04', spec(1, 2048, 51200, 2000)),
+      inst(205, 'staging-worker-03', 'running', 'ap-south', 'g6-standard-1', ['139.162.12.43'], 'linode/ubuntu24.04', spec(1, 2048, 51200, 2000)),
+      inst(206, 'staging-worker-04', 'running', 'ap-south', 'g6-standard-1', ['139.162.12.44'], 'linode/ubuntu24.04', spec(1, 2048, 51200, 2000)),
     ],
     nodebalancers: [], configs: {}, nodes: {},
     volumes: [vol(405, 'ci-cache', 40, 'ap-south', null, null)],
@@ -123,7 +133,7 @@ function lkeNode(db, cluster, type, status = 'ready') {
 }
 function mkPool(db, cluster, type, count, { tags = [], auto = null, notReady = [] } = {}) {
   poolSeq++;
-  const p = { id: poolSeq, type, count, tags, labels: tags.length ? { role: tags[0] } : {}, taints: [], disk_encryption: 'enabled',
+  const p = { id: poolSeq, type, count, tags, labels: tags.length ? { role: tags[0] } : {}, taints: [], disk_encryption: 'enabled', k8s_version: cluster.k8s_version,
     autoscaler: auto ? { enabled: true, min: auto[0], max: auto[1] } : { enabled: false, min: count, max: count }, nodes: [] };
   for (let i = 0; i < count; i++) p.nodes.push(lkeNode(db, cluster, type, notReady.includes(i) ? 'not_ready' : 'ready'));
   return p;
@@ -136,7 +146,8 @@ const clusterDefs = {
 for (const [key, db] of Object.entries(data)) {
   db.lke = clusterDefs[key].map(d => {
     const c = { id: d.id, label: d.label, region: d.region, k8s_version: d.k8s_version, status: 'ready', tier: 'standard',
-      control_plane: { high_availability: d.ha }, created: '2025-08-02T03:10:00', updated: now, tags: [] };
+      control_plane: { high_availability: d.ha, ...(key === 'a' ? { acl: { enabled: true, addresses: { ipv4: ['203.0.113.0/24', '198.51.100.14/32'], ipv6: ['2001:db8:4:2::/64'] } } } : {}) },
+      aclAdopted: key === 'a', created: '2025-08-02T03:10:00', updated: now, tags: key === 'a' ? ['env:prod', 'team:checkout'] : [] };
     c.pools = d.pools.map(([type, count, o]) => mkPool(db, c, type, count, o));
     return c;
   });
@@ -466,7 +477,8 @@ for (const [k, amounts] of Object.entries(INV_AMOUNTS)) {
 
 const keyOf = t => (t.includes('dev') ? 'b' : t.includes('global') ? 'c' : 'a');
 const pick = t => data[keyOf(t)];
-const scopesFor = t => t.endsWith('nonb') ? 'linodes:read_write volumes:read_write events:read_only lke:read_only images:read_write'
+const scopesFor = t => t.endsWith('rolin') ? 'linodes:read_only nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only account:read_only'
+  : t.endsWith('nonb') ? 'linodes:read_write volumes:read_write events:read_only lke:read_only images:read_write'
   : t.endsWith('rovol') ? 'linodes:read_write nodebalancers:read_write volumes:read_only events:read_only lke:read_write images:read_only'
   : t.endsWith('noev') ? 'linodes:read_write nodebalancers:read_write volumes:read_write' : '*';
 const page = d => ({ data: d, page: 1, pages: 1, results: d.length });
@@ -479,7 +491,21 @@ const nodesStatus = (db, cfgId) => {
 const later = (obj, now, final, ms, extra = {}) => { obj.status = now; setTimeout(() => Object.assign(obj, { status: final }, extra), ms); };
 const CREATE_MS = Number(process.env.MOCK_CREATE_MS || 900);
 const BOOT_MS = Number(process.env.MOCK_BOOT_MS || 1400);
+const LKE_MS = Number(process.env.MOCK_LKE_MS || 1200);
 let nextInstId = 5100, nextIfaceId = 9600, nextPublicIp = 21, nextFwDeviceId = 80000, nextNbId = 600, nextNbCfgId = 700;
+let nextLkeId = 340100;
+let nextPgId = 803500;
+const PG_REJECT_ASSIGN_LABELS = new Set(String(process.env.MOCK_PG_REJECT_ASSIGN_LABELS || '').split(',').map(s => s.trim()).filter(Boolean));
+const PG_REJECT_ASSIGN_IDS = new Set(String(process.env.MOCK_PG_REJECT_ASSIGN_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
+const PG_REGION_IDS = ['ap-northeast', 'ap-south', 'eu-central', 'us-east', 'us-west', 'eu-west'];
+const PG_REGION_PAYLOAD = [
+  { id: 'ap-northeast', label: 'Tokyo, JP' }, { id: 'ap-south', label: 'Singapore, SG' }, { id: 'eu-central', label: 'Frankfurt, DE' },
+  { id: 'us-east', label: 'Newark, NJ' }, { id: 'us-west', label: 'Fremont, CA' }, { id: 'eu-west', label: 'London, UK' },
+].map(r => ({
+  ...r,
+  capabilities: ['Linodes', 'Kubernetes', 'Block Storage', 'NodeBalancers', 'Placement Groups'],
+  placement_group_limits: { maximum_pgs_per_customer: 20, maximum_linodes_per_pg: 5, maximum_linodes_per_flexible_pg: 250 },
+}));
 const isPrivateIPv4 = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(ip || ''));
 
 http.createServer(async (req, res) => {
@@ -493,12 +519,23 @@ http.createServer(async (req, res) => {
   const seg = p.split('/').filter(Boolean);
   const m = req.method;
   const b = body ? JSON.parse(body) : {};
-  if (p === '/regions') return json(200, page([
-    { id: 'ap-northeast', label: 'Tokyo, JP' }, { id: 'ap-south', label: 'Singapore, SG' }, { id: 'eu-central', label: 'Frankfurt, DE' },
-    { id: 'us-east', label: 'Newark, NJ' }, { id: 'us-west', label: 'Fremont, CA' }, { id: 'eu-west', label: 'London, UK' }]
-    .map(r => ({ ...r, capabilities: ['Linodes', 'Kubernetes', 'Block Storage', 'NodeBalancers'] }))));
+  const reqUrl = new URL(req.url, 'http://x');
+  if (reqUrl.pathname.startsWith('/kube/')) {
+    const kp = reqUrl.pathname.split('/').filter(Boolean);
+    const out = kubeMock.handle(m, kp[1], kp.slice(2), Object.fromEntries(reqUrl.searchParams), b, token);
+    res.writeHead(out.status, out.raw ? { 'Content-Type': 'text/plain; charset=utf-8' } : { 'Content-Type': 'application/json' });
+    res.end(out.raw ? String(out.body) : JSON.stringify(out.body));
+    return;
+  }
+  if (p === '/regions') return json(200, page(PG_REGION_PAYLOAD));
   if (p === '/linode/types') return json(200, page(TYPES));
   if (p === '/lke/versions') return json(200, page([{ id: '1.37' }, { id: '1.36' }, { id: '1.35' }]));
+  if (p === '/lke/types') return json(200, page([
+    { id: 'lke-sa', label: 'LKE Standard Availability', price: { hourly: 0, monthly: 0 }, region_prices: [] },
+    { id: 'lke-ha', label: 'LKE High Availability', price: { hourly: 0.09, monthly: 60 }, region_prices: [
+      { id: 'id-cgk', hourly: 0.108, monthly: 72 }, { id: 'br-gru', hourly: 0.126, monthly: 84 },
+    ] },
+  ]));
   if (p === '/images' && /"is_public":true/.test(req.headers['x-filter'] || '')) return json(200, page(PUBLIC_IMAGES));
   if (token.endsWith('bad')) return json(401, { errors: [{ reason: 'Invalid Token' }] });
   if (token.endsWith('nonb') && seg[0] === 'nodebalancers') return json(401, { errors: [{ reason: 'Unauthorized' }] });
@@ -601,7 +638,94 @@ http.createServer(async (req, res) => {
       return json(200, { id: nextFwDeviceId++, type: 'linode', entity });
     }
   }
-  if (p === '/placement/groups') return json(200, page(db.placementgroups));
+  // placement groups (read + writable label / assign / unassign; mirrors Linode's separate calls)
+  if (seg[0] === 'placement' && seg[1] === 'groups') {
+    const canWritePg = /\*|linodes:read_write/.test(scopesFor(token));
+    const pgLabelError = v => {
+      const s = String(v == null ? '' : v).trim();
+      if (!s || s.length > 255) return 'Label must be between 1 and 255 characters';
+      return /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/.test(s) ? null : 'Label must begin and end with an alphanumeric character and contain only alphanumerics, hyphens, underscores, or periods';
+    };
+    if (p === '/placement/groups' && m === 'GET') return json(200, page(db.placementgroups));
+    if (p === '/placement/groups' && m === 'POST') {
+      if (!canWritePg) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+      const label = String(b.label == null ? '' : b.label).trim();
+      const le = pgLabelError(label);
+      if (le) return json(400, { errors: [{ reason: le, field: 'label' }] });
+      if (db.placementgroups.some(g => String(g.label).toLowerCase() === label.toLowerCase())) return json(400, { errors: [{ reason: 'Label is already in use', field: 'label' }] });
+      if (!PG_REGION_IDS.includes(b.region)) return json(400, { errors: [{ reason: 'Invalid region', field: 'region' }] });
+      if (b.placement_group_type !== 'anti_affinity:local') return json(400, { errors: [{ reason: 'Invalid placement group type', field: 'placement_group_type' }] });
+      if (!['strict', 'flexible'].includes(b.placement_group_policy)) return json(400, { errors: [{ reason: 'Invalid placement group policy', field: 'placement_group_policy' }] });
+      const made = pg(++nextPgId, label, b.region, b.placement_group_type, b.placement_group_policy, []);
+      db.placementgroups.push(made);
+      addEvent(db, 'placement_group_create', { id: made.id, type: 'placement_group', label: made.label });
+      return json(200, made);
+    }
+    if (!seg[2]) return json(404, { errors: [{ reason: 'Not found' }] });
+    const group = db.placementgroups.find(g => String(g.id) === String(seg[2]));
+    if (!group) return json(404, { errors: [{ reason: 'Not found' }] });
+    if (seg.length === 3 && m === 'GET') return json(200, group);
+    if (m === 'GET') return json(404, { errors: [{ reason: 'Not found' }] });
+    if (!canWritePg) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+    if (seg.length === 3 && m === 'PUT') {
+      if (b.label !== undefined) {
+        const label = String(b.label == null ? '' : b.label).trim();
+        const le = pgLabelError(label);
+        if (le) return json(400, { errors: [{ reason: le, field: 'label' }] });
+        if (db.placementgroups.some(g => g !== group && String(g.label).toLowerCase() === label.toLowerCase())) return json(400, { errors: [{ reason: 'Label is already in use', field: 'label' }] });
+        group.label = label;
+      }
+      addEvent(db, 'placement_group_update', { id: group.id, type: 'placement_group', label: group.label });
+      return json(200, group);
+    }
+    if (seg.length === 4 && m === 'POST' && (seg[3] === 'assign' || seg[3] === 'unassign')) {
+      if (!Array.isArray(b.linodes) || !b.linodes.length) return json(400, { errors: [{ reason: 'linodes must contain at least one Linode ID', field: 'linodes' }] });
+      const ids = [];
+      for (const v of b.linodes) {
+        const id = Number(v);
+        if (!Number.isInteger(id) || id <= 0) return json(400, { errors: [{ reason: 'Invalid Linode ID', field: 'linodes' }] });
+        if (!ids.includes(id)) ids.push(id);
+      }
+      if (seg[3] === 'assign') {
+        // Test hook: simulate a platform-side policy rejection for a particular group.
+        if (PG_REJECT_ASSIGN_LABELS.has(group.label) || PG_REJECT_ASSIGN_IDS.has(String(group.id))) {
+          return json(400, { errors: [{ reason: 'The Linode cannot be assigned without violating the placement group policy', field: 'linodes' }] });
+        }
+        for (const id of ids) {
+          const li = db.instances.find(i => Number(i.id) === id);
+          if (!li) return json(400, { errors: [{ reason: `Linode ${id} not found`, field: 'linodes' }] });
+          if (li.region !== group.region) return json(400, { errors: [{ reason: `Linode ${id} is not in the placement group's region`, field: 'linodes' }] });
+          const occupied = db.placementgroups.find(g => (g.members || []).some(m => Number(m.linode_id) === id));
+          if (occupied) return json(400, { errors: [{ reason: `Linode ${id} is already assigned to placement group ${occupied.id}`, field: 'linodes' }] });
+        }
+        const max = group.placement_group_policy === 'strict' ? 5 : 250;
+        if ((group.members || []).length + ids.length > max) {
+          return json(400, { errors: [{ reason: `A ${group.placement_group_policy} placement group can contain at most ${max} Linodes`, field: 'linodes' }] });
+        }
+        group.members ||= [];
+        for (const id of ids) group.members.push({ linode_id: id, is_compliant: true });
+        group.is_compliant = group.members.every(m => m.is_compliant);
+        if (group.migrations) {
+          group.migrations.inbound = (group.migrations.inbound || []).filter(m => !ids.includes(m.linode_id));
+          group.migrations.outbound = [...(group.migrations.outbound || []), ...ids.map(linode_id => ({ linode_id }))];
+        }
+        addEvent(db, 'placement_group_assign', { id: group.id, type: 'placement_group', label: group.label });
+        return json(200, group);
+      }
+      for (const id of ids) {
+        if (!(group.members || []).some(m => Number(m.linode_id) === id)) return json(400, { errors: [{ reason: `Linode ${id} is not assigned to this placement group`, field: 'linodes' }] });
+      }
+      group.members = (group.members || []).filter(m => !ids.includes(Number(m.linode_id)));
+      group.is_compliant = group.members.every(m => m.is_compliant);
+      if (group.migrations) {
+        group.migrations.inbound = (group.migrations.inbound || []).filter(m => !ids.includes(m.linode_id));
+        group.migrations.outbound = (group.migrations.outbound || []).filter(m => !ids.includes(m.linode_id));
+      }
+      addEvent(db, 'placement_group_unassign', { id: group.id, type: 'placement_group', label: group.label });
+      return json(200, group);
+    }
+    return json(404, { errors: [{ reason: 'Not found' }] });
+  }
   // record events for mutating calls (mirrors Linode behaviour closely enough for the UI)
   const ent = (type, id, label) => ({ id: Number(id), type, label });
   if (m !== 'GET') {
@@ -745,33 +869,117 @@ http.createServer(async (req, res) => {
   // kubernetes
   const scopes = scopesFor(token);
   if (seg[0] === 'lke' && !/\*|lke:/.test(scopes)) return json(401, { errors: [{ reason: 'Unauthorized' }] });
-  if (p === '/lke/clusters') return json(200, page(db.lke.map(({ pools, ...c }) => c)));
+  if (p === '/lke/clusters' && m === 'POST') {
+    if (!/\*|lke:read_write/.test(scopes)) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+    const label = String(b.label || '').trim();
+    if (!label || [...label].length > 32) return json(400, { errors: [{ reason: 'Label is invalid', field: 'label' }] });
+    if (db.lke.some(c => c.label.toLowerCase() === label.toLowerCase())) return json(400, { errors: [{ reason: 'A cluster with this label already exists', field: 'label' }] });
+    if (!PG_REGION_PAYLOAD.some(r => r.id === b.region && r.capabilities.includes('Kubernetes'))) return json(400, { errors: [{ reason: 'Invalid region', field: 'region' }] });
+    if (!Array.isArray(b.node_pools) || !b.node_pools.length) return json(400, { errors: [{ reason: 'node_pools is required', field: 'node_pools' }] });
+    for (const p of b.node_pools) {
+      if (!typeById[p.type]) return json(400, { errors: [{ reason: 'Invalid node pool type', field: 'node_pools' }] });
+      if (!Number.isInteger(p.count) || p.count < 1 || p.count > 100) return json(400, { errors: [{ reason: 'Invalid node pool count', field: 'node_pools' }] });
+    }
+    const c = { id: ++nextLkeId, label, region: b.region, k8s_version: b.k8s_version || '1.37', status: 'provisioning', tier: 'standard',
+      control_plane: { high_availability: !!b.control_plane?.high_availability }, created: iso(Date.now()), updated: iso(Date.now()), tags: Array.isArray(b.tags) ? b.tags : [], pools: [] };
+    if (b.control_plane?.acl?.enabled) {
+      c.control_plane.acl = { enabled: true, addresses: { ipv4: b.control_plane.acl.addresses?.ipv4 || [], ipv6: b.control_plane.acl.addresses?.ipv6 || [] } };
+      c.aclAdopted = true;
+    }
+    for (const input of b.node_pools) {
+      const count = Number(input.count);
+      const pool = mkPool(db, c, input.type, count, { tags: input.tags || [], notReady: Array.from({ length: count }, (_, i) => i) });
+      pool.labels = { ...(input.labels || {}) };
+      pool.taints = structuredClone(input.taints || []);
+      pool.k8s_version = c.k8s_version;
+      pool.autoscaler = input.autoscaler?.enabled
+        ? { enabled: true, min: input.autoscaler.min, max: input.autoscaler.max }
+        : { enabled: false, min: count, max: count };
+      c.pools.push(pool);
+      for (const n of pool.nodes) setTimeout(() => {
+        n.status = 'ready';
+        const inst = db.instances.find(i => i.id === n.instance_id); if (inst) inst.status = 'running';
+      }, LKE_MS);
+    }
+    db.lke.push(c);
+    setTimeout(() => { c.status = 'ready'; c.updated = iso(Date.now()); addEvent(db, 'lke_cluster_create', { id: c.id, type: 'lkecluster', label: c.label }); }, LKE_MS + 80);
+    const { pools: hidden, ...out } = c;
+    return json(200, out);
+  }
+  if (p === '/lke/clusters' && m === 'GET') return json(200, page(db.lke.map(({ pools, ...c }) => c)));
   if (seg[0] === 'lke' && seg[1] === 'clusters' && seg[2]) {
     const c = findCluster(db, seg[2]);
     if (!c) return json(404, { errors: [{ reason: 'Not found' }] });
-    const { pools, ...cl } = c;
-    if (seg.length === 3 && m === 'GET') return json(200, cl);
+    const pools = c.pools;
+    const write = /\*|lke:read_write/.test(scopes);
+    const out = () => { const { pools: hidden, ...cl } = c; return cl; };
+    if (seg.length === 3 && m === 'GET') return json(200, out());
+    if (seg.length === 3 && m === 'PUT') {
+      if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+      if (b.label !== undefined) c.label = b.label;
+      if (Array.isArray(b.tags)) c.tags = b.tags;
+      if (b.k8s_version) c.k8s_version = b.k8s_version;
+      if (b.control_plane && typeof b.control_plane.high_availability === 'boolean') c.control_plane.high_availability = b.control_plane.high_availability;
+      c.updated = iso(Date.now());
+      addEvent(db, b.k8s_version ? 'lke_cluster_update' : 'lke_cluster_update', { id: c.id, type: 'lkecluster', label: c.label });
+      return json(200, out());
+    }
     if (seg.length === 3 && m === 'DELETE') {
+      if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
       db.lke = db.lke.filter(x => x !== c);
       db.instances = db.instances.filter(i => i.lke_cluster_id !== c.id);
       addEvent(db, 'lke_cluster_delete', { id: c.id, type: 'lkecluster', label: c.label });
       return json(200, {});
     }
-    if (seg[3] === 'pools' && seg.length === 4) return json(200, page(pools.map(poolOut)));
+    if (seg[3] === 'control_plane_acl' && seg.length === 4) {
+      if (m === 'GET') return json(200, { acl: c.control_plane?.acl || { enabled: false, addresses: { ipv4: [], ipv6: [] } } });
+      if (m === 'PUT') {
+        if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+        const acl = b.acl || {};
+        const prev = c.control_plane?.acl || { enabled: false, addresses: { ipv4: [], ipv6: [] } };
+        c.control_plane.acl = { enabled: !!acl.enabled, addresses: { ipv4: acl.addresses?.ipv4 || prev.addresses?.ipv4 || [], ipv6: acl.addresses?.ipv6 || prev.addresses?.ipv6 || [] } };
+        c.aclAdopted = true; c.updated = iso(Date.now());
+        addEvent(db, 'lke_cluster_acl_update', { id: c.id, type: 'lkecluster', label: c.label });
+        return json(200, { acl: c.control_plane.acl });
+      }
+    }
+    if (seg[3] === 'regenerate' && m === 'POST') {
+      if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+      addEvent(db, 'lke_cluster_kubeconfig_regenerate', { id: c.id, type: 'lkecluster', label: c.label });
+      return json(200, {});
+    }
+    if (seg[3] === 'pools' && seg.length === 4 && m === 'GET') return json(200, page(pools.map(poolOut)));
+    if (seg[3] === 'pools' && seg.length === 4 && m === 'POST') {
+      if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+      if (!typeById[b.type] || !Number.isInteger(b.count) || b.count < 1 || b.count > 100) return json(400, { errors: [{ reason: 'Invalid node pool' }] });
+      const pool = mkPool(db, c, b.type, b.count, { tags: b.tags || [], notReady: Array.from({ length: b.count }, (_, i) => i) });
+      pool.labels = { ...(b.labels || {}) }; pool.taints = structuredClone(b.taints || []); pool.k8s_version = c.k8s_version;
+      pool.autoscaler = b.autoscaler?.enabled ? { enabled: true, min: b.autoscaler.min, max: b.autoscaler.max } : { enabled: false, min: b.count, max: b.count };
+      c.status = 'provisioning';
+      for (const n of pool.nodes) setTimeout(() => { n.status = 'ready'; const i = db.instances.find(x => x.id === n.instance_id); if (i) i.status = 'running'; }, LKE_MS);
+      setTimeout(() => { c.status = 'ready'; c.updated = iso(Date.now()); }, LKE_MS + 80);
+      pools.push(pool);
+      addEvent(db, 'lke_pool_create', { id: c.id, type: 'lkecluster', label: c.label });
+      return json(200, poolOut(pool));
+    }
     if (seg[3] === 'api-endpoints') return json(200, page([{ endpoint: `https://${c.id.toString(16)}-7d2b.${c.region}-2.linodelke.net:443` }]));
     if (seg[3] === 'dashboard') return json(200, { url: `https://dashboard.${c.id}.linodelke.net` });
     if (seg[3] === 'kubeconfig') {
       if (!/\*|lke:read_write/.test(scopes)) return json(401, { errors: [{ reason: 'Unauthorized' }] });
-      const yaml = `apiVersion: v1\nkind: Config\nclusters:\n- name: lke${c.id}\n  cluster:\n    server: https://${c.id.toString(16)}-7d2b.${c.region}-2.linodelke.net:443\ncontexts:\n- name: lke${c.id}-ctx\n  context: { cluster: lke${c.id}, user: lke${c.id}-admin }\ncurrent-context: lke${c.id}-ctx\nusers:\n- name: lke${c.id}-admin\n  user: { token: mock-token }\n`;
+      const yaml = `apiVersion: v1\nkind: Config\nclusters:\n- name: lke${c.id}\n  cluster:\n    server: http://127.0.0.1:${req.socket.localPort}/kube/${c.id}\n    insecure-skip-tls-verify: true\ncontexts:\n- name: lke${c.id}-ctx\n  context:\n    cluster: lke${c.id}\n    user: lke${c.id}-admin\ncurrent-context: lke${c.id}-ctx\nusers:\n- name: lke${c.id}-admin\n  user:\n    token: mock-kube-token\n`;
       return json(200, { kubeconfig: Buffer.from(yaml).toString('base64') });
     }
     const pool = seg[3] === 'pools' && pools.find(x => x.id == seg[4]);
     if (pool && seg.length === 5 && m === 'PUT') {
+      if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
       if (b.autoscaler) pool.autoscaler = b.autoscaler.enabled ? b.autoscaler : { enabled: false, min: pool.count, max: pool.count };
+      if (b.labels !== undefined) pool.labels = { ...b.labels };
+      if (b.taints !== undefined) pool.taints = structuredClone(b.taints);
+      if (b.tags !== undefined) pool.tags = b.tags;
       if (b.count !== undefined && b.count !== pool.count) {
         while (pool.nodes.length < b.count) {
           const n = lkeNode(db, c, pool.type, 'not_ready'); pool.nodes.push(n);
-          setTimeout(() => { n.status = 'ready'; const i = db.instances.find(x => x.id === n.instance_id); if (i) i.status = 'running'; }, 8000);
+          setTimeout(() => { n.status = 'ready'; const i = db.instances.find(x => x.id === n.instance_id); if (i) i.status = 'running'; }, LKE_MS);
         }
         if (pool.nodes.length > b.count) {
           const gone = pool.nodes.splice(b.count);
@@ -782,15 +990,36 @@ http.createServer(async (req, res) => {
       addEvent(db, 'lke_pool_update', { id: c.id, type: 'lkecluster', label: c.label });
       return json(200, poolOut(pool));
     }
-    if (pool && seg[5] === 'recycle') {
-      pool.nodes.forEach(n => { n.status = 'not_ready'; setTimeout(() => { n.status = 'ready'; }, 9000); });
+    if (pool && seg.length === 5 && m === 'DELETE') {
+      if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+      const gone = pool.nodes;
+      c.pools = pools.filter(p => p !== pool);
+      db.instances = db.instances.filter(i => !gone.some(n => n.instance_id === i.id));
+      addEvent(db, 'lke_pool_delete', { id: c.id, type: 'lkecluster', label: c.label });
+      return json(200, {});
+    }
+    if (pool && seg[5] === 'recycle' && m === 'POST') {
+      if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+      const old = pool.nodes;
+      db.instances = db.instances.filter(i => !old.some(n => n.instance_id === i.id));
+      pool.nodes = [];
+      pool.k8s_version = c.k8s_version;
+      for (let k = 0; k < old.length; k++) {
+        const n = lkeNode(db, c, pool.type, 'not_ready'); pool.nodes.push(n);
+        setTimeout(() => { n.status = 'ready'; const i = db.instances.find(x => x.id === n.instance_id); if (i) i.status = 'running'; }, LKE_MS);
+      }
       addEvent(db, 'lke_pool_recycle', { id: c.id, type: 'lkecluster', label: c.label });
       return json(200, {});
     }
     if (seg[3] === 'nodes' && seg[5] === 'recycle') {
-      const n = pools.flatMap(x => x.nodes).find(x => x.id === seg[4]);
+      if (!write) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+      const owner = pools.find(x => x.nodes.some(n => n.id === seg[4]));
+      const n = owner?.nodes.find(x => x.id === seg[4]);
       if (!n) return json(404, { errors: [{ reason: 'Not found' }] });
-      n.status = 'not_ready'; setTimeout(() => { n.status = 'ready'; }, 8000);
+      const idx = owner.nodes.indexOf(n);
+      db.instances = db.instances.filter(i => i.id !== n.instance_id);
+      const nn = lkeNode(db, c, owner.type, 'not_ready'); owner.nodes.splice(idx, 1, nn);
+      setTimeout(() => { nn.status = 'ready'; const i = db.instances.find(x => x.id === nn.instance_id); if (i) i.status = 'running'; }, LKE_MS);
       addEvent(db, 'lke_node_recycle', { id: c.id, type: 'lkecluster', label: c.label });
       return json(200, {});
     }

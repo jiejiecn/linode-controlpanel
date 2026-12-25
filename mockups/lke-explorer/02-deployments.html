@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE Explorer · Deployments</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body class="lke-body" data-nav="deployments" data-ns="全部命名空间">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <div class="exp-top" id="ctxbar"></div>
+  <div class="exp-body">
+    <aside class="exp-side" id="sidebar"></aside>
+    <main class="exp-main">
+      <header class="exp-head">
+        <div>
+          <div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> WORKLOADS <span class="slash">/</span> DEPLOYMENTS</div>
+          <h1 class="en">Deployments</h1>
+          <p>无状态工作负载：扩缩容、滚动更新与版本发布。默认显示全部命名空间。</p>
+        </div>
+        <div class="head-actions">
+          <span class="sync"><i></i>API 同步于 16:42:08</span>
+          <button class="btn"><span class="ico s" data-ic="upload"></span>导入 YAML</button>
+          <button class="btn primary"><span class="ico s" data-ic="plus"></span>创建 Deployment</button>
+        </div>
+      </header>
+
+      <section class="mini-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <article class="card mini-stat"><span class="ms-ic"><span class="ico" data-ic="grid"></span></span><div class="ms-copy"><small>Deployments · 全部命名空间</small><b>6 <em>个部署</em></b></div><span class="ms-right">6 个期望副本组</span></article>
+        <article class="card mini-stat"><span class="ms-ic" style="background:#e8f3ed;color:#2d7d60"><span class="ico" data-ic="layers"></span></span><div class="ms-copy"><small>副本健康</small><b>12 / 13 <em>就绪</em></b></div><span class="ms-right"><span style="color:#b5643b">1 个更新中</span></span></article>
+        <article class="card mini-stat"><span class="ms-ic" style="background:#fff0e4;color:#b36e43"><span class="ico" data-ic="activity"></span></span><div class="ms-copy"><small>最近 rollout</small><b>2d <em>前</em></b></div><span class="ms-right">worker · 刚刚推进</span></article>
+      </section>
+
+      <div class="rtoolbar">
+        <div class="seg"><button class="on">全部 <b>6</b></button><button>可用 <b>5</b></button><button>更新中 <b>1</b></button><button>已暂停 <b>0</b></button></div>
+        <div class="right">
+          <span class="selectish">排序：命名空间<span class="ico chev" data-ic="chev"></span></span>
+          <span>共 6 个 Deployment</span>
+        </div>
+      </div>
+
+      <section class="card rtable-card menu-open">
+        <table class="rtable">
+          <colgroup><col style="width:24%"><col style="width:11%"><col style="width:12%"><col style="width:7%"><col style="width:22%"><col style="width:10%"><col style="width:7%"><col style="width:7%"></colgroup>
+          <thead><tr><th class="cn">名称 / 命名空间</th><th class="cn">状态</th><th class="cn">副本就绪</th><th class="cn">可用</th><th>镜像</th><th class="cn">更新策略</th><th class="cn">创建</th><th class="cn" style="text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="res-name"><span class="res-mark"><span class="ico" data-ic="grid"></span></span><div><b>api-gateway</b><small>labels: app=api-gateway</small></div></div></td>
+              <td><span class="pill ok"><i></i>Available</span></td>
+              <td><div class="ready-cell"><b>3 / 3</b><div class="ready-mini"><i></i><i></i><i></i></div></div></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">3</b></td>
+              <td><div class="image-cell"><span class="ico" data-ic="server"></span>ghcr.io/acme/api:v2.4.1</div></td>
+              <td><span class="chip cn">RollingUpdate</span></td>
+              <td><span class="age">2d</span></td>
+              <td class="opcell"><button class="more-btn open" title="操作"><span class="ico" data-ic="edit"></span></button>
+                <div class="rowmenu">
+                  <div class="rmhead">DEPLOYMENT · api-gateway</div>
+                  <button><span class="ico" data-ic="expand"></span>扩缩容…<span class="kshort">replicas</span></button>
+                  <button><span class="ico" data-ic="reboot"></span>重启 Deployment<span class="kshort">rollout</span></button>
+                  <button><span class="ico" data-ic="stop"></span>暂停发布<span class="kshort">paused</span></button>
+                  <div class="rmsep"></div>
+                  <button><span class="ico" data-ic="file"></span>查看 / 编辑 YAML<span class="kshort">YAML</span></button>
+                  <button><span class="ico" data-ic="download"></span>下载 YAML</button>
+                  <div class="rmsep"></div>
+                  <button class="danger"><span class="ico" data-ic="trash"></span>删除 Deployment</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><div class="res-name"><span class="res-mark"><span class="ico" data-ic="grid"></span></span><div><b>worker</b><small>labels: app=worker</small></div></div></td>
+              <td><span class="pill warn"><i></i>Progressing</span></td>
+              <td><div class="ready-cell"><b class="warn">2 / 3</b><div class="ready-mini"><i></i><i></i><i class="off"></i></div></div></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">2</b></td>
+              <td><div class="image-cell"><span class="ico" data-ic="server"></span>ghcr.io/acme/worker:v1.8.0</div></td>
+              <td><span class="chip cn">RollingUpdate</span></td>
+              <td><span class="age">2d</span></td>
+              <td class="opcell"><button class="more-btn"><span class="ico" data-ic="edit"></span></button></td>
+            </tr>
+            <tr>
+              <td><div class="res-name"><span class="res-mark"><span class="ico" data-ic="grid"></span></span><div><b>frontend</b><small>labels: app=frontend</small></div></div></td>
+              <td><span class="pill ok"><i></i>Available</span></td>
+              <td><div class="ready-cell"><b>2 / 2</b><div class="ready-mini"><i></i><i></i></div></div></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">2</b></td>
+              <td><div class="image-cell"><span class="ico" data-ic="server"></span>nginx:1.27-alpine</div></td>
+              <td><span class="chip cn">RollingUpdate</span></td>
+              <td><span class="age">5d</span></td>
+              <td class="opcell"><button class="more-btn"><span class="ico" data-ic="edit"></span></button></td>
+            </tr>
+            <tr>
+              <td><div class="res-name"><span class="res-mark"><span class="ico" data-ic="grid"></span></span><div><b>orders-api</b><small>labels: app=orders, tier=api</small></div></div></td>
+              <td><span class="pill ok"><i></i>Available</span></td>
+              <td><div class="ready-cell"><b>4 / 4</b><div class="ready-mini"><i></i><i></i><i></i><i></i></div></div></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">4</b></td>
+              <td><div class="image-cell"><span class="ico" data-ic="server"></span>ghcr.io/acme/orders:v3.2.0</div></td>
+              <td><span class="chip cn">RollingUpdate</span></td>
+              <td><span class="age">8d</span></td>
+              <td class="opcell"><button class="more-btn"><span class="ico" data-ic="edit"></span></button></td>
+            </tr>
+            <tr>
+              <td><div class="res-name"><span class="res-mark"><span class="ico" data-ic="grid"></span></span><div><b>payments-worker</b><small>labels: app=payments, env=prod</small></div></div></td>
+              <td><span class="pill ok"><i></i>Available</span></td>
+              <td><div class="ready-cell"><b>2 / 2</b><div class="ready-mini"><i></i><i></i></div></div></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">2</b></td>
+              <td><div class="image-cell"><span class="ico" data-ic="server"></span>ghcr.io/acme/payments:v1.4.2</div></td>
+              <td><span class="chip cn">RollingUpdate</span></td>
+              <td><span class="age">14d</span></td>
+              <td class="opcell"><button class="more-btn"><span class="ico" data-ic="edit"></span></button></td>
+            </tr>
+            <tr>
+              <td><div class="res-name"><span class="res-mark blue"><span class="ico" data-ic="grid"></span></span><div><b>image-puller</b><small>labels: app=image-puller, env=staging</small></div></div></td>
+              <td><span class="pill ok"><i></i>Available</span></td>
+              <td><div class="ready-cell"><b>1 / 1</b><div class="ready-mini"><i></i></div></div></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">1</b></td>
+              <td><div class="image-cell"><span class="ico" data-ic="server"></span>ghcr.io/acme/image-sync:v0.9.4</div></td>
+              <td><span class="chip cn">RollingUpdate</span></td>
+              <td><span class="age">6d</span></td>
+              <td class="opcell"><button class="more-btn"><span class="ico" data-ic="edit"></span></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="bottom-hints">
+        <div class="card hint-card"><span class="hi"><span class="ico" data-ic="info"></span></span><div><b>Deployment 操作对应什么</b>扩缩容写入 <span class="mono">spec.replicas</span>；重启通过 <span class="mono">kubectl.kubernetes.io/restartedAt</span> 触发滚动；暂停写入 <span class="mono">spec.paused</span>；删除会级联清理受管 ReplicaSet 与 Pod。</div></div>
+        <div class="card hint-card"><span class="hi"><span class="ico" data-ic="lock"></span></span><div><b>写操作前先确认权限</b>只有 <span class="mono">apps/v1 deployments</span> 的 patch / update / delete 被允许时才启用对应菜单；否则显示禁用原因，不发送请求。</div></div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>
+

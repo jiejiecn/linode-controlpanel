@@ -113,7 +113,7 @@ export function summarizeFirewall(fw) {
 /**
  * @param {{loadAccounts:()=>any[], getMeta:()=>Promise<any>, dataDir:string, pollMs?:number, timeoutMs?:number, concurrency?:number}} opts
  */
-export function createBootService({ loadAccounts, getMeta, dataDir, getCredentialService, pollMs = Number(process.env.BOOT_POLL_MS || 600), timeoutMs = Number(process.env.BOOT_TIMEOUT_MS || 300000), concurrency = Number(process.env.BOOT_CONCURRENCY || 3) }) {
+export function createBootService({ loadAccounts, getMeta, dataDir, getCredentialService, pollMs = Number(process.env.BOOT_POLL_MS || 3000), maxPollMs = Number(process.env.BOOT_POLL_MAX_MS || 12000), timeoutMs = Number(process.env.BOOT_TIMEOUT_MS || 300000), concurrency = Number(process.env.BOOT_CONCURRENCY || 3) }) {
   const templatesFile = process.env.BOOT_TEMPLATES_FILE || path.join(dataDir, 'boot-templates.json');
   const jobsFile = process.env.BOOT_JOBS_FILE || path.join(dataDir, 'boot-jobs.json');
   const keyFile = path.join(dataDir, 'boot-secrets.key');
@@ -538,17 +538,21 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
   async function waitForInstance(token, id, statuses, timeout = timeoutMs) {
     const until = Date.now() + timeout;
     let last;
+    let delay = pollMs;
     for (;;) {
-      last = await linodeFetch(token, `/linode/instances/${id}`);
+      // Live status check: must never be served from the shared GET cache.
+      last = await linodeFetch(token, `/linode/instances/${id}`, { cache: false });
       if (statuses.includes(last.status)) return last;
-      if (Date.now() > until) throw new Error(`等待实例进入 ${statuses.join(' / ')} 超时（当前状态：${last.status || 'unknown'}）`);
-      await sleep(pollMs);
+      const left = until - Date.now();
+      if (left <= 0) throw new Error(`等待实例进入 ${statuses.join(' / ')} 超时（当前状态：${last.status || 'unknown'}）`);
+      await sleep(Math.min(delay, left));
+      delay = Math.min(maxPollMs, Math.max(pollMs, Math.round(delay * 1.5)));
     }
   }
   async function fetchInstanceIps(token, id, mode) {
     let ips = [];
-    try { ips = await fetchAll(token, `/linode/instances/${id}/ips`); } catch {}
-    let inst = null; try { inst = await linodeFetch(token, `/linode/instances/${id}`); } catch {}
+    try { ips = await fetchAll(token, `/linode/instances/${id}/ips`, { cache: false }); } catch {}
+    let inst = null; try { inst = await linodeFetch(token, `/linode/instances/${id}`, { cache: false }); } catch {}
     const addr = x => String(x || '').split('/')[0];
     const list = Array.isArray(inst?.ipv4) ? inst.ipv4.map(addr) : [];
     const pub = ips.find(x => x.type === 'ipv4' && x.public === true)?.address || list.find(x => !isPrivateIPv4(x));
@@ -618,7 +622,7 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
       });
       await step('boot', async () => {
         host = getJobRaw(jobId).hosts[index];
-        let inst = await linodeFetch(token, `/linode/instances/${host.instanceId}`);
+        let inst = await linodeFetch(token, `/linode/instances/${host.instanceId}`, { cache: false });
         if (!['running', 'booting', 'rebooting'].includes(inst.status)) {
           if (!['offline', 'stopped'].includes(inst.status)) inst = await waitForInstance(token, host.instanceId, ['offline', 'stopped', 'running'], timeoutMs);
           if (inst.status !== 'running') { await linodeFetch(token, `/linode/instances/${host.instanceId}/boot`, { method: 'POST', body: {} }); await waitForInstance(token, host.instanceId, ['running'], timeoutMs); }

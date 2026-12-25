@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE Explorer · PersistentVolumeClaims</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body class="lke-body" data-nav="pvc" data-ns="全部命名空间">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <div class="exp-top" id="ctxbar"></div>
+  <div class="exp-body">
+    <aside class="exp-side" id="sidebar"></aside>
+    <main class="exp-main">
+      <header class="exp-head">
+        <div>
+          <div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> STORAGE <span class="slash">/</span> PERSISTENTVOLUMECLAIMS</div>
+          <h1 class="en">PersistentVolumeClaims</h1>
+          <p>管理持久卷声明：容量、访问模式与 StorageClass 绑定状态。</p>
+        </div>
+        <div class="head-actions">
+          <span class="sync"><i></i>API 同步于 16:42:08</span>
+          <button class="btn"><span class="ico s" data-ic="layers"></span>StorageClasses</button>
+          <button class="btn primary"><span class="ico s" data-ic="plus"></span>创建 PVC</button>
+        </div>
+      </header>
+
+      <section class="mini-stats">
+        <article class="card mini-stat"><span class="ms-ic"><span class="ico" data-ic="disk"></span></span><div class="ms-copy"><small>PersistentVolumeClaims</small><b>3 <em>个声明</em></b></div><span class="ms-right">全命名空间</span></article>
+        <article class="card mini-stat"><span class="ms-ic" style="background:#e8f3ed;color:#2d7d60"><span class="ico" data-ic="check"></span></span><div class="ms-copy"><small>Bound</small><b>2 <em>个已绑定</em></b></div><span class="ms-right">共 30 GiB</span></article>
+        <article class="card mini-stat"><span class="ms-ic" style="background:#fff0e4;color:#b36c41"><span class="ico" data-ic="clock"></span></span><div class="ms-copy"><small>Pending</small><b>1 <em>个等待绑定</em></b></div><span class="ms-right">staging · 50 GiB</span></article>
+        <article class="card mini-stat"><span class="ms-ic" style="background:#e9f2f8;color:#4f7e99"><span class="ico" data-ic="layers"></span></span><div class="ms-copy"><small>StorageClass</small><b>1 <em>个 CSI 供给器</em></b></div><span class="ms-right">linode-block-storage-retain</span></article>
+      </section>
+
+      <div class="rtoolbar">
+        <div class="seg"><button class="on">全部 <b>3</b></button><button>Bound <b>2</b></button><button>Pending <b>1</b></button></div>
+        <div class="right"><span class="selectish">StorageClass：全部<span class="ico chev" data-ic="chev"></span></span><span>共 3 个 PVC</span></div>
+      </div>
+
+      <section class="card rtable-card">
+        <table class="rtable">
+          <colgroup><col style="width:22%"><col style="width:11%"><col style="width:8%"><col style="width:9%"><col style="width:19%"><col style="width:20%"><col style="width:5%"><col style="width:6%"></colgroup>
+          <thead><tr><th class="cn">名称 / 命名空间</th><th class="cn">状态</th><th class="cn">容量</th><th class="cn">访问模式</th><th>StorageClass</th><th class="cn">绑定卷</th><th class="cn">创建</th><th class="cn" style="text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="res-name"><span class="res-mark blue"><span class="ico" data-ic="disk"></span></span><div><b>postgres-data</b><small>namespace: data · PVC</small></div></div></td>
+              <td><span class="pill ok"><i></i>Bound</span></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">20 GiB</b></td>
+              <td><span class="kv">RWO</span></td>
+              <td><span class="mono" style="font-size:7.2px;color:#456c57">linode-block-storage-retain</span></td>
+              <td><span class="mono" style="font-size:7.3px;color:#3e6651">pv-postgres-data</span><small style="display:block;color:#8ca095;font:400 6.8px var(--cn)">Retain · 20Gi · linode-block</small></td>
+              <td><span class="age">5d</span></td>
+              <td class="opcell"><button class="more-btn"><span class="ico" data-ic="edit"></span></button></td>
+            </tr>
+            <tr>
+              <td><div class="res-name"><span class="res-mark blue"><span class="ico" data-ic="disk"></span></span><div><b>redis-data</b><small>namespace: data · PVC</small></div></div></td>
+              <td><span class="pill ok"><i></i>Bound</span></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">10 GiB</b></td>
+              <td><span class="kv">RWO</span></td>
+              <td><span class="mono" style="font-size:7.2px;color:#456c57">linode-block-storage-retain</span></td>
+              <td><span class="mono" style="font-size:7.3px;color:#3e6651">pv-redis-data</span><small style="display:block;color:#8ca095;font:400 6.8px var(--cn)">Retain · 10Gi · linode-block</small></td>
+              <td><span class="age">5d</span></td>
+              <td class="opcell"><button class="more-btn"><span class="ico" data-ic="edit"></span></button></td>
+            </tr>
+            <tr>
+              <td><div class="res-name"><span class="res-mark orange"><span class="ico" data-ic="disk"></span></span><div><b>uploads-staging</b><small>namespace: staging · PVC</small></div></div></td>
+              <td><span class="pill warn"><i></i>Pending</span></td>
+              <td><b style="color:#2a563f;font:600 9px var(--sans)">50 GiB</b></td>
+              <td><span class="kv">RWO</span></td>
+              <td><span class="mono" style="font-size:7.2px;color:#456c57">linode-block-storage-retain</span></td>
+              <td><span style="color:#99aa9d">—</span><small style="display:block;color:#a3633f;font:400 6.8px var(--cn)">等待卷绑定 · 查看 Events</small></td>
+              <td><span class="age">12m</span></td>
+              <td class="opcell"><button class="more-btn"><span class="ico" data-ic="edit"></span></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="bottom-hints" style="grid-template-columns:1.15fr .85fr">
+        <div class="card hint-card"><span class="hi"><span class="ico" data-ic="alert"></span></span><div><b>uploads-staging 为什么 Pending？</b>Event: <span class="mono">waiting for a volume to be created, either by external provisioner linodebs.csi.linode.com or manually created by system administrator.</span> <span style="color:#2d765a;font-weight:600">查看 Events →</span></div></div>
+        <div class="card hint-card"><span class="hi"><span class="ico" data-ic="layers"></span></span><div><b>StorageClass · linode-block-storage-retain</b>动态供给 Linode Block Storage 卷；<span class="mono">reclaimPolicy: Retain</span>，删除 PVC 后 PV 仍保留，可能继续计费。按容量计费，创建前请确认存储类与访问模式。</div></div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>
+

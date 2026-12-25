@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE Explorer · Pod 详情与日志</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body class="lke-body" data-nav="pods" data-ns="prod">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <div class="exp-top" id="ctxbar"></div>
+  <div class="exp-body">
+    <aside class="exp-side" id="sidebar"></aside>
+    <main class="exp-main">
+      <div class="exp-backline">
+        <button class="backb"><span class="ico" data-ic="back"></span></button>
+        <header class="exp-head">
+          <div>
+            <div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> WORKLOADS <span class="slash">/</span> PODS <span class="slash">/</span> DETAIL</div>
+            <div class="pod-titleline"><h1>api-gateway-7d9f9b5c8f-2xqk7</h1><span class="pill ok"><i></i>Running</span><span class="pill gray">2d</span></div>
+            <div class="pod-meta"><b>prod</b><span class="dotsep">/</span> Deployment <span class="mono">api-gateway</span><span class="dotsep">·</span> Pod IP <span class="mono">10.244.1.23</span><span class="dotsep">·</span> Node <span class="mono">lke312451-501-4e1506</span></div>
+          </div>
+          <div class="head-actions">
+            <button class="btn"><span class="ico s" data-ic="download"></span>下载日志</button>
+            <button class="btn danger"><span class="ico s" data-ic="trash"></span>删除 Pod</button>
+          </div>
+        </header>
+      </div>
+
+      <nav class="dtabs">
+        <button class="dtab">概览</button>
+        <button class="dtab on">日志</button>
+        <button class="dtab">事件</button>
+        <button class="dtab">YAML</button>
+        <span class="rt"><span class="sync"><i></i>日志更新于 16:42:08</span><span>｜</span><span>Pod 状态同步于 16:42:06</span></span>
+      </nav>
+
+      <div class="pod-layout">
+        <section class="card logs-card">
+          <div class="logs-head">
+            <span class="lh-ic"><span class="ico" data-ic="terminal"></span></span>
+            <b>容器日志</b><small>跟随当前容器输出</small>
+            <span class="sp"></span>
+            <span class="selectish">容器：api-gateway <span class="ico xs" data-ic="chev"></span></span>
+            <button class="btn"><span class="ico xs" data-ic="download"></span>下载 .log</button>
+          </div>
+          <div class="logs-toolbar">
+            <div class="seg"><button class="on">末尾 200 行</button><button>全部日志</button><button>上一个容器</button></div>
+            <span class="rt"><span class="live"><i></i>实时跟随</span><span>·</span><span>自动滚动</span><span>·</span><span>时间戳已开启</span></span>
+          </div>
+          <div class="log-console">
+<div class="logline"><span class="lt">16:42:01.214</span><span class="lv">INFO</span><span class="msg">api-gateway v2.4.1 starting <span class="dim">go=1.24.2 cpus=4</span></span></div>
+<div class="logline"><span class="lt">16:42:01.240</span><span class="lv">INFO</span><span class="msg">loaded config from env <span class="dim">profile=prod region=ap-northeast</span></span></div>
+<div class="logline"><span class="lt">16:42:01.467</span><span class="lv">INFO</span><span class="msg">connected to postgres <span class="em">10.96.51.7:5432</span> <span class="dim">pool=10/10</span></span></div>
+<div class="logline"><span class="lt">16:42:01.473</span><span class="lv">INFO</span><span class="msg">connected to redis <span class="em">10.96.83.24:6379</span> <span class="dim">pool=5/5</span></span></div>
+<div class="logline"><span class="lt">16:42:01.601</span><span class="lv">INFO</span><span class="msg">server listening on <span class="em">:8080</span> <span class="dim">readiness=/healthz</span></span></div>
+<div class="logline"><span class="lt">16:42:01.612</span><span class="lv">INFO</span><span class="msg">GET /healthz <span class="dim">200</span> 2ms</span></div>
+<div class="logline"><span class="lt">16:42:04.904</span><span class="lv">INFO</span><span class="msg">GET /v1/orders <span class="dim">200</span> 48ms <span class="dim">req=7f1c user=u_2041</span></span></div>
+<div class="logline"><span class="lt">16:42:05.121</span><span class="lv">INFO</span><span class="msg">POST /v1/orders <span class="dim">201</span> 112ms <span class="dim">req=7f1d user=u_1182</span></span></div>
+<div class="logline"><span class="lt">16:42:07.405</span><span class="lv warn">WARN</span><span class="msg">slow query <span class="dim">412ms</span> <span class="em">SELECT orders WHERE customer_id = $1</span></span></div>
+<div class="logline"><span class="lt">16:42:08.550</span><span class="lv">INFO</span><span class="msg">GET /v1/orders/8492 <span class="dim">200</span> 19ms <span class="dim">req=7f1e</span></span></div>
+<div class="logline"><span class="lt">16:42:09.003</span><span class="lv">INFO</span><span class="msg">GET /healthz <span class="dim">200</span> 1ms</span></div>
+<div class="logline"><span class="lt">16:42:11.780</span><span class="lv">INFO</span><span class="msg">POST /v1/orders <span class="dim">201</span> 96ms <span class="dim">req=7f1f user=u_0876</span></span></div>
+<div class="logline"><span class="lt">16:42:12.201</span><span class="lv">INFO</span><span class="msg">cache hit <span class="dim">key=customer:1182 ttl=237s</span></span></div>
+<div class="logline"><span class="lt">16:42:14.841</span><span class="lv warn">WARN</span><span class="msg">upstream latency high <span class="dim">payments.internal:8443</span> <span class="em">318ms</span></span></div>
+<div class="logline"><span class="lt">16:42:15.229</span><span class="lv">INFO</span><span class="msg">GET /v1/orders?status=open <span class="dim">200</span> 71ms <span class="dim">req=7f20</span></span></div>
+<div class="logline hl"><span class="lt">16:42:16.003</span><span class="lv">INFO</span><span class="msg">readiness probe <span class="em">/healthz → 200</span> <span class="dim">kubelet 10.244.1.1</span></span></div>
+<div class="logline"><span class="lt">16:42:17.884</span><span class="lv">INFO</span><span class="msg">GET /v1/orders/8511 <span class="dim">200</span> 22ms <span class="dim">req=7f21</span></span></div>
+<div class="logline"><span class="lt">16:42:18.110</span><span class="lv">INFO</span><span class="msg">GET /metrics <span class="dim">200</span> 3ms <span class="dim">scrape=prometheus</span></span></div>
+<div class="logline"><span class="lt">16:42:19.062</span><span class="lv">INFO</span><span class="msg">POST /v1/orders <span class="dim">201</span> 104ms <span class="dim">req=7f22</span></span></div>
+<div class="logline"><span class="lt">16:42:20.000</span><span class="lv">INFO</span><span class="msg">GET /healthz <span class="dim">200</span> 1ms</span></div>
+<div class="logline"><span class="lt">16:42:20.100</span><span class="lv">INFO</span><span class="msg">consumer lag reconciled <span class="dim">orders.events lag=0</span></span></div>
+<div class="logline"><span class="lt">16:42:20.321</span><span class="lv">INFO</span><span class="msg">GET /v1/orders <span class="dim">200</span> 39ms <span class="dim">req=7f23</span></span></div>
+          </div>
+          <div class="logfoot"><span>来源</span><span class="mono">GET /api/v1/namespaces/prod/pods/api-gateway-…-2xqk7/log?container=api-gateway&amp;tailLines=200&amp;timestamps=true</span><span class="sp"></span><span>编码 UTF-8</span></div>
+        </section>
+
+        <aside class="pod-side">
+          <section class="card pod-card">
+            <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="k8s"></span></span><b>Pod 状态</b><small>kubelet 上报</small><span class="meta">STATUS</span></div>
+            <div class="overview-grid">
+              <div class="ov-cell"><small>阶段 / Phase</small><b class="okline">Running · 已调度</b></div>
+              <div class="ov-cell"><small>Pod IP</small><b class="mono">10.244.1.23</b></div>
+              <div class="ov-cell"><small>所在节点</small><b class="mono">lke312451-501-4e1506</b></div>
+              <div class="ov-cell"><small>QoS Class</small><b>Burstable</b></div>
+              <div class="ov-cell"><small>重启次数</small><b>0 <span style="color:#7e9789;font-weight:400">/ 2d</span></b></div>
+              <div class="ov-cell"><small>Service Account</small><b>default</b></div>
+            </div>
+            <div class="ownerline"><span>Owner</span><span class="ico xs" data-ic="arrowr"></span><span class="mono">ReplicaSet/api-gateway-7d9f9b5c8f</span><span class="ico xs" data-ic="arrowr" style="margin-left:auto"></span></div>
+          </section>
+
+          <section class="card pod-card">
+            <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="server"></span></span><b>容器</b><small>1 / 1 Ready</small><span class="meta">CONTAINERS</span></div>
+            <div class="container-row">
+              <span class="cr-ic"><span class="ico" data-ic="server"></span></span>
+              <div class="cr-copy"><b>api-gateway <span class="pill ok" style="height:17px;font-size:6.6px;padding:0 5px"><i></i>Ready</span></b><small>ghcr.io/acme/api:v2.4.1</small></div>
+            </div>
+            <div class="kvline"><span class="kv">port http 8080/TCP</span><span class="kv">requests 100m · 128Mi</span><span class="kv">limits 500m · 512Mi</span></div>
+          </section>
+
+          <section class="card pod-card">
+            <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="tag"></span></span><b>标签</b><small>labels</small><span class="meta">METADATA</span></div>
+            <div class="kvline"><span class="kv">app=api-gateway</span><span class="kv">tier=api</span><span class="kv">pod-template-hash=7d9f9b5c8f</span><span class="kv">version=v2.4.1</span></div>
+            <div class="ownerline"><span>Annotations</span><span class="mono">kubectl.kubernetes.io/restartedAt · 2026-12-23T08:10:00Z</span></div>
+          </section>
+
+          <section class="card pod-card" style="flex:1;min-height:0">
+            <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="activity"></span></span><b>最近事件</b><small>与此 Pod 相关</small><span class="meta">EVENTS</span></div>
+            <div class="pod-events">
+              <div class="pod-ev"><span class="ico" data-ic="check"></span><div><b>Scheduled</b> · Assigned to lke312451-501-4e1506</div><time>2d</time></div>
+              <div class="pod-ev"><span class="ico" data-ic="check"></span><div><b>Pulled</b> · ghcr.io/acme/api:v2.4.1</div><time>2d</time></div>
+              <div class="pod-ev"><span class="ico" data-ic="check"></span><div><b>Started</b> · container api-gateway</div><time>2d</time></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>
+

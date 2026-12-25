@@ -12,6 +12,10 @@ import { monthWindow, addMonths, periodOf, periodText, invoiceMonth, bucket, bil
 import { slimInvoice, slimInvoiceItem } from '../server/linode.js';
 import { normalizeSeverity, severityNumber, slimTicket, slimReply, validateTicketInput, validateReplyInput, ticketCreateBody, sortTicketsNewestFirst, sortRepliesOldestFirst } from '../server/tickets.js';
 import { ticketStats, filterTickets, ticketStatus, ticketSeverity, canReplyTicket, latestTicket, ticketEntityText, ticketDescriptionPreview } from '../web/tickets.js';
+import { base32Encode, base32Decode, randomTotpSecret, totpCode, verifyTotp, buildOtpauthUri, generateRecoveryCodes, normalizeRecoveryCode } from '../server/totp.js';
+import { loadConfig } from '../server/config.js';
+import os from 'node:os';
+import path from 'node:path';
 
 test('parseScopes handles *, explicit levels and missing header', () => {
   const all = { linodes: 'read_write', nodebalancers: 'read_write', volumes: 'read_write', events: 'read_write', lke: 'read_write', images: 'read_write', firewall: 'read_write', account: 'read_write' };
@@ -445,4 +449,31 @@ test('transfer pool view: projection, status, composition', () => {
   assert.deepEqual(byAcc.series, [{ id: 'a', values: [11, 22] }, { id: 'b', values: [5, 5] }]);
   assert.deepEqual(byAcc.overage, [0, 9.5]);
   assert.deepEqual(historySeries(hist, ['a'], 'pool').series.map(s => s.id), ['global', 'id-cgk']);
+});
+
+test('2FA: RFC 6238 vectors, replay protection, recovery codes and default config', () => {
+  const secret = base32Encode(Buffer.from('12345678901234567890'));
+  assert.equal(secret, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
+  assert.equal(base32Decode(secret).toString(), '12345678901234567890');
+  assert.equal(totpCode(secret, { now: 59000 }), '287082');
+  assert.equal(totpCode(secret, { now: 1111111109000 }), '081804');
+  const first = verifyTotp(secret, '287082', { now: 59000 });
+  assert.deepEqual(first, { ok: true, step: 1 });
+  // same code cannot be replayed after it was accepted once
+  assert.equal(verifyTotp(secret, '287082', { now: 59000, lastUsedStep: first.step }).ok, false);
+  // ±1 time step is accepted
+  assert.equal(verifyTotp(secret, '287082', { now: 89000 }).ok, true);
+  assert.equal(verifyTotp(secret, '287082', { now: 119000 }).ok, false);
+  assert.equal(verifyTotp(secret, '12345', { now: 59000 }).ok, false);
+  const generated = randomTotpSecret();
+  assert.equal(generated.length, 32);
+  const uri = buildOtpauthUri({ secret, account: 'admin@example.com' });
+  assert.match(uri, /^otpauth:\/\/totp\/Linode%20Console:admin%40example\.com\?secret=/);
+  assert.match(uri, /issuer=Linode%20Console/);
+  const codes = generateRecoveryCodes(10);
+  assert.equal(new Set(codes).size, 10);
+  assert.ok(codes.every(c => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(c)));
+  assert.equal(normalizeRecoveryCode(' abcd-ef23 '), 'ABCDEF23');
+  // missing config / missing key is the documented default: 2FA is opt-in, off by default
+  assert.equal(loadConfig(path.join(os.tmpdir(), `lumen-missing-config-${process.pid}-${Date.now()}.json`)).security.require2fa, false);
 });

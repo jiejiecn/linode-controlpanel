@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="board-body">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · LKE Explorer 资源管理效果图总览</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body class="board-body">
+  <div class="topline">
+    <div class="study">
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+      <span>LINODE CONSOLE</span><span class="sl">/</span><span>LUMEN DESIGN SYSTEM</span><span class="sl">/</span><span class="cn">KUBERNETES CLUSTER EXPLORER</span><span class="badge">INSIDE LKE · UI CONCEPT</span>
+    </div>
+    <div class="meta">DEC 2026 · 3000 × 1510 · RANCHER-INSPIRED / KUBERNETES API</div>
+  </div>
+
+  <header class="head">
+    <div class="left">
+      <div class="kicker"><i></i>WORKLOADS / SERVICES / STORAGE / NODES / OBSERVABILITY</div>
+      <h1>从 LKE 集群，到 <span class="soft">Kubernetes 资源管理。</span><em>From cluster to workloads.</em></h1>
+      <p class="lede">在 LUMEN 内用一套 Cluster Explorer 工作台管理已创建的 LKE 集群：左侧导航参考 Rancher 的资源分类，视觉与交互继续沿用 LUMEN。</p>
+    </div>
+    <div class="head-right">
+      <div class="stat"><b>8</b><small>交互屏幕</small></div><span class="vr"></span>
+      <div class="stat"><b>05</b><small>资源分类</small></div><span class="vr"></span>
+      <div class="stat"><b>01</b><small>服务端连接</small></div>
+    </div>
+  </header>
+
+  <div class="group-head"><span class="no">CLUSTER EXPLORER</span><h2>集群内的资源管理工作台</h2><span class="en">A SHARED SIDEBAR FOR EVERY KUBERNETES RESOURCE</span><span class="note">从集群列表进入 Explorer：保留 LUMEN 顶栏，下方增加集群上下文栏、命名空间选择器与 Rancher 风格的分组侧边栏。</span></div>
+  <section class="shots">
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">01</span><div><b>资源总览</b><small>CLUSTER EXPLORER OVERVIEW</small></div><span class="tag">总览</span></figcaption><img src="01-explorer-overview.png" alt="资源总览"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">02</span><div><b>Deployments + 操作菜单</b><small>WORKLOADS · ACTIONS</small></div><span class="tag">工作负载</span></figcaption><img src="02-deployments.png" alt="Deployments"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">03</span><div><b>创建 Deployment</b><small>FORM + YAML PREVIEW</small></div><span class="tag">创建</span></figcaption><img src="03-create-deployment.png" alt="创建 Deployment"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">04</span><div><b>Pod 详情与日志</b><small>POD DETAIL · LIVE LOGS</small></div><span class="tag">诊断</span></figcaption><img src="04-pod-logs.png" alt="Pod 日志"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">05</span><div><b>Services 列表</b><small>SERVICE DISCOVERY</small></div><span class="tag">服务</span></figcaption><img src="05-services.png" alt="Services"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">06</span><div><b>创建 Service · LoadBalancer</b><small>SELECTOR · PORTS · CCM NOTE</small></div><span class="tag">入口</span></figcaption><img src="06-create-service.png" alt="创建 Service"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">07</span><div><b>PersistentVolumeClaims</b><small>STORAGE · BOUND / PENDING</small></div><span class="tag">存储</span></figcaption><img src="07-storage-pvc.png" alt="PersistentVolumeClaims"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">08</span><div><b>Nodes</b><small>NODE HEALTH · REQUESTS</small></div><span class="tag">节点</span></figcaption><img src="08-nodes.png" alt="Nodes"></figure>
+  </section>
+
+  <section class="flow">
+    <div class="fc-group">
+      <div class="fc-eyebrow"><i></i>01 / ONE SERVER-SIDE CONNECTION</div>
+      <div class="fc-title">浏览器只调用面板；kubeconfig 永不下发</div>
+      <div class="flowline"><span class="fnode">LUMEN Explorer UI</span><span class="fa">→</span><span class="fnode hot">Panel BFF</span><span class="fa">→</span><span class="fnode">Kubernetes API Server</span></div>
+      <p class="fc-desc">服务端按 accountId + clusterId 读取 kubeconfig，在内存中用于访问 Kubernetes API；响应只返回资源数据。所有写操作先校验面板权限与集群 SubjectAccessReview。</p>
+    </div>
+    <div class="fc-group">
+      <div class="fc-eyebrow"><i></i>02 / LKE → KUBERNETES</div>
+      <div class="fc-title">复用 LKE 集群的地址与凭据</div>
+      <div class="flowline"><span class="fnode hot mono">GET /lke/clusters/{id}/kubeconfig</span><span class="fa">→</span><span class="fnode">Pod / Deployment / Service / PVC</span></div>
+      <p class="fc-desc">控制平面 API Endpoint 来自 kubeconfig；凭据过期或 401 时服务端自动重新获取一次。集群删除 / 不可达时 Explorer 显示断连态，而不是空数据。</p>
+    </div>
+    <div class="fc-group">
+      <div class="fc-eyebrow"><i></i>03 / RANCHER-INSPIRED SCOPE</div>
+      <div class="fc-title">先覆盖高频对象与动作</div>
+      <div class="fc-list"><span><b>工作负载</b> Deployments · Pods（日志）</span><span><b>服务发现</b> Services</span><span><b>存储</b> PVC · PV · StorageClasses</span><span><b>集群</b> Nodes（只读）· Events</span><span><b>其余菜单</b> StatefulSets / Jobs / ConfigMaps 等复用同一资源模板</span></div>
+    </div>
+  </section>
+
+  <footer class="footer"><span>范围：Kubernetes 资源管理（Cluster Explorer）· 8 屏静态效果图 · 复用 LKE 创建与管理视觉系统。</span><span>kubeconfig 只留在服务端；不是代理任意 Kubernetes API 原始请求的开放通道。</span><span class="sp"></span><span class="mono">LUMEN · LKE EXPLORER / DEC 2026</span></footer>
+
+  <script src="icons.js"></script><script src="lke-ui.js"></script>
+  <script>LkeUI.hydrateIcons();</script>
+</body>
+</html>
+

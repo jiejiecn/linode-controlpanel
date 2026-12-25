@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · 简版 — 云主机</title>
+<link rel="stylesheet" href="topbar.css">
+<link rel="stylesheet" href="concise.css">
+</head>
+<body class="pg-instances">
+<div class="page">
+  <header class="lum-topbar" id="topbar"></header>
+  <main class="shell instances-shell">
+    <section class="page-head">
+      <div class="page-title">
+        <div class="eyebrow"><span class="eyebrow-mark"></span>LINODE<span class="slash">/</span><span class="cn">计算</span><span class="slash">/</span>云主机</div>
+        <div class="title-row">
+          <h1>云主机</h1>
+          <span class="head-note">24 台<span class="sep"></span>20 运行中<span class="sep"></span><span class="orange"><i class="dot"></i>1 台转换中</span></span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span class="updated">更新于 01:50</span>
+        <button class="icon-btn" aria-label="刷新" title="刷新"><span data-icon="refresh" class="ico s"></span></button>
+      </div>
+    </section>
+
+    <section class="table-card card" aria-label="云主机列表">
+      <div class="table-top">
+        <div class="tabs" role="tablist" aria-label="实例范围">
+          <button class="tab on" role="tab" aria-selected="true">独立实例<span class="count">11</span></button>
+          <button class="tab" role="tab" aria-selected="false">Kubernetes 节点<span class="count">13</span></button>
+        </div>
+        <div class="table-tools">
+          <button class="select-btn">按账号<span data-icon="chev"></span></button>
+          <span class="auto-refresh">30 秒自动刷新<i class="switch"></i></span>
+        </div>
+      </div>
+
+      <div class="table-grid table-head">
+        <span>实例</span><span>状态</span><span>规格</span><span>地域</span><span>IPv4</span><span>账号</span><span class="right">操作</span>
+      </div>
+
+      <div class="table-grid inst-row">
+        <span class="inst-name">web-prod-01</span>
+        <span class="status running"><i class="dot"></i>运行中</span>
+        <span class="inst-spec">Linode 4GB</span>
+        <span class="inst-region">东京 <span class="code">ap-northeast</span></span>
+        <span class="inst-ip">172.104.88.21</span>
+        <span class="acct-chip"><i class="dot prod"></i>生产账号</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="关机" title="关机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">web-prod-02</span>
+        <span class="status running"><i class="dot"></i>运行中</span>
+        <span class="inst-spec">Linode 4GB</span>
+        <span class="inst-region">东京 <span class="code">ap-northeast</span></span>
+        <span class="inst-ip">172.104.88.22</span>
+        <span class="acct-chip"><i class="dot prod"></i>生产账号</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="关机" title="关机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">db-master</span>
+        <span class="status running"><i class="dot"></i>运行中</span>
+        <span class="inst-spec">Dedicated 8GB</span>
+        <span class="inst-region">东京 <span class="code">ap-northeast</span></span>
+        <span class="inst-ip">172.104.90.5</span>
+        <span class="acct-chip"><i class="dot prod"></i>生产账号</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="关机" title="关机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">cache-redis</span>
+        <span class="status offline"><i class="dot"></i>已关机</span>
+        <span class="inst-spec">Linode 2GB</span>
+        <span class="inst-region">东京 <span class="code">ap-northeast</span></span>
+        <span class="inst-ip">172.104.90.9</span>
+        <span class="acct-chip"><i class="dot prod"></i>生产账号</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="开机" title="开机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">jkt-edge-01</span>
+        <span class="status running"><i class="dot"></i>运行中</span>
+        <span class="inst-spec">Linode 4GB</span>
+        <span class="inst-region">雅加达 <span class="code">id-cgk</span></span>
+        <span class="inst-ip">103.3.60.21</span>
+        <span class="acct-chip"><i class="dot prod"></i>生产账号</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="关机" title="关机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">staging-api</span>
+        <span class="status running"><i class="dot"></i>运行中</span>
+        <span class="inst-spec">Linode 2GB</span>
+        <span class="inst-region">新加坡 <span class="code">ap-south</span></span>
+        <span class="inst-ip">139.162.12.40</span>
+        <span class="acct-chip"><i class="dot test"></i>测试账号</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="关机" title="关机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">ci-runner</span>
+        <span class="status offline"><i class="dot"></i>已关机</span>
+        <span class="inst-spec">Nanode 1GB</span>
+        <span class="inst-region">新加坡 <span class="code">ap-south</span></span>
+        <span class="inst-ip">139.162.12.77</span>
+        <span class="acct-chip"><i class="dot test"></i>测试账号</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="开机" title="开机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">eu-gateway</span>
+        <span class="status running"><i class="dot"></i>运行中</span>
+        <span class="inst-spec">Linode 8GB</span>
+        <span class="inst-region">法兰克福 <span class="code">eu-central</span></span>
+        <span class="inst-ip">45.79.230.14</span>
+        <span class="acct-chip"><i class="dot overseas"></i>海外业务</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="关机" title="关机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">us-edge-01</span>
+        <span class="status running"><i class="dot"></i>运行中</span>
+        <span class="inst-spec">Linode 4GB</span>
+        <span class="inst-region">美国 <span class="code">us-east</span></span>
+        <span class="inst-ip">45.33.101.8</span>
+        <span class="acct-chip"><i class="dot overseas"></i>海外业务</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="关机" title="关机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">us-backup</span>
+        <span class="status offline"><i class="dot"></i>已关机</span>
+        <span class="inst-spec">Linode 2GB</span>
+        <span class="inst-region">美国 <span class="code">us-east</span></span>
+        <span class="inst-ip">45.33.101.9</span>
+        <span class="acct-chip"><i class="dot overseas"></i>海外业务</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="开机" title="开机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="table-grid inst-row">
+        <span class="inst-name">gru-cache-01</span>
+        <span class="status running"><i class="dot"></i>运行中</span>
+        <span class="inst-spec">Linode 4GB</span>
+        <span class="inst-region">圣保罗 <span class="code">br-gru</span></span>
+        <span class="inst-ip">172.233.0.21</span>
+        <span class="acct-chip"><i class="dot overseas"></i>海外业务</span>
+        <span class="row-actions"><button class="mini-btn" aria-label="关机" title="关机"><span data-icon="power" class="ico"></span></button><button class="mini-btn more" aria-label="更多操作" title="更多操作"><span data-icon="more" class="ico"></span></button></span>
+      </div>
+      <div class="inst-foot"><span data-icon="info" class="ico"></span>13 台 Kubernetes 节点已单独分组，展开后可查看与操作</div>
+    </section>
+  </main>
+</div>
+<script src="chrome.js"></script>
+<script>
+  document.getElementById('topbar').innerHTML = Concise.topbar({ active: 'instances', search: '搜索名称、IP、Tag' });
+  Concise.hydrate();
+</script>
+</body>
+</html>

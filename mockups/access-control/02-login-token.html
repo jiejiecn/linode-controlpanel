@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>两步验证 · Linode Console</title>
+<meta name="theme-color" content="#eef3ef" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="fonts.css" />
+<link rel="stylesheet" href="lumen.css" />
+<link rel="stylesheet" href="login.css" />
+<link rel="stylesheet" href="login-extra.css" />
+</head>
+<body class="lp-body">
+<main class="lp-shell">
+  <section class="lp-visual">
+    <div class="lp-brand">
+      <span class="lp-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+      <span class="lp-word">Linode</span><span class="lp-badge">CONSOLE</span><span class="lp-lumen">CLOUD MANAGER</span>
+    </div>
+    <div class="lp-hero">
+      <div class="lp-kicker"><i></i>TWO-FACTOR AUTHENTICATION / LOGIN TOKEN</div>
+      <h1>两步验证，<br><em>为登录再加一道锁。</em></h1>
+      <p>密码校验已通过。打开你的身份验证器 App，输入当前生成的 6 位动态码，完成登录。</p>
+      <div class="lp-feat">
+        <div><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span><b>动态令牌</b><span>验证器 App 每 30 秒生成一个新的 6 位动态码。</span></div>
+        <div><span class="fi o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>仅一次有效</b><span>动态码提交后即作废，不能重复用于下一次登录。</span></div>
+        <div><span class="fi g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></span><b>恢复码备用</b><span>手机不在身边时，可使用一次性恢复码登录。</span></div>
+      </div>
+      <div class="lp-status">
+        <span class="pulse"></span>
+        <div><b>密码校验已通过</b><small>等待验证第二步：登录令牌</small></div>
+        <span class="time">STEP 2 / 2</span>
+      </div>
+    </div>
+    <div class="lp-visual-foot"><span>LINODE CONSOLE / MULTI-ACCOUNT CLOUD MANAGEMENT</span><span class="cn">两步验证 · 动态令牌 · 首次登录向导 · 恢复码</span></div>
+  </section>
+
+  <section class="lp-main">
+    <div class="lp-card">
+      <div class="lp-card-kicker"><span class="dot"></span><span>LINODE CONSOLE</span><i></i><span>TWO-FACTOR AUTHENTICATION</span></div>
+      <div class="hd2"><h2>验证登录令牌</h2><div class="sub">输入验证器 App 为 Linode Console 生成的 6 位动态码。</div></div>
+      <div class="lp-flowsteps">
+        <span class="fs done"><i>✓</i>账号密码</span><span class="fsline"></span>
+        <span class="fs on"><i>2</i>动态令牌</span>
+      </div>
+      <div class="lp-usertag"><span class="av">林</span>林夏 <small>linxia</small><span class="switch">切换账号</span></div>
+      <div class="otp-row" aria-label="6 位动态码">
+        <span class="otp-box filled">4</span><span class="otp-box filled">8</span><span class="otp-box filled">2</span><span class="otp-box filled">9</span><span class="otp-box filled">1</span><span class="otp-box filled focus">7</span>
+      </div>
+      <div class="lp-meta-row">
+        <span class="lp-timer"><span class="ring"></span>动态码刷新倒计时 <b>18s</b></span>
+        <span class="count">6 / 6</span>
+      </div>
+      <button class="btn p lp-btn" type="button" style="margin-top:14px">验证并登录</button>
+      <div class="lp-below"><span class="lk">使用恢复码登录</span><span class="sep"></span><span>返回上一步验证密码</span></div>
+      <div class="lp-safe-note"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span>连续 5 次输入错误将暂停验证 5 分钟。恢复码和动态码一样，只应输入到本站。</span></div>
+    </div>
+    <div class="lp-ver">仅限授权人员使用 · Linode Console</div>
+  </section>
+</main>
+</body>
+</html>

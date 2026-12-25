@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8" />
+<title>成员详情 · Linode Console</title>
+<link rel="stylesheet" href="menu.css" />
+<link rel="stylesheet" href="lke.css" />
+<link rel="stylesheet" href="access.css" />
+</head>
+<body class="lke-body acl-body">
+<div class="lke-shell">
+  <img class="page-behind" src="07-admin-users.png" alt="用户与权限列表" />
+  <div class="scrim-drawer"></div>
+  <aside class="user-drawer">
+    <div class="drw-head">
+      <div>
+        <div class="dk"><i></i>USER DETAIL / 成员详情</div>
+        <h2>成员详情</h2>
+      </div>
+      <button class="drw-close" title="关闭"><span class="ico" data-ic="x"></span></button>
+    </div>
+    <div class="drw-scroll">
+      <div class="d-idline">
+        <span class="d-avatar">林</span>
+        <div class="d-name">
+          <h3>林夏</h3>
+          <small>linxia · u_7F3A2C</small>
+          <div class="d-badges"><span class="dbadge"><i></i>普通用户</span><span class="dbadge ok"><i></i>正常</span><span class="dbadge">已绑定 2FA</span></div>
+        </div>
+      </div>
+      <div class="d-meta">
+        <span><span class="ico" data-ic="clock"></span>最近登录 今天 09:42</span><span class="sep"></span>
+        <span><span class="ico" data-ic="server"></span>Chrome · macOS</span><span class="sep"></span>
+        <span>加入于 2026-12-18</span>
+      </div>
+
+      <section class="d-sec">
+        <div class="d-sec-head"><h4>账号权限</h4><span class="en">ACCOUNT GRANTS</span><button class="linkbtn"><span class="ico" data-ic="edit"></span>编辑权限</button></div>
+        <div class="d-grants">
+          <div class="d-grant">
+            <span class="gdot test">测</span>
+            <div class="gcopy"><b>测试账号</b><small>dev-ops@example.com · 3 台云主机</small></div>
+            <span class="access-level write">可操作</span>
+          </div>
+          <div class="d-grant">
+            <span class="gdot global">海</span>
+            <div class="gcopy"><b>海外业务</b><small>global-admin@example.com · 2 台云主机</small></div>
+            <span class="access-level read">仅访问</span>
+          </div>
+          <div class="d-grant none">
+            <span class="gdot prod">生</span>
+            <div class="gcopy"><b>生产账号</b><small>prod-admin@example.com · 12 台云主机</small></div>
+            <span class="access-level none">无权限</span>
+          </div>
+        </div>
+        <div class="d-note"><span class="ico" data-ic="info"></span><span>用户只能看到「测试账号」与「海外业务」；生产账号会从列表、统计、搜索和导出中完全排除。</span></div>
+      </section>
+
+      <section class="d-sec">
+        <div class="d-sec-head"><h4>登录与安全</h4><span class="en">SIGN-IN &amp; SECURITY</span></div>
+        <div class="d-sec-card">
+          <div class="d-srow">
+            <span class="d-sicon"><span class="ico" data-ic="key"></span></span>
+            <div class="d-scopy"><b>登录密码</b><small>已设置 · 上次修改 <em>2026-12-18 14:26</em></small></div>
+            <button class="btn tiny" type="button">重置密码</button>
+          </div>
+          <div class="d-srow">
+            <span class="d-sicon"><span class="ico" data-ic="phone"></span></span>
+            <div class="d-scopy"><b>登录令牌（2FA）</b><small>已绑定 TOTP，<em>2026-12-18 14:24</em> · 恢复码剩余 <em>8 / 10</em></small></div>
+            <button class="btn tiny danger" type="button">重置 2FA 绑定</button>
+          </div>
+          <div class="d-srow">
+            <span class="d-sicon"><span class="ico" data-ic="activity"></span></span>
+            <div class="d-scopy"><b>活跃会话</b><small>1 个会话 · 最近活动 今天 09:42</small></div>
+            <button class="btn tiny" type="button">撤销全部会话</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="d-sec">
+        <div class="d-sec-head"><h4>最近安全操作</h4><span class="en">SECURITY HISTORY</span><button class="linkbtn muted">查看全部记录</button></div>
+        <div class="d-history">
+          <div class="d-hrow"><time>12-24 09:40</time><span class="hd"></span><span><b>调整权限</b> · wanshi 新增「海外业务 · 仅访问」</span></div>
+          <div class="d-hrow"><time>12-21 09:12</time><span class="hd o"></span><span><b>使用恢复码登录</b> · 林夏 · 剩余 8 个</span></div>
+          <div class="d-hrow"><time>12-18 14:26</time><span class="hd"></span><span><b>完成首次登录</b> · 林夏 · 已绑定登录令牌</span></div>
+          <div class="d-hrow"><time>12-18 14:20</time><span class="hd"></span><span><b>创建用户</b> · wanshi · 初始权限：测试账号 · 可操作</span></div>
+        </div>
+      </section>
+
+      <div class="d-danger">
+        <span class="d-sicon"><span class="ico" data-ic="lock"></span></span>
+        <div class="d-scopy"><b>停用账号</b><small>立即撤销所有登录会话，禁止该用户登录控制台；之后可以重新启用。</small></div>
+        <button class="btn tiny danger" type="button">停用账号</button>
+      </div>
+      <div class="drw-foot">
+        <span class="ico" data-ic="shield"></span>
+        <span>重置密码、重置 2FA、调整权限与停用账号都会立即生效，并记录到安全操作记录。</span>
+        <span class="sp"></span>
+        <span class="mono">ACL / USER u_7F3A2C</span>
+      </div>
+    </div>
+  </aside>
+</div>
+<script src="icons.js"></script><script src="access.js"></script>
+<script>AuthUI.hydrate();</script>
+</body>
+</html>

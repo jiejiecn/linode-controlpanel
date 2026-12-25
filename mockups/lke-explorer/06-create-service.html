@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE Explorer · 创建 Service</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body class="lke-body" data-nav="services" data-ns="prod">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <div class="exp-top" id="ctxbar"></div>
+  <div class="exp-body">
+    <aside class="exp-side" id="sidebar"></aside>
+    <main class="exp-main">
+      <div class="exp-backline">
+        <button class="backb"><span class="ico" data-ic="back"></span></button>
+        <header class="exp-head">
+          <div>
+            <div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> SERVICE DISCOVERY <span class="slash">/</span> SERVICES <span class="slash">/</span> CREATE</div>
+            <h1>创建 Service</h1>
+            <p>为工作负载创建稳定入口；selector 必须匹配目标 Pod 的 labels，右侧 YAML 实时同步。</p>
+          </div>
+          <div class="head-actions"><span class="pill gray">v1 / Service</span><span class="pill ok"><i></i>配置有效</span></div>
+        </header>
+      </div>
+
+      <div class="dep-create-grid">
+        <section class="card dep-form-card">
+          <div class="dep-sec">
+            <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><small>名称、命名空间与类型</small><span class="rt">METADATA</span></div>
+            <div class="form-stack">
+              <div class="form-row">
+                <div class="form-label"><b>名称与命名空间</b><small>DNS-1123 名称</small></div>
+                <div class="inline2"><div class="input">api-gateway-lb<span class="counter">14 / 63</span></div><div class="input">prod<span class="ico caret" data-ic="chev"></span></div></div>
+              </div>
+              <div class="form-row">
+                <div class="form-label"><b>Service 类型</b><small>决定流量入口方式</small></div>
+                <div class="plan-picks">
+                  <button class="plan-pick"><span class="radio"></span><b>ClusterIP</b><span class="spec">仅集群内部虚拟 IP</span><span class="ptag">内部服务发现</span></button>
+                  <button class="plan-pick"><span class="radio"></span><b>NodePort</b><span class="spec">每个节点开放固定端口</span><span class="ptag">30000–32767</span></button>
+                  <button class="plan-pick on"><span class="radio"></span><b>LoadBalancer</b><span class="spec">自动申请公网负载均衡</span><span class="ptag">Linode CCM · NodeBalancer</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dep-sec">
+            <div class="dep-sec-head"><span class="sno">02</span><b>Selector 与端口</b><small>匹配工作负载，暴露容器端口</small><span class="rt">ROUTING</span></div>
+            <div class="container-block">
+              <div class="container-top"><span class="cn">SEL</span><b>标签选择器</b><span class="rt">spec.selector</span></div>
+              <div class="env-row"><div class="input">app</div><div class="input">api-gateway</div><button class="mini-remove"><span class="ico" data-ic="x"></span></button></div>
+              <div class="env-row"><div class="input">tier</div><div class="input">api</div><button class="mini-remove"><span class="ico" data-ic="x"></span></button></div>
+              <button class="add-inline"><span class="ico" data-ic="plus"></span>添加 selector</button>
+              <div class="container-top" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(17,37,29,.06)"><span class="cn">PORT</span><b>端口映射</b><span class="rt">spec.ports[]</span></div>
+              <div class="port-row" style="grid-template-columns:1.1fr .75fr .72fr .85fr 24px"><div class="input">https</div><div class="input">443<span class="hintin">port</span></div><div class="input">TCP<span class="ico caret" data-ic="chev"></span></div><div class="input">8443<span class="hintin">target</span></div><button class="mini-remove"><span class="ico" data-ic="x"></span></button></div>
+              <div class="port-row" style="grid-template-columns:1.1fr .75fr .72fr .85fr 24px"><div class="input"><span class="ph">http</span></div><div class="input">80<span class="hintin">port</span></div><div class="input">TCP<span class="ico caret" data-ic="chev"></span></div><div class="input">8080<span class="hintin">target</span></div><button class="mini-remove"><span class="ico" data-ic="x"></span></button></div>
+              <div class="add-inline"><span class="ico" data-ic="plus"></span>添加 Service 端口</div>
+            </div>
+          </div>
+
+          <div class="dep-sec">
+            <div class="dep-sec-head"><span class="sno">03</span><b>访问与会话</b><small>会话保持与外部流量说明</small><span class="rt">POLICY</span></div>
+            <div class="inline2 tight">
+              <div class="resource-cell"><small>SESSION AFFINITY</small><div class="rv">None <span>默认 · 不保持会话</span></div></div>
+              <div class="resource-cell"><small>EXTERNAL TRAFFIC POLICY</small><div class="rv">Cluster <span>由云控制器处理</span></div></div>
+            </div>
+            <div class="callout warn" style="margin-top:8px"><span class="ico" data-ic="alert"></span><span><b>LoadBalancer 会创建 Linode NodeBalancer。</b> 由 LKE 的 Linode Cloud Controller Manager 完成配置和 External IP 回填，可能产生独立费用；创建后等待外部地址变为可用。</span></div>
+          </div>
+        </section>
+
+        <aside class="card dep-yaml-card">
+          <div class="dep-yml-head">
+            <span class="sum-mark"><span class="ico" data-ic="network"></span></span>
+            <div><div class="eyebrow" style="font-size:6.8px"><i></i>SERVICE MANIFEST <span class="slash">/</span> PREVIEW</div><h3>api-gateway-lb</h3><p>namespace prod · v1 · Service · LoadBalancer</p></div>
+            <span class="pill ok" style="margin-left:auto"><i></i>可创建</span>
+          </div>
+          <div class="dep-yml-meta"><span class="pill blue">LoadBalancer</span><span class="pill gray">selector 2 项</span><span class="pill gray">2 个端口</span><span class="pill warn">会申请 NodeBalancer</span></div>
+          <div class="codebox">
+            <div class="codehead"><span class="dot"></span>service.yaml<span class="r">YAML · SYNCED TO FORM</span></div>
+<pre><span class="ky">apiVersion</span>: v1
+<span class="ky">kind</span>: Service
+<span class="ky">metadata</span>:
+  <span class="ky">name</span>: api-gateway-lb
+  <span class="ky">namespace</span>: prod
+  <span class="ky">labels</span>:
+    <span class="ky">app</span>: api-gateway
+<span class="ky">spec</span>:
+  <span class="ky">type</span>: LoadBalancer
+  <span class="ky">selector</span>:
+    <span class="ky">app</span>: api-gateway
+    <span class="ky">tier</span>: api
+  <span class="ky">ports</span>:
+    - <span class="ky">name</span>: https
+      <span class="ky">protocol</span>: TCP
+      <span class="ky">port</span>: <span class="nu">443</span>
+      <span class="ky">targetPort</span>: <span class="nu">8443</span>
+    - <span class="ky">name</span>: http
+      <span class="ky">protocol</span>: TCP
+      <span class="ky">port</span>: <span class="nu">80</span>
+      <span class="ky">targetPort</span>: <span class="nu">8080</span>
+  <span class="ky">sessionAffinity</span>: None</pre>
+          </div>
+          <div class="dep-yml-actions">
+            <button class="btn">取消</button>
+            <button class="btn primary"><span class="ico s" data-ic="check"></span>创建 Service</button>
+            <span class="note">post to v1</span>
+          </div>
+          <div class="dep-yml-foot"><span class="ico" data-ic="info"></span>创建后 External IP 可能短暂显示 Pending；Endpoint 控制器会在 selector 匹配到 Ready Pod 后自动填充地址。</div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>
+

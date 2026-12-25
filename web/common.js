@@ -3,8 +3,13 @@ import { groupItems } from './group.js';
 
 // ---------- api ----------
 export async function api(path, opts = {}) {
-  const res = await fetch('/api' + path, {
-    method: opts.method || 'GET',
+  const method = opts.method || 'GET';
+  let url = '/api' + path;
+  // Explicit user-triggered refreshes should bypass the short server TTL. The server
+  // rate-limits force refreshes per cache key (5s) and keeps them single-flight.
+  if (opts.force && method === 'GET') url += (url.includes('?') ? '&' : '?') + 'refresh=1';
+  const res = await fetch(url, {
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
@@ -117,24 +122,35 @@ export async function loadAccounts() {
   store.accountsLoaded = true;
 }
 export async function loadMeta() { try { store.meta = await api('/meta'); } catch {} }
-export async function loadResource(name, { quiet = false } = {}) {
+const pendingResources = new Map();
+export function loadResource(name, { quiet = false, force = false } = {}) {
+  const pendingKey = name === 'events' ? `events:${store.eventsDays}` : name;
+  if (pendingResources.has(pendingKey)) return pendingResources.get(pendingKey);
   const r = store.res[name];
-  r.loading = true;
-  try {
-    const d = await api(name === 'events' ? `/events?days=${store.eventsDays}` : '/' + name);
-    if (name === 'credentials') {
-      r.items = [...(d.sshKeys || []), ...(d.certificates || [])];
-      r.extra = { sshKeys: d.sshKeys || [], certificates: d.certificates || [], stats: d.stats || null, serverTime: d.serverTime, accounts: d.accounts || [] };
-      r.accounts = d.accounts || [];
-    } else {
-      r.items = d.items; r.accounts = d.accounts;
-    }
-    r.loaded = true;
-  } catch (e) { if (!quiet) toast.push({ type: 'error', title: '加载失败', desc: e.message }); }
-  finally { r.loading = false; }
+  const p = (async () => {
+    r.loading = true;
+    try {
+      const path = name === 'events' ? `/events?days=${store.eventsDays}` : '/' + name;
+      const d = await api(path, { force });
+      if (name === 'credentials') {
+        r.items = [...(d.sshKeys || []), ...(d.certificates || [])];
+        r.extra = { sshKeys: d.sshKeys || [], certificates: d.certificates || [], stats: d.stats || null, serverTime: d.serverTime, accounts: d.accounts || [] };
+        r.accounts = d.accounts || [];
+      } else {
+        r.items = d.items; r.accounts = d.accounts;
+      }
+      r.loaded = true;
+    } catch (e) { if (!quiet) toast.push({ type: 'error', title: '加载失败', desc: e.message }); }
+    finally { r.loading = false; pendingResources.delete(pendingKey); }
+  })();
+  pendingResources.set(pendingKey, p);
+  return p;
 }
 // Tickets are loaded alongside the resource collections so the overview can show their status.
 export const loadAll = opts => Promise.all([...RESOURCES, 'tickets'].map(n => loadResource(n, opts)));
+export const loadMissing = opts => Promise.all([...RESOURCES, 'tickets']
+  .filter(n => !store.res[n].loaded && !store.res[n].loading)
+  .map(n => loadResource(n, opts)));
 export const findItem = (name, accountId, id) => store.res[name].items.find(x => x.accountId === accountId && x.id === id);
 export function patchItem(name, accountId, id, patch) { const i = findItem(name, accountId, id); if (i) Object.assign(i, patch); }
 export function removeItem(name, accountId, id) { const r = store.res[name]; r.items = r.items.filter(x => !(x.accountId === accountId && x.id === id)); }
@@ -231,7 +247,7 @@ export function useResourceList(opts) {
   // in non-account modes, failed accounts are shown as a banner instead of a group
   const failedAccounts = computed(() => res.accounts.filter(a => a.error));
 
-  const refresh = () => loadResource(opts.name);
+  const refresh = () => loadResource(opts.name, { force: true });
   let timer;
   onMounted(() => {
     timer = setInterval(() => {

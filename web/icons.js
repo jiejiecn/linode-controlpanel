@@ -13,6 +13,7 @@ export const ICONS = {
   trash: s('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
   globe: s('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'),
   plus: s('<path d="M12 5v14M5 12h14"/>', 2),
+  minus: s('<path d="M5 12h14"/>', 2),
   check: s('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.2),
   x: s('<path d="M6 6l12 12M18 6L6 18"/>', 2),
   alert: s('<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/>', 1.9),

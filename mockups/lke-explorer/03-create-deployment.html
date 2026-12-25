@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE Explorer · 创建 Deployment</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body class="lke-body" data-nav="deployments" data-ns="prod">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <div class="exp-top" id="ctxbar"></div>
+  <div class="exp-body">
+    <aside class="exp-side" id="sidebar"></aside>
+    <main class="exp-main">
+      <div class="exp-backline">
+        <button class="backb"><span class="ico" data-ic="back"></span></button>
+        <header class="exp-head">
+          <div>
+            <div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> WORKLOADS <span class="slash">/</span> DEPLOYMENTS <span class="slash">/</span> CREATE</div>
+            <h1>创建 Deployment</h1>
+            <p>定义副本、容器镜像、端口与环境变量；右侧 YAML 随表单实时生成。</p>
+          </div>
+          <div class="head-actions"><span class="pill gray">apps/v1</span><span class="pill ok"><i></i>配置有效</span></div>
+        </header>
+      </div>
+
+      <div class="dep-create-grid">
+        <section class="card dep-form-card">
+          <div class="dep-sec">
+            <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><small>名称、命名空间与副本</small><span class="rt">METADATA</span></div>
+            <div class="form-stack">
+              <div class="form-row">
+                <div class="form-label"><b>名称与命名空间</b><small>创建后名称不可修改</small></div>
+                <div class="inline2">
+                  <div class="input">api-gateway<span class="counter">11 / 253</span></div>
+                  <div class="input">prod<span class="ico caret" data-ic="chev"></span></div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-label"><b>副本数</b><small>spec.replicas</small></div>
+                <div class="replicas-line"><div class="stepper"><button>−</button><b>3</b><button>+</button></div><span class="hint">期望副本数；设为 0 会停止所有 Pod，但保留 Deployment。</span></div>
+              </div>
+              <div class="form-row">
+                <div class="form-label"><b>Pod 标签</b><small>必须匹配 selector</small></div>
+                <div class="tagline"><span class="tagchip">app=api-gateway</span><span class="tagchip">tier=api</span><span class="tag-add"><span class="ico xs" data-ic="plus"></span>添加标签</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dep-sec">
+            <div class="dep-sec-head"><span class="sno">02</span><b>容器</b><small>镜像、端口、环境变量与资源</small><span class="rt">POD TEMPLATE</span></div>
+            <div class="container-block">
+              <div class="container-top"><span class="cn">01</span><b>容器 · api</b><span class="rt">containers[0]</span></div>
+              <div class="cf-row"><label>容器名称</label><div class="input">api</div></div>
+              <div class="cf-row"><label>容器镜像</label><div class="input">ghcr.io/acme/api:v2.4.1<span class="ico caret" data-ic="chev"></span></div></div>
+              <div class="cf-row"><label>容器端口</label><div>
+                <div class="port-row"><div class="input">http</div><div class="input">8080<span class="hintin">port</span></div><div class="input">TCP<span class="ico caret" data-ic="chev"></span></div><button class="mini-remove"><span class="ico" data-ic="x"></span></button></div>
+                <button class="add-inline"><span class="ico" data-ic="plus"></span>添加容器端口</button>
+              </div></div>
+              <div class="cf-row"><label>环境变量</label><div>
+                <div class="env-row"><div class="input">DB_HOST</div><div class="input">postgres.data.svc.cluster.local</div><button class="mini-remove"><span class="ico" data-ic="x"></span></button></div>
+                <div class="env-row"><div class="input">LOG_LEVEL</div><div class="input">info</div><button class="mini-remove"><span class="ico" data-ic="x"></span></button></div>
+                <button class="add-inline"><span class="ico" data-ic="plus"></span>添加环境变量</button>
+              </div></div>
+              <div class="cf-row"><label>资源 requests / limits</label><div class="resource-grid">
+                <div class="resource-cell"><small>REQUESTS · CPU</small><div class="rv">100m <span>核</span></div></div>
+                <div class="resource-cell"><small>REQUESTS · MEMORY</small><div class="rv">128Mi <span>MiB</span></div></div>
+                <div class="resource-cell"><small>LIMITS · CPU</small><div class="rv">500m <span>核</span></div></div>
+                <div class="resource-cell"><small>LIMITS · MEMORY</small><div class="rv">512Mi <span>MiB</span></div></div>
+              </div></div>
+            </div>
+            <button class="add-inline"><span class="ico" data-ic="plus"></span>向 Pod 添加另一个容器</button>
+          </div>
+
+          <div class="dep-sec">
+            <div class="dep-sec-head"><span class="sno">03</span><b>更新策略</b><small>决定新版本 Pod 如何替换旧版本</small><span class="rt">STRATEGY</span></div>
+            <div class="choice-row">
+              <button class="acct-pick on"><span class="ad" style="background:#1e7f66">R</span><span><b>RollingUpdate · 滚动更新</b><small>maxSurge 25% · maxUnavailable 25%</small></span><span class="rad"></span></button>
+              <button class="acct-pick"><span class="ad" style="background:#929f99">C</span><span><b>Recreate · 先停后启</b><small>删除全部旧 Pod 后再创建新版本</small></span><span class="rad"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card dep-yaml-card">
+          <div class="dep-yml-head">
+            <span class="sum-mark"><span class="ico" data-ic="grid"></span></span>
+            <div><div class="eyebrow" style="font-size:6.8px"><i></i>DEPLOYMENT MANIFEST <span class="slash">/</span> PREVIEW</div><h3>api-gateway</h3><p>namespace prod · apps/v1 · 由服务端校验后创建</p></div>
+            <span class="pill ok" style="margin-left:auto"><i></i>可创建</span>
+          </div>
+          <div class="dep-yml-meta"><span class="pill blue">3 个副本</span><span class="pill gray">1 个容器</span><span class="pill gray">端口 8080/TCP</span><span class="pill gray">2 个环境变量</span></div>
+          <div class="codebox">
+            <div class="codehead"><span class="dot"></span>deployment.yaml<span class="r">YAML · SYNCED TO FORM</span></div>
+<pre><span class="ky">apiVersion</span>: apps/v1
+<span class="ky">kind</span>: Deployment
+<span class="ky">metadata</span>:
+  <span class="ky">name</span>: api-gateway
+  <span class="ky">namespace</span>: prod
+  <span class="ky">labels</span>: {app: api-gateway, tier: api}
+<span class="ky">spec</span>:
+  <span class="ky">replicas</span>: <span class="nu">3</span>
+  <span class="ky">selector</span>:
+    <span class="ky">matchLabels</span>: {app: api-gateway}
+  <span class="ky">strategy</span>:
+    <span class="ky">type</span>: RollingUpdate
+  <span class="ky">template</span>:
+    <span class="ky">metadata</span>:
+      <span class="ky">labels</span>: {app: api-gateway}
+    <span class="ky">spec</span>:
+      <span class="ky">containers</span>:
+      - <span class="ky">name</span>: api
+        <span class="ky">image</span>: <span class="sv">ghcr.io/acme/api:v2.4.1</span>
+        <span class="ky">ports</span>:
+        - {name: http, containerPort: <span class="nu">8080</span>, protocol: TCP}
+        <span class="ky">env</span>:
+        - {name: DB_HOST, value: postgres.data.svc.cluster.local}
+        - {name: LOG_LEVEL, value: info}
+        <span class="ky">resources</span>:
+          <span class="ky">requests</span>: {cpu: 100m, memory: 128Mi}
+          <span class="ky">limits</span>: {cpu: 500m, memory: 512Mi}</pre>
+          </div>
+          <div class="dep-yml-actions">
+            <button class="btn">取消</button>
+            <button class="btn primary"><span class="ico s" data-ic="check"></span>创建 Deployment</button>
+            <span class="note">post to apps/v1</span>
+          </div>
+          <div class="dep-yml-foot"><span class="ico" data-ic="info"></span>创建前会检查镜像引用格式、端口范围、标签选择器匹配与 RBAC；错误显示在对应字段。</div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>
+

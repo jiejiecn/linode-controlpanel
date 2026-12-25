@@ -92,6 +92,7 @@
     @media (max-width: 1180px) { .lp-visual { padding-left: 38px; padding-right: 38px; } .lp-hero h1 { font-size: 52.8px; } .lp-hero h1 em { font-size: 52.8px; } .lp-main { padding-left: 30px; padding-right: 30px; } }
     @media (max-width: 960px) { .lp-shell { display: block; } .lp-visual { display: none; } .lp-main { min-height: 100vh; padding: 80px 24px 70px; } .lp-main:before { display: none; } }
   </style>
+  <link rel="stylesheet" href="./login-2fa.css" />
 </head>
 <body class="lp-body">
 <main class="lp-shell">
@@ -119,8 +120,8 @@
   </section>
 
   <section class="lp-main">
-    <div class="lp-card">
-      <div class="lp-card-kicker"><span class="dot"></span><span>LINODE CONSOLE</span><i></i><span>ADMIN ACCESS</span></div>
+    <div class="lp-card" id="card">
+      <div class="lp-card-kicker"><span class="dot"></span><span>LINODE CONSOLE</span><i></i><span id="kickerText">ADMIN ACCESS</span></div>
       <div class="hd2"><h2 id="title">登录</h2><div class="sub" id="sub">请输入管理员账号和密码</div></div>
 
       <div id="msg" class="alert r lp-msg"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg><span id="msgText"></span></div>
@@ -147,10 +148,118 @@
         <div class="lp-row"><label class="lp-check"><input type="checkbox" id="remember" />30 天内保持登录</label><span id="capsTip" class="hidden" style="color:#b45309">大写锁定已打开</span></div>
         <button type="submit" class="btn p lp-btn" id="submit"><span id="btnText">登录</span></button>
       </form>
+
+      <form id="totpForm" class="hidden" autocomplete="off" novalidate>
+        <div class="lp-flowsteps">
+          <span class="fs done"><i>✓</i>账号密码</span><span class="fsline"></span>
+          <span class="fs on"><i>2</i>动态令牌</span>
+        </div>
+        <div class="lp-usertag"><span class="av" id="totpAvatar">A</span><span id="totpUsername">admin</span><button type="button" class="switch" id="totpSwitch">切换账号</button></div>
+        <div class="otp-row" id="otpRow" aria-label="6 位动态码">
+          <input class="otp-box" id="otp0" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="第 1 位动态码" />
+          <input class="otp-box" id="otp1" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 2 位动态码" />
+          <input class="otp-box" id="otp2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 3 位动态码" />
+          <input class="otp-box" id="otp3" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 4 位动态码" />
+          <input class="otp-box" id="otp4" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 5 位动态码" />
+          <input class="otp-box" id="otp5" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 6 位动态码" />
+        </div>
+        <div class="lp-meta-row">
+          <span class="lp-timer"><span class="ring" id="otpRing"></span>动态码刷新倒计时 <b id="otpCountdown">30s</b></span>
+          <span class="count" id="otpCount">0 / 6</span>
+        </div>
+        <button type="submit" class="btn p lp-btn" id="totpSubmit" style="margin-top:14px">验证并登录</button>
+        <div class="lp-below"><button type="button" class="lk" id="showRecovery">使用恢复码登录</button><span class="sep"></span><button type="button" class="lk" id="backToPassword">返回上一步验证密码</button></div>
+        <div class="lp-safe-note"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span>连续 5 次输入错误将暂停验证 5 分钟。动态码每 30 秒更新一次，提交后只能使用一次。</span></div>
+      </form>
+
+      <form id="recoveryForm" class="hidden" autocomplete="off" novalidate>
+        <div class="lp-flowsteps">
+          <span class="fs done"><i>✓</i>账号密码</span><span class="fsline"></span>
+          <span class="fs on"><i>2</i>恢复码</span>
+        </div>
+        <div class="field"><label>一次性恢复码</label>
+          <div class="input"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg>
+            <input id="recoveryCode" class="mono" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX" maxlength="20" /></div>
+          <div class="hint">每个恢复码只能使用一次，使用后立即作废</div>
+        </div>
+        <button type="submit" class="btn p lp-btn" id="recoverySubmit"><span id="recoveryBtnText">使用恢复码登录</span></button>
+        <div class="lp-below"><button type="button" class="lk" id="backToTotp">返回动态令牌</button><span class="sep"></span><span>恢复码在首次绑定时生成</span></div>
+        <div class="lp-safe-note"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span><span>恢复码用于手机丢失或无法使用验证器时登录。管理员重置 2FA 绑定后，所有恢复码也会作废。</span></div>
+      </form>
+
+      <section id="enrollScan" class="hidden">
+        <div class="lp-flowsteps">
+          <span class="fs on"><i>1</i>绑定登录令牌</span><span class="fsline"></span>
+          <span class="fs"><i>2</i>保存恢复码</span>
+        </div>
+        <div class="qr-bind">
+          <div class="qr-card">
+            <div id="qrBox" class="qr-svg" role="img" aria-label="绑定登录令牌的二维码"></div>
+            <div class="qr-cap"><b>Linode Console</b><span id="qrAccount">admin</span></div>
+          </div>
+          <div class="qr-side">
+            <div class="qr-step"><span class="qn">1</span><div><b>打开身份验证器 App</b><div class="qr-apps"><span>Google Authenticator</span><span>Microsoft Authenticator</span><span>1Password</span></div></div></div>
+            <div class="qr-step"><span class="qn">2</span><div><b>扫描左侧二维码</b><br>在 App 中选择「扫描二维码」并允许使用相机。</div></div>
+            <div class="qr-step"><span class="qn">3</span><div><b>输入动态码</b><br>下一页填写 <b>Linode Console</b> 下方的 6 位数字。</div></div>
+            <div class="qr-no">无法扫码？手动输入以下密钥</div>
+            <div class="manual-key"><code id="manualSecret"></code><button type="button" class="copy" id="copySecret" title="复制密钥"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div>
+          </div>
+        </div>
+        <div class="qr-warn"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span><span>二维码和密钥只用于本次绑定，请勿分享给他人；任何拿到它们的人都能生成你的登录令牌。二维码 10 分钟内有效。</span></div>
+        <div class="qr-actions"><button type="button" class="btn p lp-btn" id="enrollNext">我已扫码，下一步<svg class="ico s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <div class="lp-below"><button type="button" class="lk" id="enrollLogout">退出登录</button><span>完成绑定的验证前，无法进入控制台</span></div>
+      </section>
+
+      <form id="enrollVerify" class="hidden" autocomplete="off" novalidate>
+        <div class="lp-flowsteps">
+          <span class="fs on"><i>1</i>绑定登录令牌</span><span class="fsline"></span>
+          <span class="fs"><i>2</i>保存恢复码</span>
+        </div>
+        <div class="verify-head">
+          <span class="qr-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg></span>
+          <div><b>二维码已扫描</b><small id="enrollVerifyUser">Linode Console · admin</small></div>
+          <span class="pill ok"><i></i>已关联</span>
+        </div>
+        <div class="verify-otp">
+          <div class="otp-row" id="eotpRow" aria-label="6 位动态码">
+            <input class="otp-box" id="eotp0" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="第 1 位动态码" />
+            <input class="otp-box" id="eotp1" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 2 位动态码" />
+            <input class="otp-box" id="eotp2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 3 位动态码" />
+            <input class="otp-box" id="eotp3" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 4 位动态码" />
+            <input class="otp-box" id="eotp4" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 5 位动态码" />
+            <input class="otp-box" id="eotp5" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 6 位动态码" />
+          </div>
+          <div class="lp-meta-row">
+            <span class="lp-timer"><span class="ring" id="eotpRing"></span>动态码刷新倒计时 <b id="eotpCountdown">30s</b></span>
+            <span class="count" id="eotpCount">0 / 6</span>
+          </div>
+        </div>
+        <div class="wz-actions"><button type="submit" class="btn p lp-btn" id="enrollVerifySubmit">验证并绑定<svg class="ico s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <div class="lp-below"><button type="button" class="lk" id="enrollRescan">重新扫描二维码</button><span class="sep"></span><span>动态码每 30 秒更新一次</span></div>
+        <div class="lp-safe-note"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span>验证成功后会进入最后一步：保存 10 个一次性恢复码。如果动态码已过期，等待 App 刷新后再输入。</span></div>
+      </form>
+
+      <section id="enrollRecovery" class="hidden">
+        <div class="lp-flowsteps">
+          <span class="fs done"><i>✓</i>绑定登录令牌</span><span class="fsline"></span>
+          <span class="fs on"><i>2</i>保存恢复码</span>
+        </div>
+        <div class="recovery-lead"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span><span>这 10 个恢复码仅完整显示这一次。离开此页后将无法再次查看，请现在离线保存。</span></div>
+        <div class="recovery-grid" id="recoveryGrid"></div>
+        <div class="recovery-tools">
+          <button type="button" class="lp-toolbtn" id="downloadCodes"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>下载 TXT</button>
+          <button type="button" class="lp-toolbtn" id="copyCodes"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>复制全部</button>
+          <span class="recovery-note" id="recoveryCount" style="margin:0 0 0 auto">10 / 10 个恢复码可用</span>
+        </div>
+        <div class="recovery-save"><label class="lp-check"><input type="checkbox" id="recoverySaved" /> 我已离线保存这些恢复码，并理解它们不会再完整显示。</label></div>
+        <div class="recovery-actions"><button type="button" class="btn p lp-btn" id="enrollFinish" disabled>完成并进入控制台<svg class="ico s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <div class="recovery-note">重置 2FA 绑定后，这些恢复码会立即全部作废；关闭配置中的 2FA 不会删除已保存的恢复码。</div>
+      </section>
     </div>
     <div class="lp-ver">仅限授权人员使用 · Linode Console</div>
   </section>
 </main>
+<script src="./vendor/qrcode.js"></script>
 <script src="./login.js"></script>
 </body>
 </html>

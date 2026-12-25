@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>首次登录向导 · 绑定登录令牌</title>
+<meta name="theme-color" content="#eef3ef" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="fonts.css" />
+<link rel="stylesheet" href="lumen.css" />
+<link rel="stylesheet" href="login.css" />
+<link rel="stylesheet" href="login-extra.css" />
+</head>
+<body class="lp-body">
+<main class="lp-shell">
+  <section class="lp-visual wizard-v">
+    <div class="lp-brand">
+      <span class="lp-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+      <span class="lp-word">Linode</span><span class="lp-badge">CONSOLE</span><span class="lp-lumen">CLOUD MANAGER</span>
+    </div>
+    <div class="lp-hero">
+      <div class="lp-kicker"><i></i>FIRST SIGN-IN SECURITY WIZARD / 02 OF 03</div>
+      <h1>第一次登录，<br><em>先把账号锁好。</em></h1>
+      <p>密码已经设置完成。接下来绑定一个只属于你的登录令牌：以后每次登录，都需要输入验证器 App 上显示的动态码。</p>
+      <div class="wz-progress">
+        <div class="wz-pstep done"><span class="n">✓</span><div><b>设置登录密码</b><small>已完成 · 临时密码已失效</small></div><span class="st">完成</span></div>
+        <div class="wz-pstep active"><span class="n">02</span><div><b>绑定登录令牌</b><small>用身份验证器 App 扫码并验证</small></div><span class="st">进行中</span></div>
+        <div class="wz-pstep todo"><span class="n">03</span><div><b>保存恢复码</b><small>手机丢失时的唯一备用入口</small></div><span class="st">待完成</span></div>
+      </div>
+      <div class="wz-privacy"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span>登录令牌使用 TOTP 动态码，6 位数字每 30 秒刷新一次，不依赖短信或网络。</div>
+    </div>
+    <div class="lp-visual-foot"><span>LINODE CONSOLE / FIRST SIGN-IN WIZARD</span><span class="cn">设置密码 · 绑定令牌 · 保存恢复码</span></div>
+  </section>
+
+  <section class="lp-main">
+    <div class="lp-card wizard">
+      <div class="lp-card-kicker"><span class="dot"></span><span>LOGIN TOKEN</span><i></i><span>STEP 02 / 03 · SCAN</span></div>
+      <div class="hd2"><h2>绑定登录令牌</h2><div class="sub">使用身份验证器 App 扫描二维码，然后输入它显示的 6 位动态码。</div></div>
+      <div class="qr-bind">
+        <div class="qr-card">
+          <img src="qr-bind.png" alt="绑定登录令牌的二维码" />
+          <div class="qr-cap"><b>Linode Console</b><span>linxia</span></div>
+        </div>
+        <div class="qr-side">
+          <div class="qr-step"><span class="qn">1</span><div><b>打开身份验证器 App</b><div class="qr-apps"><span>Google Authenticator</span><span>Microsoft Authenticator</span><span>1Password</span></div></div></div>
+          <div class="qr-step"><span class="qn">2</span><div><b>扫描左侧二维码</b><br>在 App 中选择「扫描二维码」并允许使用相机。</div></div>
+          <div class="qr-step"><span class="qn">3</span><div><b>输入动态码</b><br>下一页填写 <b>Linode Console</b> 下方的 6 位数字。</div></div>
+          <div class="qr-no">无法扫码？手动输入以下密钥</div>
+          <div class="manual-key"><code>JBSW Y3DP EHPK 3PXP</code><span class="copy" title="复制密钥"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span></div>
+        </div>
+      </div>
+      <div class="qr-warn"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span><span>二维码和密钥只用于本次绑定，请勿分享给他人；任何拿到它们的人都能生成你的登录令牌。二维码 10 分钟内有效。</span></div>
+      <div class="qr-actions"><button class="btn p lp-btn" type="button">我已扫码，下一步<svg class="ico s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <div class="lp-below"><span class="lk">退出登录</span><span>完成绑定的验证前，无法进入控制台</span></div>
+    </div>
+    <div class="lp-ver">仅限授权人员使用 · Linode Console</div>
+  </section>
+</main>
+</body>
+</html>

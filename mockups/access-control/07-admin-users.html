@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8" />
+<title>用户与权限 · Linode Console</title>
+<link rel="stylesheet" href="menu.css" />
+<link rel="stylesheet" href="lke.css" />
+<link rel="stylesheet" href="access.css" />
+</head>
+<body class="lke-body acl-body">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main users-main">
+    <header class="page-head">
+      <div>
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 访问控制 <span class="slash">/</span> <span class="cn">USERS &amp; ACCESS</span></div>
+        <h1>用户与权限</h1>
+        <p>管理可以登录控制台的成员，以及他们能访问、能操作的 Linode 账号。</p>
+      </div>
+      <div class="head-actions">
+        <span class="sync"><i></i>更新于 10:24:08</span>
+        <button class="btn"><span class="ico s" data-ic="refresh"></span>刷新</button>
+        <button class="btn primary"><span class="ico s" data-ic="plus"></span>新建用户</button>
+      </div>
+    </header>
+
+    <section class="stat-grid">
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="users"></span>全部成员<span class="mark">MEMBERS</span></div>
+        <div class="stat-value">5<small>位</small></div>
+        <div class="stat-sub"><b>1</b> 位最高管理员 · <b>4</b> 位普通用户</div>
+        <div class="stat-bar"><i style="width:20%;background:#1d3a2c"></i><i style="width:42%;background:#5d8ca8"></i><i style="width:38%;background:#c79063"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="shield"></span>已启用<span class="mark">ACTIVE</span></div>
+        <div class="stat-value">4<small>/ 5 位</small></div>
+        <div class="stat-sub"><b>1</b> 位已停用 · 不能登录控制台</div>
+        <div class="stat-bar"><i style="width:80%;background:#2c8f70"></i><i style="width:20%;background:#c7d2cb"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="key"></span>登录令牌 2FA<span class="mark">TOTP</span></div>
+        <div class="stat-value">4<small>/ 5 已绑定</small></div>
+        <div class="stat-sub"><b style="color:#b16234">1</b> 人待完成首次登录绑定</div>
+        <div class="stat-bar"><i style="width:80%;background:#1c946b"></i><i style="width:20%;background:#f1c6a4"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="layers"></span>账号授权<span class="mark">GRANTS</span></div>
+        <div class="stat-value">7<small>项账号授权</small></div>
+        <div class="stat-sub"><b>4</b> 个可操作 · <b>3</b> 个仅访问</div>
+        <div class="stat-bar"><i style="width:57%;background:#2a8063"></i><i style="width:43%;background:#77a3bd"></i></div>
+      </article>
+    </section>
+
+    <div class="ul-toolbar">
+      <div class="seg">
+        <button class="on">全部 <b>5</b></button>
+        <button>普通用户 <b>4</b></button>
+        <button>最高管理员 <b>1</b></button>
+        <button>已停用 <b>1</b></button>
+      </div>
+      <div class="ul-search"><span class="ico" data-ic="search"></span><span class="txt">搜索姓名、用户名或账号…</span><span class="kbd">Ctrl K</span></div>
+      <button class="ul-filter"><span class="ico" data-ic="filter"></span>全部状态<span class="ico xs" data-ic="chev"></span></button>
+    </div>
+
+    <section class="card users-board">
+      <table class="u-table">
+        <colgroup><col style="width:20%"><col style="width:9%"><col style="width:30%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:8%"></colgroup>
+        <thead><tr><th>成员</th><th>角色</th><th>可访问账号与权限</th><th>登录令牌</th><th>最近登录</th><th>状态</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="u-person"><span class="u-avatar owner">W</span><div><b>wanshi <span class="u-self">当前账号</span></b><small>wanshi · 初始管理员</small></div></div></td>
+            <td><span class="role-badge owner"><span class="ico" data-ic="shield"></span>最高管理员</span></td>
+            <td><div class="grant-chips"><span class="grant all"><span class="ico xs" data-ic="globe"></span>全部账号<em>3 个 · 可操作</em></span></div></td>
+            <td><span class="tf-state bound"><span class="ico" data-ic="shield"></span>已绑定</span></td>
+            <td><span class="last-seen">刚刚<small>当前会话</small></span></td>
+            <td><span class="pill ok"><i></i>正常</span></td>
+            <td><span class="row-arrow"><span class="ico" data-ic="chev"></span></span></td>
+          </tr>
+          <tr>
+            <td><div class="u-person"><span class="u-avatar green">林</span><div><b>林夏</b><small>linxia · 加入于 12-18</small></div></div></td>
+            <td><span class="role-badge member">普通用户</span></td>
+            <td><div class="grant-chips"><span class="grant write"><span class="gdot test">测</span>测试账号<em>可操作</em></span><span class="grant read"><span class="gdot global">海</span>海外业务<em>仅访问</em></span></div></td>
+            <td><span class="tf-state bound"><span class="ico" data-ic="shield"></span>已绑定</span></td>
+            <td><span class="last-seen">今天 09:42<small>Chrome · macOS</small></span></td>
+            <td><span class="pill ok"><i></i>正常</span></td>
+            <td><span class="row-arrow"><span class="ico" data-ic="chev"></span></span></td>
+          </tr>
+          <tr>
+            <td><div class="u-person"><span class="u-avatar blue">陈</span><div><b>陈默</b><small>chenmo · 加入于 12-20</small></div></div></td>
+            <td><span class="role-badge member">普通用户</span></td>
+            <td><div class="grant-chips"><span class="grant write"><span class="gdot test">测</span>测试账号<em>可操作</em></span><span class="grant read"><span class="gdot global">海</span>海外业务<em>仅访问</em></span></div></td>
+            <td><span class="tf-state bound"><span class="ico" data-ic="shield"></span>已绑定</span></td>
+            <td><span class="last-seen">昨天 22:18<small>Edge · Windows</small></span></td>
+            <td><span class="pill ok"><i></i>正常</span></td>
+            <td><span class="row-arrow"><span class="ico" data-ic="chev"></span></span></td>
+          </tr>
+          <tr>
+            <td><div class="u-person"><span class="u-avatar orange">赵</span><div><b>赵岚</b><small>zhaolan · 创建于 12-24</small></div></div></td>
+            <td><span class="role-badge member">普通用户</span></td>
+            <td><div class="grant-chips"><span class="grant none"><span class="ico xs" data-ic="minus"></span>尚未分配账号</span></div></td>
+            <td><span class="tf-state pending"><span class="ico" data-ic="clock"></span>待绑定</span></td>
+            <td><span class="last-seen" style="color:#95a69b">从未登录</span></td>
+            <td><span class="pill pending"><i></i>待首次登录</span></td>
+            <td><span class="row-arrow"><span class="ico" data-ic="chev"></span></span></td>
+          </tr>
+          <tr>
+            <td><div class="u-person"><span class="u-avatar gray">周</span><div><b class="u-suspended">周远</b><small>zhouyuan · 加入于 12-21</small></div></div></td>
+            <td><span class="role-badge member">普通用户</span></td>
+            <td><div class="grant-chips"><span class="grant write"><span class="gdot global">海</span>海外业务<em>可操作</em></span></div></td>
+            <td><span class="tf-state bound"><span class="ico" data-ic="shield"></span>已绑定</span></td>
+            <td><span class="last-seen">12-20 18:04<small>Chrome · Android</small></span></td>
+            <td><span class="pill off"><i></i>已停用</span></td>
+            <td><span class="row-arrow"><span class="ico" data-ic="chev"></span></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="users-bottom">
+      <article class="card ucard">
+        <div class="uc-k"><i></i>ROLE &amp; SCOPE / 权限模型</div>
+        <h3>按账号授权，三种访问级别</h3>
+        <p>未勾选的账号对该用户完全不可见；列表、统计、搜索与导出都只计算已授权账号。</p>
+        <div class="role-guide">
+          <div class="rg-row"><span class="role-badge owner">最高管理员</span><span><b>全部账号</b> · 全部操作，唯一可管理成员与凭据</span></div>
+          <div class="rg-row"><span class="access-level write">可操作</span><span>读取 + 写入；创建、开机、重启、删除等操作可用</span></div>
+          <div class="rg-row"><span class="access-level read">仅访问</span><span>只读；写操作按钮禁用，服务端拒绝写入请求</span></div>
+          <div class="rg-row"><span class="access-level none">无权限</span><span>完全隐藏，直链访问与接口请求均返回无权限</span></div>
+        </div>
+      </article>
+      <article class="card ucard">
+        <div class="uc-k"><i></i>SIGN-IN POLICY / 登录策略</div>
+        <h3>所有成员都先过 2FA</h3>
+        <p>密码只是第一道门。完成密码校验后，还必须通过登录令牌或恢复码。</p>
+        <div class="policy-line"><span class="pn">1</span><span><b>账号密码</b> · 连续 3 次错误锁定 10 分钟</span><span class="ico" data-ic="arrowr"></span></div>
+        <div class="policy-line"><span class="pn">2</span><span><b>动态令牌</b> · 6 位数字，每 30 秒更新</span><span class="ico" data-ic="arrowr"></span></div>
+        <div class="policy-line"><span class="pn">3</span><span><b>进入控制台</b> · 未绑定令牌则先走首次登录向导</span><span class="ico" data-ic="check"></span></div>
+        <div class="policy-note"><span class="ico" data-ic="shield"></span><span>包括最高管理员在内，全部成员强制开启，不能跳过或关闭。重置密码不会解除已有的 2FA 绑定。</span></div>
+      </article>
+      <article class="card ucard dark">
+        <div class="uc-k"><i></i>RECOVERY / 管理员重置</div>
+        <h3>管理员可以重置两种凭据</h3>
+        <div class="audit-row"><span class="adot"></span><span><b>重置登录密码</b> · 生成一次性临时密码，强制下次改密；即时退出全部会话，不解除 2FA。</span></div>
+        <div class="audit-row"><span class="adot"></span><span><b>重置 2FA 绑定</b> · 旧令牌与全部恢复码立即失效；下次登录重新走绑定向导。</span></div>
+        <div class="audit-row"><span class="adot"></span><span><b>停用账号</b> · 立即撤销会话，禁止登录；可随时重新启用。</span></div>
+        <div class="audit-link">所有重置与权限变更写入安全操作记录 <span class="ico xs" data-ic="arrowr"></span></div>
+      </article>
+    </section>
+    <footer class="acl-footer">
+      <span>权限模型：账号级授权 · 三档访问级别</span>
+      <span>权限与凭据变更立即生效，并写入安全操作记录。</span>
+      <span class="sp"></span>
+      <span class="mono">ACCESS CONTROL / LUMEN · DEC 2026</span>
+    </footer>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="access.js"></script>
+<script>AuthUI.init({ role: 'owner', active: 'users', initial: 'W' });</script>
+</body>
+</html>

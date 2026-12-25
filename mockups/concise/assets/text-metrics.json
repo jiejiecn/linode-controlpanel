@@ -1,0 +1,63 @@
+{
+  "capturedAt": "2026-12-24T10:07:43.434Z",
+  "viewport": "1600x1000",
+  "method": "document.body.innerText; whitespace removed",
+  "pages": {
+    "overview": {
+      "before": {
+        "chars": 1079,
+        "lines": 160,
+        "visibleBoxes": 526
+      },
+      "after": {
+        "chars": 425,
+        "lines": 102,
+        "visibleBoxes": 230
+      },
+      "reductionPct": 60.6,
+      "lineReductionPct": 36.3
+    },
+    "instances": {
+      "before": {
+        "chars": 2238,
+        "lines": 115,
+        "visibleBoxes": 462
+      },
+      "after": {
+        "chars": 728,
+        "lines": 110,
+        "visibleBoxes": 343
+      },
+      "reductionPct": 67.5,
+      "lineReductionPct": 4.3
+    },
+    "kubernetes": {
+      "before": {
+        "chars": 914,
+        "lines": 139,
+        "visibleBoxes": 413
+      },
+      "after": {
+        "chars": 603,
+        "lines": 89,
+        "visibleBoxes": 268
+      },
+      "reductionPct": 34,
+      "lineReductionPct": 36
+    },
+    "billing": {
+      "before": {
+        "chars": 951,
+        "lines": 118,
+        "visibleBoxes": 418
+      },
+      "after": {
+        "chars": 607,
+        "lines": 118,
+        "visibleBoxes": 372
+      },
+      "reductionPct": 36.2,
+      "lineReductionPct": 0
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "testedAt": "2026-12-24T09:59:20.981Z",
+  "viewport": "1600x1000",
+  "runner": "Chrome headless (CDP)",
+  "results": [
+    {
+      "name": "login via demo admin",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "list has create button + 4 rows + 4 row edit actions",
+      "passed": true,
+      "detail": "{\"create\":true,\"createEnabled\":true,\"rows\":4,\"edits\":4,\"allEditEnabled\":true}"
+    },
+    {
+      "name": "create title",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "create form defaults to strict / anti-affinity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "create CTA is disabled while label is empty",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "test account defaults to ap-south",
+      "passed": true,
+      "detail": "ap-south"
+    },
+    {
+      "name": "summary reflects name immediately",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "two candidates selected and CTA is enabled",
+      "passed": true,
+      "detail": "{\"selected\":2,\"count\":\"已选\\n2\\n/ 5 台\",\"cta\":\"创建并加入 2 台主机\",\"ctaDisabled\":false,\"hostRows\":[\"HOST 01\\nstaging-api\",\"HOST 02\\nci-runner\",\"HOST 03\\n空余宿主机位\\n另有 2 个空位\"]}"
+    },
+    {
+      "name": "distribution preview takes the selected hosts",
+      "passed": true,
+      "detail": "[\"HOST 01\\nstaging-api\",\"HOST 02\\nci-runner\",\"HOST 03\\n空余宿主机位\\n另有 2 个空位\"]"
+    },
+    {
+      "name": "success toast shown",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "new row has 2 members",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "detail has edit button and updated note",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "edit title and locked fields",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "edit input prefilled from group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "edit remembers current 2 members and lists addable hosts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pending removal row state",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "edit diff shows rename, removal and additions",
+      "passed": true,
+      "detail": "{\"label\":\"ui-strict-renamed\",\"changes\":[\"ui-strict-pg → ui-strict-renamed 名称\",\"ci-runner 移出群组 −1 台\",\"staging-worker-01 加入群组 +1 台\",\"staging-worker-02 加入群组 +1 台\"],\"heading\":\"当前 2 台 → 保存后 3 台 / 上限 5 台\",\"added\":2,\"ctaDisabled\":false,\"cta\":\"保存变更\"}"
+    },
+    {
+      "name": "edit header count is 3 after save",
+      "passed": true,
+      "detail": "当前 2 台 → 保存后 3 台 / 上限 5 台"
+    },
+    {
+      "name": "row shows renamed group with final 3 members",
+      "passed": true,
+      "detail": "ui-strict-renamed\n#803501\n\t\n合规\t反亲和（分散到不同宿主机）\t严格\t新加坡 ap-south\t3 台\t\nstaging-api\nstaging-worker-01\nstaging-worker-02\n\t"
+    },
+    {
+      "name": "update toast shown",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "create candidate pool has at least 6 selectable hosts",
+      "passed": true,
+      "detail": "6"
+    },
+    {
+      "name": "strict-policy UI blocks a 6th selected member",
+      "passed": true,
+      "detail": "5 -> 5"
+    },
+    {
+      "name": "limit toast shown",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "continue editing dismisses guard and keeps editor open",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "discard did not create a new group",
+      "passed": true,
+      "detail": "web-anti-affinity, db-spread, staging-pg, ui-strict-renamed, us-edge-ha"
+    },
+    {
+      "name": "no browser console errors or runtime warnings",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "consoleProblems": [],
+  "partialFlowChecks": [
+    {
+      "name": "edit opened with renamed label and cache-redis selectable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "partial edit toast is honest and actionable",
+      "passed": true,
+      "detail": "[\"已保存部分变更，其余操作未完成\\n加入成员失败：linodes: The Linode cannot be assigned without violating the placement group policy\\n查看群组\"]"
+    },
+    {
+      "name": "partial edit row keeps the old 2 members (no fake success)",
+      "passed": true,
+      "detail": "web-anti-affinity-v2\n#799628\n\t\n合规\t反亲和（分散到不同宿主机）\t严格\t东京 ap-northeast\t2 台\t\nweb-prod-01\nweb-prod-02\n\t"
+    },
+    {
+      "name": "partial create toast explains the group exists without members",
+      "passed": true,
+      "detail": "[\"置放群组已创建，但成员未全部加入\\n加入初始成员失败：linodes: The Linode cannot be assigned without violating the placement group policy\\n查看群组\"]"
+    },
+    {
+      "name": "partial create row is real and empty (0 台 / 暂无成员)",
+      "passed": true,
+      "detail": "partial-pg\n#803501\n\t\n合规\t反亲和（分散到不同宿主机）\t严格\t新加坡 ap-south\t0 台\t暂无成员\t"
+    },
+    {
+      "name": "no browser console errors or runtime warnings in partial flows",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "partialFlowConsoleProblems": []
+}

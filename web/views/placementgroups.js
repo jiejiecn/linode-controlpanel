@@ -1,25 +1,16 @@
-import { computed } from 'vue';
-import { store, rowKey, hl, useResourceList, accountColor, findItem, openDetail, closeDetail, regionName, typeName, isPrivateIp } from '../common.js';
+import { computed, reactive } from 'vue';
+import { store, rowKey, hl, useResourceList, accountColor, findItem, openDetail, closeDetail, regionName, typeName, isPrivateIp, canWrite, loadResource, toast } from '../common.js';
 import { Icon, Pill, Kpi, GRADS, GroupList } from '../ui.js';
 import { STATUS } from './instances.js';
-
-// [short, long explanation]
-export const PG_TYPE = {
-  'anti_affinity:local': ['反亲和', '成员分散到不同宿主机，单台宿主机故障只影响一台主机'],
-  'affinity:local': ['亲和', '成员集中到同一宿主机，主机之间延迟最低'],
-};
-export const PG_POLICY = {
-  strict: ['严格', 'b', '不满足规则的主机不能加入群组'],
-  flexible: ['宽松', '', '允许暂时不满足规则，之后自动迁移以恢复合规'],
-};
-const typeShort = t => PG_TYPE[t]?.[0] || t || '-';
-const policyOf = p => PG_POLICY[p] || [p || '-', '', ''];
+import { PG_TYPE, PG_POLICY, pgTypeShort as typeShort, pgPolicyOf as policyOf } from '../placementgroup.js';
+import PlacementGroupEditor from './placementgroup-editor.js';
 
 export default {
   props: ['active'],
-  components: { Icon, Pill, Kpi, GroupList },
+  components: { Icon, Pill, Kpi, GroupList, PlacementGroupEditor },
   template: `
 <template v-if="!store.details.placementgroups">
+  <div class="nb-createbar pg-createbar"><button class="btn p" :disabled="!canCreate" :title="canCreate ? '' : '没有具备云主机（Linodes）读写权限的账号，暂时无法创建置放群组'" @click="openCreate"><Icon name="plus" size="xs" />创建置放群组</button></div>
   <div class="kpis">
     <Kpi icon="grid" label="置放群组" :value="items.length" :small="regions ? regions + ' 个地域' : ''" small-tone="d" :grad="GRADS.blue" :parts="byAccount" />
     <Kpi icon="check" label="合规" :value="items.length - nonCompliant.length" :grad="GRADS.green"
@@ -32,7 +23,7 @@ export default {
   <GroupList :list="list" :modes="modes" unit="个" resource="placementgroups">
     <template #group-sub="{ group }"><span v-if="list.groupMode.value === 'account'" class="e">{{ accountEmail(group.key) }}</span></template>
     <template #default="{ group }">
-      <table v-if="group.items.length" class="fixed"><colgroup><col style="width:220px"><col style="width:110px"><col style="width:200px"><col style="width:90px"><col style="width:170px"><col style="width:80px"><col><col style="width:40px"></colgroup>
+      <table v-if="group.items.length" class="fixed"><colgroup><col style="width:220px"><col style="width:110px"><col style="width:200px"><col style="width:90px"><col style="width:170px"><col style="width:80px"><col><col style="width:82px"></colgroup>
       <thead><tr><th>置放群组</th><th>合规状态</th><th>类型</th><th>策略</th><th>{{ list.groupMode.value === 'region' ? '账号' : '地域' }}</th><th>成员</th><th>成员主机</th><th></th></tr></thead>
       <tbody><tr v-for="p in group.items" :key="rowKey(p)" class="click" @click="openDetail('placementgroups', p)">
         <td><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="ico rico violet" v-html="icons.grid"></span>
@@ -44,7 +35,7 @@ export default {
         <td><span class="mono num">{{ (p.members || []).length }}</span> <span class="dim">台</span></td>
         <td class="ell"><span v-for="m in p.members || []" :key="m.linode_id" class="chip" :class="{ r: !m.is_compliant }" style="margin-right:4px"><Icon name="server" size="xs" /><span v-html="hl(memberLabel(p, m), list.keyword.value)"></span><template v-if="!m.is_compliant"> · 不合规</template></span>
           <span v-if="!(p.members || []).length" class="mute">暂无成员</span></td>
-        <td><span class="dim chev-r"><Icon name="chev" size="s" /></span></td></tr></tbody></table>
+        <td><span class="pgx-rowend"><span class="ops"><button type="button" :title="editTitle(p)" :aria-label="'编辑置放群组 ' + p.label" :disabled="!canEditGroup(p)" @click.stop="openEdit(p)"><Icon name="edit" size="xs" /></button></span><span class="dim chev-r"><Icon name="chev" size="s" /></span></span></td></tr></tbody></table>
       <table v-else><tbody><tr><td class="empty">{{ group.error ? '该账号的置放群组暂时无法显示' : '没有置放群组' }}</td></tr></tbody></table>
     </template>
   </GroupList>
@@ -61,6 +52,7 @@ export default {
       <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:20.9px">{{ d.label }}</b>
         <Pill :tone="d.is_compliant ? 'ok' : 'err'">{{ d.is_compliant ? '合规' : '不合规' }}</Pill><span class="chip">{{ regionName(d.region) }}</span><span class="chip">{{ policyOf(d.placement_group_policy)[0] }}策略</span></div>
         <div class="dim" style="font-size:13.8px;margin-top:2px">{{ d.accountName }} · #{{ d.id }} · {{ typeShort(d.placement_group_type) }}（{{ PG_TYPE[d.placement_group_type]?.[1] || d.placement_group_type }}）</div></div>
+      <button type="button" class="btn p pgx-detail-edit" :disabled="!writable" :title="writable ? '' : editTitle(d)" @click="openEdit(d)"><Icon name="edit" size="s" />编辑置放群组</button>
     </div>
     <div v-if="!d.is_compliant" class="alert r"><Icon name="alert" size="s" /><span>
       <template v-if="badList.length"><b>{{ badList.map(m => memberLabel(d, m)).join('、') }}</b> 当前不满足{{ typeShort(d.placement_group_type) }}规则。</template><template v-else>该群组当前不满足{{ typeShort(d.placement_group_type) }}规则。</template>
@@ -105,10 +97,11 @@ export default {
         <span class="k">策略</span><span class="mono">{{ d.placement_group_policy }}</span>
         <span class="k">合规</span><span><Pill :tone="d.is_compliant ? 'ok' : 'err'">{{ d.is_compliant ? '是' : '否' }}</Pill></span>
         <span class="k">成员数</span><span>{{ (d.members || []).length }}</span></div>
-        <div class="note b" style="margin-top:14px"><Icon name="info" size="s" /><span>成员在创建主机时选择置放群组决定，本面板只读展示，不提供加入 / 移出操作。</span></div></div></div>
+        <div class="note b" style="margin-top:14px"><Icon name="info" size="s" /><span>在「编辑置放群组」中可修改名称并调整成员。账号、地域、类型与策略创建后不可更改。</span></div></div></div>
     </div>
   </template>
-</template>`,
+</template>
+<PlacementGroupEditor v-if="editor.open" :mode="editor.mode" :group="editor.group" @close="editor.open = false" @saved="onEditorSaved" />`,
   setup(props) {
     const memberLabel = (p, m) => findItem('instances', p.accountId, m.linode_id)?.label || `#${m.linode_id}`;
     const list = useResourceList({
@@ -129,6 +122,52 @@ export default {
     const accountEmail = id => store.accounts.find(a => a.id === id)?.email || '';
 
     const d = computed(() => { const sel = store.details.placementgroups; return sel ? findItem('placementgroups', sel.accountId, sel.id) || null : null; });
+    const editor = reactive({ open: false, mode: 'create', group: null });
+    const canCreate = computed(() => store.accounts.some(a => canWrite(a.id, 'instances')));
+    const writable = computed(() => !!d.value && canWrite(d.value.accountId, 'instances'));
+    const canEditGroup = p => !!p && canWrite(p.accountId, 'instances');
+    const editTitle = p => canEditGroup(p) ? '编辑置放群组' : '该账号的 Token 只有云主机只读权限';
+    function openCreate() {
+      if (!canCreate.value) return;
+      editor.mode = 'create'; editor.group = null; editor.open = true;
+    }
+    function openEdit(p) {
+      if (!canEditGroup(p)) return;
+      editor.mode = 'edit';
+      editor.group = { accountId: p.accountId, id: p.id, label: p.label, region: p.region, placement_group_policy: p.placement_group_policy };
+      editor.open = true;
+    }
+    async function onEditorSaved(payload) {
+      const mode = payload?.mode;
+      const result = payload?.result || {};
+      editor.open = false;
+      const g = result.group;
+      await loadResource('placementgroups', { quiet: true });
+      if (mode === 'edit' && g) {
+        const sel = store.details.placementgroups;
+        if (sel && String(sel.accountId) === String(g.accountId) && String(sel.id) === String(g.id)) sel.label = g.label;
+      }
+      const liveGroup = g ? (findItem('placementgroups', g.accountId, g.id) || g) : null;
+      const openGroup = () => { if (liveGroup) openDetail('placementgroups', liveGroup); };
+      const failed = (result.steps || []).filter(s => s.ok === false);
+      if (mode === 'create') {
+        if (result.ok && !result.partial) {
+          const n = (result.group?.members || []).length;
+          toast.push({ type: 'success', title: '置放群组已创建', desc: `${result.group?.label || '已创建'}${n ? `，${n} 台主机已加入` : '，暂未添加成员'}`, ...(liveGroup ? { action: { label: '查看群组', fn: openGroup } } : {}) });
+        } else {
+          const msg = failed.map(s => `${s.label}失败：${s.message}`).join('；') || result.errors?.join('；') || '初始成员未全部加入';
+          toast.push({ type: 'warn', title: '置放群组已创建，但成员未全部加入', desc: msg, ttl: 12000, ...(liveGroup ? { action: { label: '查看群组', fn: openGroup } } : {}) });
+        }
+      } else if (mode === 'edit') {
+        if (result.ok) {
+          toast.push({ type: 'success', title: '置放群组已更新', desc: result.group?.label || '变更已保存' });
+        } else {
+          const msg = failed.map(s => `${s.label}失败：${s.message}`).join('；') || result.errors?.join('；') || '部分操作未完成';
+          const alreadyDetail = !!store.details.placementgroups;
+          toast.push({ type: 'warn', title: '已保存部分变更，其余操作未完成', desc: msg, ttl: 12000, ...(!alreadyDetail && liveGroup ? { action: { label: '查看群组', fn: openGroup } } : {}) });
+        }
+      }
+    }
     const badList = computed(() => (d.value?.members || []).filter(m => !m.is_compliant));
     // migrations: { inbound: [{ linode_id }], outbound: [...] } when present
     const migrating = computed(() => {
@@ -143,6 +182,7 @@ export default {
 
     const icons = { grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>' };
     return { list, modes, store, items, nonCompliant, badMembers, members, memberOf, regions, instCount, byAccount, accountEmail, GRADS, PG_TYPE, icons,
-      d, badList, migrating, inst, st, ip, memberLabel, typeShort, policyOf, openDetail, closeDetail, hl, rowKey, regionName, typeName };
+      d, badList, migrating, inst, st, ip, memberLabel, typeShort, policyOf, openDetail, closeDetail, hl, rowKey, regionName, typeName,
+      editor, canCreate, writable, canEditGroup, editTitle, openCreate, openEdit, onEditorSaved };
   },
 };

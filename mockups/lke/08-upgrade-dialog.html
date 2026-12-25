@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 升级控制平面确认</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+</head>
+<body class="lke-body">
+<div class="overlay-page">
+  <img class="page-behind" src="01-clusters.png" alt="" style="filter:blur(7px);transform:scale(1.04)">
+  <div class="veil" style="background:rgba(9,23,16,.69);backdrop-filter:blur(4px)"></div>
+
+  <section class="pool-modal upgrade-modal">
+    <header class="mdl-head">
+      <span class="mdl-mark"><span class="ico" data-ic="up"></span></span>
+      <div class="mdl-title">
+        <div class="mdl-eyebrow"><i></i>KUBERNETES <span>/</span> UPGRADE CONTROL PLANE</div>
+        <h2>升级控制平面到 v1.37</h2>
+        <p><b>staging-k8s</b> · 测试账号 · 新加坡 ap-south · #298811 · 标准 LKE</p>
+      </div>
+      <span class="pill gray" style="margin-right:5px">不可降级</span>
+      <button class="mdl-close"><span class="ico" data-ic="x"></span></button>
+    </header>
+    <div class="mdl-divider"></div>
+
+    <div class="uv-compare">
+      <div class="uv-box"><small>当前控制平面版本 <span>CURRENT</span></small><b>v1.36</b><span>现有 4 个节点也运行 v1.36</span></div>
+      <div class="uv-arrow"><span class="ico" data-ic="arrowr"></span></div>
+      <div class="uv-box target"><small>目标控制平面版本 <span class="tag">下一个次版本</span></small><b>v1.37</b><span>仅允许升级到下一个最新次版本</span></div>
+    </div>
+    <div class="uv-sub"><span><span class="ico" data-ic="shield"></span>单控制平面</span><span><span class="ico" data-ic="server"></span>2 个节点池 · 4 个节点</span><span><span class="ico" data-ic="lock"></span>ACL 未启用</span><span><span class="ico" data-ic="clock"></span>预计数分钟</span></div>
+
+    <div class="mdl-sec" style="margin-top:13px">
+      <div class="mdl-label">升级后的操作顺序 <small>只升级控制平面不会自动更新现有节点</small><span class="r">TWO STEPS</span></div>
+      <div class="up-flow">
+        <div class="uflow-step now"><span class="un">01</span><div><b>现在：升级控制平面</b><small>控制平面变为 v1.37；节点池暂时保留 v1.36</small></div></div>
+        <span class="uflow-arrow"><span class="ico" data-ic="arrowr"></span></span>
+        <div class="uflow-step"><span class="un">02</span><div><b>随后：回收节点池</b><small>在「节点池」逐个回收，节点才会被替换为 v1.37</small></div></div>
+        <span class="uflow-arrow"><span class="ico" data-ic="arrowr"></span></span>
+        <div class="uflow-step"><span class="un">03</span><div><b>最后：确认节点就绪</b><small>等待新节点 Ready，并确认工作负载调度正常</small></div></div>
+      </div>
+    </div>
+
+    <div class="mdl-sec">
+      <div class="mdl-label">受影响的节点池 <small>升级后仍保持旧版本，直到被回收</small><span class="r">2 POOLS · 4 NODES</span></div>
+      <div class="up-impact">
+        <span class="ii"><span class="ico" data-ic="k8s"></span></span>
+        <div><b>default · 3 台 Linode 4GB</b><small>节点标签 env=staging、workload=general</small></div>
+        <span class="rn">v1.36 → 待回收</span>
+      </div>
+      <div class="up-impact">
+        <span class="ii"><span class="ico" data-ic="cpu"></span></span>
+        <div><b>batch · 1 台 Dedicated 8GB</b><small>自动伸缩 1–3 · 污点 dedicated=batch:NoSchedule</small></div>
+        <span class="rn">v1.36 → 待回收</span>
+      </div>
+    </div>
+
+    <div class="callout warn" style="margin-top:10px"><span class="ico" data-ic="alert"></span><span><b>升级与回收期间请预留维护窗口。</b> 回收会逐台删除并重建节点，Pod 会重新调度；hostPath、local PV 与 emptyDir 中的本地数据会丢失。请确认工作负载有足够副本并配置 PodDisruptionBudget。</span></div>
+    <div class="up-check">
+      <div><span class="ico" data-ic="info"></span><span>仅允许升级到 <b>下一个最新的次版本</b>，不支持跳过次版本或降级。控制平面升级期间 Kubernetes API 可能短暂不可用。</span></div>
+      <div><span class="ico" data-ic="info"></span><span>kubeconfig、API Endpoint 与节点池设置不会因升级控制平面而改变；kubeconfig 下载权限仍需 <span class="mono">lke:read_write</span>。</span></div>
+    </div>
+
+    <footer class="mdl-footer">
+      <span class="price"><span class="mono" style="color:#879d90">PUT /lke/clusters/298811 · {"k8s_version":"1.37"}</span></span>
+      <span class="sp"></span>
+      <button class="btn">取消</button>
+      <button class="btn primary"><span class="ico s" data-ic="up"></span>确认升级到 v1.37</button>
+    </footer>
+  </section>
+</div>
+<script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.hydrateIcons();</script>
+</body>
+</html>
+

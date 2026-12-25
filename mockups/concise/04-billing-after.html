@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · 简版 — 历史账单</title>
+<link rel="stylesheet" href="topbar.css">
+<link rel="stylesheet" href="concise.css">
+</head>
+<body class="pg-billing">
+<div class="page">
+  <header class="lum-topbar" id="topbar"></header>
+  <main class="shell billing-shell">
+    <section class="page-head">
+      <div class="page-title">
+        <div class="eyebrow"><span class="eyebrow-mark"></span>LINODE<span class="slash">/</span><span class="cn">费用</span><span class="slash">/</span>历史账单</div>
+        <div class="title-row">
+          <h1>历史账单</h1>
+          <span class="head-note"><i class="dot blue"></i>3 个账号 · 2026 年</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span class="updated">更新于 01:50</span>
+        <button class="btn"><span data-icon="download" class="ico"></span>导出 CSV</button>
+        <button class="icon-btn" aria-label="刷新" title="刷新"><span data-icon="refresh" class="ico s"></span></button>
+      </div>
+    </section>
+
+    <section class="bill-card card" aria-label="费用趋势">
+      <div class="bill-summary">
+        <div class="bill-stat">
+          <div class="bs-label"><span data-icon="dollar"></span>近 12 个月合计</div>
+          <div class="bs-value"><b>$30,082</b></div>
+          <div class="bs-sub"><span>月均 <b>$2,507</b></span><span class="sep"></span><span>3 个账号</span></div>
+        </div>
+        <div class="bill-stat">
+          <div class="bs-label"><span data-icon="calendar"></span>最近一期 · 12 月账单</div>
+          <div class="bs-value"><b class="small">$3,209</b></div>
+          <div class="bs-sub"><span class="up">↑ 4.3%</span><span class="sep"></span><span>较上月</span></div>
+        </div>
+        <div class="bill-stat">
+          <div class="bs-label"><span data-icon="activity"></span>本期未出账</div>
+          <div class="bs-value"><b class="small">$296.37</b></div>
+          <div class="bs-sub"><span>12 月用量</span><span class="sep"></span><span>1 月 1 日出账</span></div>
+        </div>
+      </div>
+
+      <div class="chart-head">
+        <div class="chart-title"><h2>月度费用趋势</h2><span class="year">2026 · USD</span></div>
+        <div class="account-filter" role="tablist" aria-label="账单账号">
+          <button class="acct-filter-btn on" role="tab" aria-selected="true">全部账号</button>
+          <button class="acct-filter-btn" role="tab" aria-selected="false"><i class="dot prod"></i>生产账号</button>
+          <button class="acct-filter-btn" role="tab" aria-selected="false"><i class="dot test"></i>测试账号</button>
+          <button class="acct-filter-btn" role="tab" aria-selected="false"><i class="dot overseas"></i>海外业务</button>
+        </div>
+      </div>
+
+      <div class="chart-area">
+        <div class="chart-plot-wrap">
+          <div class="y-axis"><div class="y-inner" id="y-inner"></div></div>
+          <div class="plot">
+            <div class="plot-area" id="bill-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bill-table-card card" aria-label="账单明细">
+      <div class="bill-table-head"><h2>账单明细</h2><span class="count">共 35 张账单</span></div>
+      <table class="bill-table" id="bill-table" aria-label="账号 × 月份账单金额">
+        <colgroup><col style="width:158px"><col span="12"><col><col style="width:138px"></colgroup>
+        <thead>
+          <tr>
+            <th scope="col">账号</th>
+            <th scope="col">1 月</th><th scope="col">2 月</th><th scope="col">3 月</th><th scope="col">4 月</th><th scope="col">5 月</th><th scope="col">6 月</th>
+            <th scope="col">7 月</th><th scope="col">8 月</th><th scope="col">9 月</th><th scope="col">10 月</th><th scope="col">11 月</th><th scope="col" class="dec">12 月</th>
+            <th scope="col" class="unpaid-col">本期<span class="subth">未出账</span></th>
+            <th scope="col" class="tot">12 个月合计</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </section>
+  </main>
+</div>
+<script src="chrome.js"></script>
+<script src="billing.js"></script>
+<script>
+  document.getElementById('topbar').innerHTML = Concise.topbar({ active: 'cost' });
+  Concise.hydrate();
+</script>
+</body>
+</html>

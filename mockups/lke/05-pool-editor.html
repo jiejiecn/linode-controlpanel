@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 节点池编辑弹窗</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+</head>
+<body class="lke-body">
+<div class="overlay-page">
+  <img class="page-behind" src="04-create-nodepools.png" alt="">
+  <div class="veil"></div>
+
+  <section class="pool-modal">
+    <header class="mdl-head">
+      <span class="mdl-mark"><span class="ico" data-ic="k8s"></span></span>
+      <div class="mdl-title">
+        <div class="mdl-eyebrow"><i></i>NODE POOL <span>/</span> ADD POOL</div>
+        <h2>添加节点池</h2>
+        <p>在 <b>checkout-prod</b> 中新增一组同规格节点；规格、数量、标签与污点随后可通过 API 调整。</p>
+      </div>
+      <button class="mdl-close"><span class="ico" data-ic="x"></span></button>
+    </header>
+    <div class="mdl-divider"></div>
+
+    <div class="mdl-sec">
+      <div class="mdl-label">节点规格 <small>来自 <span class="mono">/linode/types</span>，价格按当前区域计算</small><span class="r">PLAN SIZE</span></div>
+      <div class="plan-picks">
+        <button class="plan-pick"><span class="radio"></span><b>Linode 8GB</b><span class="spec">4 vCPU · 8 GB · 160 GB SSD</span><span class="pr">$58<small>/ 节点 / 月</small></span><span class="ptag">共享 CPU</span></button>
+        <button class="plan-pick"><span class="radio"></span><b>Linode 24GB 高内存</b><span class="spec">2 vCPU · 24 GB · 20 GB SSD</span><span class="pr">$60<small>/ 节点 / 月</small></span><span class="ptag">高内存</span></button>
+        <button class="plan-pick on"><span class="radio"></span><b>Dedicated 16GB</b><span class="spec">8 vCPU · 16 GB · 320 GB SSD</span><span class="pr">$148<small>/ 节点 / 月</small></span><span class="ptag">专用 CPU</span></button>
+      </div>
+    </div>
+
+    <div class="mdl-sec">
+      <div class="mdl-label">数量与自动伸缩 <small>自动伸缩会在最小与最大节点数之间调整</small><span class="r">CAPACITY</span></div>
+      <div class="pool-edit-row">
+        <span class="mini-label">节点数</span><div class="stepper"><button>−</button><b>2</b><button>+</button></div>
+        <span class="toggle on"></span><span class="vt">开启自动伸缩</span>
+        <span class="auto-details"><span class="numfield">2</span>最少 <span style="color:#9aada1">–</span> <span class="numfield">6</span>最多</span>
+        <span class="rhint">当前 2 台 · 最多 6 台</span>
+      </div>
+    </div>
+
+    <div class="mdl-sec">
+      <div class="mdl-label">节点标签 <small>按 key / value 匹配工作负载</small><span class="r">LABELS · 2</span></div>
+      <div class="kv-edit"><div class="sliminput">workload</div><div class="sliminput">compute</div><button class="kv-remove"><span class="ico" data-ic="x"></span></button></div>
+      <div class="kv-edit"><div class="sliminput">tier</div><div class="sliminput">burst</div><button class="kv-remove"><span class="ico" data-ic="x"></span></button></div>
+      <div class="kvaddline"><button class="kvadd"><span class="ico" data-ic="plus"></span>添加标签</button><span class="kvhint">最多 63 个字符；更新时会整组覆盖原有 labels。</span></div>
+    </div>
+
+    <div class="mdl-sec">
+      <div class="mdl-label">节点污点 <small>让节点排斥未配置 toleration 的 Pod</small><span class="r">TAINTS · 1</span></div>
+      <div class="kv-edit inputs">
+        <div class="sliminput">dedicated</div>
+        <div class="sliminput">compute</div>
+        <div class="sliminput">NoSchedule<span class="ico sel" data-ic="chev"></span></div>
+        <button class="kv-remove"><span class="ico" data-ic="x"></span></button>
+      </div>
+      <div class="kvaddline"><button class="kvadd"><span class="ico" data-ic="plus"></span>添加污点</button><span class="kvhint">效果可选 NoSchedule / PreferNoSchedule / NoExecute。</span></div>
+    </div>
+
+    <div class="mdl-note"><span class="ico" data-ic="info"></span><span>标签和污点会原地更新现有节点，不需要回收；但每次保存都会覆盖整组设置。数量减少或删除节点池会删除实际 Linode 并清空本地存储。</span></div>
+
+    <footer class="mdl-footer">
+      <span class="price">按当前配置 <b>$296 / 月</b> · 2 台 × Dedicated 16GB；自动伸缩最多 6 台</span>
+      <span class="sp"></span>
+      <button class="btn">取消</button>
+      <button class="btn primary"><span class="ico s" data-ic="plus"></span>添加节点池</button>
+    </footer>
+  </section>
+</div>
+<script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.hydrateIcons();</script>
+</body>
+</html>

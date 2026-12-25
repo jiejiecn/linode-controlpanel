@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMEN CONCISE · 简版 Lumen 修改前后对照</title>
+<link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<header class="site-top">
+  <div class="brandline">
+    <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+    <b>Linode</b><span>CONSOLE</span><span class="sep">/</span><span>LUMEN CONCISE</span><span class="sep">/</span><span class="cn">简版 Lumen · 设计提案</span>
+  </div>
+  <span class="top-note">DEC 2026 · DESIGN PROPOSAL · 4 CORE PAGES</span>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <div class="kicker"><span class="bar"></span>QUIET BY DESIGN <span class="cn">/ 不是说少一点，而是只先给重点</span></div>
+      <h1>少一点信息，<span>多一点重点。</span></h1>
+      <p class="lede">一套保留 LUMEN 气质的简版提案：雾面玻璃、深墨绿、信号橙与药丸导航都留着；减少常驻卡片和解释文字，把细节放进悬停、点按与展开。下面挑出 4 个核心页面，在同一份演示数据、同一 1600 × 1000 视口下直接对比。</p>
+      <div class="hero-actions">
+        <a class="btn p" href="00-design-board.png">查看设计总览 <span class="arrow">↗</span></a>
+        <a class="btn" href="#all-boards">四屏对照长图 <span class="arrow">↓</span></a>
+        <a class="btn" href="README.md">查看设计说明</a>
+      </div>
+    </div>
+    <div class="hero-stats" aria-label="方案摘要">
+      <div><b class="accent">−54.4%</b><span>四屏合计可见文字量</span></div>
+      <div><b>4</b><span>核心页面</span></div>
+      <div><b>0</b><span>生产代码改动</span></div>
+    </div>
+  </section>
+
+  <section class="viewer-card" aria-label="修改前后互动对照">
+    <div class="viewer-top">
+      <div class="page-tabs" role="tablist" aria-label="选择核心页面">
+        <button class="page-tab on" role="tab" aria-selected="true"><span class="num">01</span>概览<span class="delta">−60.6%</span></button>
+        <button class="page-tab" role="tab" aria-selected="false"><span class="num">02</span>云主机<span class="delta">−67.5%</span></button>
+        <button class="page-tab" role="tab" aria-selected="false"><span class="num">03</span>Kubernetes<span class="delta">−34.0%</span></button>
+        <button class="page-tab" role="tab" aria-selected="false"><span class="num">04</span>历史账单<span class="delta">−36.2%</span></button>
+      </div>
+      <div class="view-links">
+        <a href="compare-01-overview.png" id="link-compare">打开对照长图 <span class="out">↗</span></a>
+        <a href="01-overview-after.html" id="link-source">打开简版原稿 <span class="out">↗</span></a>
+      </div>
+    </div>
+
+    <div class="viewer-meta">
+      <div>
+        <div class="kicker" id="page-kicker"><span class="bar"></span>01 / OVERVIEW · 修改前后对照</div>
+        <h2 id="page-summary">先看结论，再看明细。</h2>
+      </div>
+      <div class="stat-badge"><b id="page-stat">−60.6%</b><span>可见文字量</span></div>
+    </div>
+
+    <div class="stage-labels">
+      <span class="tag left">BEFORE · 当前 LUMEN</span>
+      <span class="tag right"><i class="spark"></i>AFTER · LUMEN CONCISE</span>
+    </div>
+    <div class="compare-stage" id="stage" style="--split:50%" aria-label="左右拖动中线比较修改前后">
+      <img id="before-img" src="01-overview-before.png" alt="概览 · 修改前" draggable="false">
+      <div class="after-layer"><img id="after-img" src="01-overview-after.png" alt="概览 · Lumen 简版" draggable="false"></div>
+      <div class="divider"><span class="handle">↔</span></div>
+    </div>
+
+    <div class="viewer-foot">
+      <span class="end">← 修改前</span>
+      <div class="range-wrap"><input class="compare-range" id="slider" type="range" min="0" max="100" value="50" step="1" aria-label="修改前后对比位置"><span class="hint">拖动中线，或用 ← → 键</span></div>
+      <span class="end right">修改后 →</span>
+    </div>
+  </section>
+
+  <section class="insights" id="insights" aria-label="本页的设计动作"></section>
+
+  <div class="section-head" id="all-boards">
+    <h2>四屏完整对照长图</h2>
+    <span>PNG · 2480 × 1080 · 适合放大评审或转发</span>
+  </div>
+  <section class="board-links" aria-label="全部对照长图">
+    <a class="board-link main" href="00-design-board.png"><div class="thumb"><img src="00-design-board.png" alt="Lumen 简版设计总览"></div><div class="label"><b>设计总览</b><span>4 SCREENS</span></div></a>
+    <a class="board-link" href="compare-01-overview.png"><div class="thumb"><img src="compare-01-overview.png" alt="概览修改前后对照"></div><div class="label"><b>01 概览</b><span>−60.6%</span></div></a>
+    <a class="board-link" href="compare-02-instances.png"><div class="thumb"><img src="compare-02-instances.png" alt="云主机修改前后对照"></div><div class="label"><b>02 云主机</b><span>−67.5%</span></div></a>
+    <a class="board-link" href="compare-03-kubernetes.png"><div class="thumb"><img src="compare-03-kubernetes.png" alt="Kubernetes 修改前后对照"></div><div class="label"><b>03 Kubernetes</b><span>−34.0%</span></div></a>
+    <a class="board-link" href="compare-04-billing.png"><div class="thumb"><img src="compare-04-billing.png" alt="历史账单修改前后对照"></div><div class="label"><b>04 历史账单</b><span>−36.2%</span></div></a>
+  </section>
+
+  <footer class="gallery-foot">
+    <span>STATIC DESIGN PROPOSAL · 生产代码与本轮界面均未改动 · 4 个页面均为 1600 × 1000 独立截图</span>
+    <span>文字量按 body.innerText 去除空白统计（含顶栏） · <a href="README.md">设计说明 README</a></span>
+  </footer>
+</main>
+<script src="gallery.js"></script>
+</body>
+</html>

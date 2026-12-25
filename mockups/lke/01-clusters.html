@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 集群列表</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+</head>
+<body class="lke-body">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main">
+    <header class="page-head">
+      <div>
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 计算 <span class="slash">/</span> <span class="cn">KUBERNETES</span></div>
+        <h1>Kubernetes</h1>
+        <p>管理 LKE 集群的生命周期、控制平面与节点池。</p>
+      </div>
+      <div class="head-actions">
+        <span class="sync"><i></i>更新于 16:29:49</span>
+        <button class="btn"><span class="ico s" data-ic="refresh"></span>刷新</button>
+        <button class="btn primary"><span class="ico s" data-ic="plus"></span>创建集群</button>
+      </div>
+    </header>
+
+    <section class="stat-grid">
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="k8s"></span>集群<span class="mark">CLUSTERS</span></div>
+        <div class="stat-value">3<small>个 · 3 个账号</small></div>
+        <div class="stat-sub"><b>1</b> 个运行中 · <b>2</b> 个可升级至 1.37</div>
+        <div class="stat-bar"><i style="width:100%;background:#2f6650"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="server"></span>工作节点<span class="mark">NODES</span></div>
+        <div class="stat-value">13<small>台</small></div>
+        <div class="stat-sub"><b>12</b> Ready · <b style="color:#ba5b30">1</b> 启动中</div>
+        <div class="stat-bar"><i style="width:92%;background:#263d32"></i><i style="width:8%;background:#ff8a5d"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="cpu"></span>总 vCPU<span class="mark">CAPACITY</span></div>
+        <div class="stat-value">46<small>核</small></div>
+        <div class="stat-sub">按 6 个节点池的规格汇总</div>
+        <div class="stat-bar"><i style="width:57%;background:#6c95af"></i><i style="width:23%;background:#5c806d"></i><i style="width:20%;background:#d08a55"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="memory"></span>总内存<span class="mark">MEMORY</span></div>
+        <div class="stat-value">132<small>GB</small></div>
+        <div class="stat-sub">生产账号占 <b>104 GB</b> · 79%</div>
+        <div class="stat-bar"><i style="width:79%;background:#263d32"></i><i style="width:12%;background:#6c95af"></i><i style="width:9%;background:#c99267"></i></div>
+      </article>
+    </section>
+
+    <div class="toolbar">
+      <div class="seg">
+        <button class="on">按账号 <b>3</b></button>
+        <button>按地域</button>
+        <button>按版本</button>
+      </div>
+      <div class="right">
+        <span class="selectish">全部状态<span class="ico chev" data-ic="chev"></span></span>
+        <span class="selectish">版本：全部<span class="ico chev" data-ic="chev"></span></span>
+        <span>共 3 个集群</span>
+      </div>
+    </div>
+
+    <section class="account-block">
+      <div class="account-head"><span class="acct-dot prod">生</span><b>生产账号</b><small>prod-admin@example.com</small><span class="num">1 个集群</span></div>
+      <div class="card table-card">
+        <table class="clusters">
+          <colgroup><col style="width:21%"><col style="width:8%"><col style="width:13%"><col style="width:12%"><col style="width:19%"><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:9%"></colgroup>
+          <thead><tr><th>集群</th><th>状态</th><th>版本</th><th>地域</th><th>节点池</th><th>节点</th><th>vCPU</th><th>内存</th><th>控制平面</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="cluster-name"><span class="kmark"><span class="ico m" data-ic="k8s"></span></span><div><b>prod-k8s</b><small>#312451 · 创建于 2025/08/02</small></div></div></td>
+              <td><span class="pill ok"><i></i>运行中</span></td>
+              <td><div class="version-cell"><span class="chip">v1.37</span><span class="pill gray">最新</span></div></td>
+              <td>东京 <small class="mono" style="color:#91a497">ap-northeast</small></td>
+              <td><div class="pool-mini"><span class="pool-dot" style="--c:#2a6650"><i></i>general 3</span><span class="pool-dot" style="--c:#6c95af"><i></i>highmem 2</span><span class="pool-dot" style="--c:#c88a5e"><i></i>compute 2</span></div></td>
+              <td class="nodes-cell"><b>6 / 7</b><small>Ready</small></td>
+              <td class="mono" style="color:#234533;font-weight:600">32</td>
+              <td class="mono" style="color:#234533;font-weight:600">104 GB</td>
+              <td><span class="pill blue"><span class="ico xs" data-ic="shield"></span>高可用 · 3</span></td>
+              <td><div class="row-actions"><span class="row-btn" title="Dashboard"><span class="ico" data-ic="terminal"></span></span><span class="row-btn" title="下载 kubeconfig"><span class="ico" data-ic="download"></span></span><span class="row-btn" title="更多"><span class="ico" data-ic="edit"></span></span></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="account-block">
+      <div class="account-head"><span class="acct-dot test">测</span><b>测试账号</b><small>dev-ops@example.com</small><span class="num">1 个集群</span></div>
+      <div class="card table-card">
+        <table class="clusters">
+          <colgroup><col style="width:21%"><col style="width:8%"><col style="width:13%"><col style="width:12%"><col style="width:19%"><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:9%"></colgroup>
+          <thead><tr><th>集群</th><th>状态</th><th>版本</th><th>地域</th><th>节点池</th><th>节点</th><th>vCPU</th><th>内存</th><th>控制平面</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="cluster-name"><span class="kmark"><span class="ico m" data-ic="k8s"></span></span><div><b>staging-k8s</b><small>#298811 · 创建于 2025/10/18</small></div></div></td>
+              <td><span class="pill ok"><i></i>运行中</span></td>
+              <td><div class="version-cell"><span class="chip">v1.36</span><span class="ver-up"><span class="ico xs" data-ic="up"></span>可升级 1.37</span></div></td>
+              <td>新加坡 <small class="mono" style="color:#91a497">ap-south</small></td>
+              <td><div class="pool-mini"><span class="pool-dot" style="--c:#6c95af"><i></i>default 3</span></div></td>
+              <td class="nodes-cell"><b>3 / 3</b><small>Ready</small></td>
+              <td class="mono" style="color:#234533;font-weight:600">6</td>
+              <td class="mono" style="color:#234533;font-weight:600">12 GB</td>
+              <td><span class="pill gray">单控制平面</span></td>
+              <td><div class="row-actions"><span class="row-btn" title="Dashboard"><span class="ico" data-ic="terminal"></span></span><span class="row-btn" title="下载 kubeconfig"><span class="ico" data-ic="download"></span></span><span class="row-btn" title="更多"><span class="ico" data-ic="edit"></span></span></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="account-block">
+      <div class="account-head"><span class="acct-dot global">海</span><b>海外业务</b><small>global-admin@example.com</small><span class="num">1 个集群</span></div>
+      <div class="card table-card">
+        <table class="clusters">
+          <colgroup><col style="width:21%"><col style="width:8%"><col style="width:13%"><col style="width:12%"><col style="width:19%"><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:9%"></colgroup>
+          <thead><tr><th>集群</th><th>状态</th><th>版本</th><th>地域</th><th>节点池</th><th>节点</th><th>vCPU</th><th>内存</th><th>控制平面</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="cluster-name"><span class="kmark"><span class="ico m" data-ic="k8s"></span></span><div><b>eu-edge</b><small>#330124 · 创建于 2025/09/12</small></div></div></td>
+              <td><span class="pill ok"><i></i>运行中</span></td>
+              <td><div class="version-cell"><span class="chip">v1.36</span><span class="ver-up"><span class="ico xs" data-ic="up"></span>可升级 1.37</span></div></td>
+              <td>法兰克福 <small class="mono" style="color:#91a497">eu-central</small></td>
+              <td><div class="pool-mini"><span class="pool-dot" style="--c:#6c95af"><i></i>edge 2</span><span class="pool-dot" style="--c:#c88a5e"><i></i>batch 1</span></div></td>
+              <td class="nodes-cell"><b>3 / 3</b><small>Ready</small></td>
+              <td class="mono" style="color:#234533;font-weight:600">8</td>
+              <td class="mono" style="color:#234533;font-weight:600">16 GB</td>
+              <td><span class="pill gray">单控制平面</span></td>
+              <td><div class="row-actions"><span class="row-btn" title="Dashboard"><span class="ico" data-ic="terminal"></span></span><span class="row-btn" title="下载 kubeconfig"><span class="ico" data-ic="download"></span></span><span class="row-btn" title="更多"><span class="ico" data-ic="edit"></span></span></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="bottom-note">
+      <span class="ico s" data-ic="alert"></span><b>版本升级规则</b><span>每次只能升级到下一个次版本，不能降级；升级控制平面后需逐池回收节点才会运行新版本。</span><span class="sp"></span><span class="mono">LKE API · 4.215</span>
+    </div>
+
+    <section class="lifecycle-grid">
+      <article class="card life-card">
+        <div class="life-head">从提交到可用<span>LIFE CYCLE</span><span class="r">ASYNC CREATION</span></div>
+        <p class="life-desc">集群创建是异步操作；先就绪控制平面，再等待各节点池的节点全部 Ready。</p>
+        <div class="stageflow"><span class="sn"><b>1</b>POST 创建</span><span class="ico ar" data-ic="arrowr"></span><span class="sn"><b>2</b>控制平面</span><span class="ico ar" data-ic="arrowr"></span><span class="sn"><b>3</b>节点 Ready</span><span class="ico ar" data-ic="arrowr"></span><span class="sn"><b>4</b>下载配置</span></div>
+        <div class="life-foot"><span class="ico" data-ic="clock"></span>通常需要 2–5 分钟；期间创建按钮与下载 kubeconfig 保持禁用。</div>
+      </article>
+      <article class="card life-card">
+        <div class="life-head">变更影响范围<span>CHANGE IMPACT</span></div>
+        <div class="impact-rows">
+          <div class="impact-row"><b>调整节点数</b><span>创建或删除 Linode；删除后本地盘数据清空</span></div>
+          <div class="impact-row"><b>标签 / 污点</b><span>整组覆盖并原地更新，无需回收节点</span></div>
+          <div class="impact-row"><b>回收节点池</b><span>逐台替换节点；Pod 重新调度，服务可能短暂波动</span></div>
+        </div>
+      </article>
+      <article class="card life-card">
+        <div class="life-head">可升级集群<span>UPGRADES</span><span class="r">2 CLUSTERS</span></div>
+        <div class="upgrade-row"><b>staging-k8s</b><span>测试账号</span><span class="mono">v1.36 → v1.37</span><span class="ico" data-ic="up"></span></div>
+        <div class="upgrade-row"><b>eu-edge</b><span>海外业务</span><span class="mono">v1.36 → v1.37</span><span class="ico" data-ic="up"></span></div>
+        <p class="life-desc" style="margin-top:9px">只展示下一个次版本；升级前请确认集群已完成备份并处于维护窗口。</p>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>

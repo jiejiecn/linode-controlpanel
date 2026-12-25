@@ -1,26 +1,97 @@
 // Linode API v4 thin client
+import { getApiCache } from './cache.js';
+
 export const API = process.env.LINODE_API_URL || 'https://api.linode.com/v4';
 
 export class LinodeError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
-export async function linodeFetch(token, path, { method = 'GET', body, fetchImpl = fetch, onHeaders, headers = {} } = {}) {
+function headersToObject(headers) {
+  const out = {};
+  if (!headers) return out;
+  try {
+    for (const [key, value] of headers) out[String(key).toLowerCase()] = value;
+  } catch {
+    for (const key of ['x-oauth-scopes', 'x-ratelimit-limit', 'x-ratelimit-remaining', 'x-ratelimit-reset', 'retry-after']) {
+      const value = headers.get?.(key);
+      if (value != null) out[key] = value;
+    }
+  }
+  return out;
+}
+
+function headerGetter(headers) {
+  return { get: name => headers?.[String(name).toLowerCase()] ?? null };
+}
+
+async function rawLinodeFetch(token, path, { method = 'GET', body, fetchImpl = fetch, onHeaders, headers = {} } = {}) {
   const res = await fetchImpl(API + path, {
     method,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...headers },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (onHeaders && res.headers?.get) onHeaders(res.headers);
+  const headerObj = headersToObject(res.headers);
   const text = await res.text();
   let data = {};
   try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
   if (!res.ok) {
     let msg = data.errors?.map(e => (e.field ? `${e.field}: ` : '') + e.reason).join('; ') || `HTTP ${res.status}`;
     if (res.status === 429) msg = '请求过于频繁（429），请稍后再试';
-    throw new LinodeError(res.status, msg);
+    const err = new LinodeError(res.status, msg);
+    err.headers = headerObj;
+    throw err;
   }
-  return data;
+  return { data, headers: headerObj };
+}
+
+export async function linodeFetch(token, path, opts = {}) {
+  const { method = 'GET', fetchImpl = fetch, onHeaders, headers = {}, cache = true } = opts;
+  const usingDefaultFetch = fetchImpl === fetch;
+
+  // Writes must never be cached. Any write may change list/detail results, so bump the
+  // token's cache epoch (before and after the request; a timeout/failure may still have
+  // changed server-side state, and a read started during the write must not stick).
+  if (method !== 'GET') {
+    if (!usingDefaultFetch) return (await rawLinodeFetch(token, path, opts)).data;
+    const apiCache = getApiCache();
+    apiCache.invalidateToken(token);
+    try {
+      return (await rawLinodeFetch(token, path, opts)).data;
+    } finally {
+      apiCache.invalidateToken(token);
+    }
+  }
+
+  // Unit tests use a custom fetchImpl and expect to see every call. Bypass caching then,
+  // and allow internal live pollers to opt out with cache:false.
+  if (!cache || !usingDefaultFetch) return (await rawLinodeFetch(token, path, opts)).data;
+
+  try {
+    const apiCache = getApiCache();
+    const out = await apiCache.getOrLoad(token, path, headers, async () => {
+      const r = await rawLinodeFetch(token, path, { method: 'GET', fetchImpl, onHeaders, headers });
+      return { value: r.data, headers: r.headers };
+    });
+    if ((out.cache === 'hit' || out.cache === 'stale') && onHeaders) onHeaders(headerGetter(out.headers));
+    return out.value;
+  } catch (e) {
+    if (e instanceof LinodeError) throw e;
+    if (e && e.status) {
+      const err = new LinodeError(e.status, e.message || '');
+      if (e.retryAfterMs != null) err.retryAfterMs = e.retryAfterMs;
+      if (e.cached) err.cached = true;
+      throw err;
+    }
+    throw e;
+  }
+}
+
+// Synchronous inspection used by batch endpoints (e.g. transfer history) to decide what
+// can be rendered from cache and what still needs background warming.
+export function peekCached(token, path, { headers = {} } = {}) {
+  return getApiCache().peek(token, path, headers);
 }
 
 // Fetch all pages of a paginated collection (opts.maxPages caps very long collections such as events)

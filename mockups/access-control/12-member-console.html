@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8" />
+<title>云主机 · 普通用户视图</title>
+<link rel="stylesheet" href="menu.css" />
+<link rel="stylesheet" href="lke.css" />
+<link rel="stylesheet" href="access.css" />
+</head>
+<body class="lke-body acl-body">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main member-main">
+    <header class="page-head">
+      <div>
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 资源 <span class="slash">/</span> <span class="cn">云主机 · INSTANCES</span></div>
+        <h1>云主机</h1>
+        <p>只显示你已获授权的账号与实例；「仅访问」账号的写操作已禁用。</p>
+      </div>
+      <div class="head-actions">
+        <span class="scope-chip"><span class="ico" data-ic="shield"></span>已授权 2 个账号</span>
+        <span class="sync"><i></i>更新于 10:31:06</span>
+        <button class="btn"><span class="ico s" data-ic="refresh"></span>刷新</button>
+      </div>
+    </header>
+
+    <section class="stat-grid">
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="server"></span>可见云主机<span class="mark">INSTANCES</span></div>
+        <div class="stat-value">5<small>台</small></div>
+        <div class="stat-sub"><b>测试账号 3</b> · <b>海外业务 2</b></div>
+        <div class="stat-bar"><i style="width:60%;background:#5d97b5"></i><i style="width:40%;background:#d08a55"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="power"></span>运行中<span class="mark">RUNNING</span></div>
+        <div class="stat-value">4<small>台</small></div>
+        <div class="stat-sub"><b>1</b> 台已关机 · 可操作账号内可开关机</div>
+        <div class="stat-bar"><i style="width:80%;background:#2a8f6f"></i><i style="width:20%;background:#c8d4cc"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="edit"></span>可操作<span class="mark">OPERATE</span></div>
+        <div class="stat-value">3<small>台</small></div>
+        <div class="stat-sub">位于 <b>测试账号</b> · 写操作已启用</div>
+        <div class="stat-bar"><i style="width:100%;background:#2a8f6f"></i></div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-head"><span class="ico s" data-ic="eye"></span>仅访问<span class="mark">VIEW ONLY</span></div>
+        <div class="stat-value">2<small>台</small></div>
+        <div class="stat-sub">位于 <b>海外业务</b> · 写操作已禁用</div>
+        <div class="stat-bar"><i style="width:100%;background:#77a3bd"></i></div>
+      </article>
+    </section>
+
+    <div class="toolbar">
+      <div class="seg"><button class="on">按账号 <b>2</b></button><button>按地域</button><button>按类型</button></div>
+      <div class="right"><span class="scope-summary"><span class="ico" data-ic="shield"></span>权限由最高管理员配置</span><span style="color:#c0cec5">·</span><span>共 5 台云主机</span></div>
+    </div>
+
+    <section class="member-account">
+      <div class="account-head">
+        <span class="acct-dot test">测</span><b>测试账号</b><small>dev-ops@example.com</small>
+        <span class="access-pill write"><span class="ico" data-ic="edit"></span>可操作</span>
+        <span class="account-note">可在此账号内创建、开关机、重启与销毁资源</span>
+        <span class="num" style="margin-left:auto">3 台云主机</span>
+      </div>
+      <div class="card table-card">
+        <table class="clusters inst-table">
+          <colgroup><col style="width:21%"><col style="width:8%"><col style="width:14%"><col style="width:14%"><col style="width:11%"><col style="width:12%"><col style="width:8%"><col style="width:12%"></colgroup>
+          <thead><tr><th>名称</th><th>状态</th><th>地域</th><th>类型</th><th>IPv4</th><th>镜像</th><th>创建时间</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="inst-name"><span class="imark"><span class="ico" data-ic="server"></span></span><div><b>staging-api-01</b><small>#298811</small></div></div></td>
+              <td><span class="pill ok inst"><i></i>运行中</span></td>
+              <td>东京 <small class="mono" style="color:#91a497">ap-northeast</small></td>
+              <td>Linode 4GB</td>
+              <td class="mono">172.104.88.31</td>
+              <td>debian12</td>
+              <td>2025/10/18</td>
+              <td><div class="inst-actions"><span class="act-btn" title="关机"><span class="ico" data-ic="stop"></span></span><span class="act-btn" title="重启"><span class="ico" data-ic="reboot"></span></span><span class="act-btn danger" title="销毁"><span class="ico" data-ic="trash"></span></span></div></td>
+            </tr>
+            <tr>
+              <td><div class="inst-name"><span class="imark"><span class="ico" data-ic="server"></span></span><div><b>staging-worker-02</b><small>#298814</small></div></div></td>
+              <td><span class="pill ok inst"><i></i>运行中</span></td>
+              <td>新加坡 <small class="mono" style="color:#91a497">ap-south</small></td>
+              <td>Linode 8GB</td>
+              <td class="mono">172.104.90.12</td>
+              <td>ubuntu24.04</td>
+              <td>2025/11/02</td>
+              <td><div class="inst-actions"><span class="act-btn" title="关机"><span class="ico" data-ic="stop"></span></span><span class="act-btn" title="重启"><span class="ico" data-ic="reboot"></span></span><span class="act-btn danger" title="销毁"><span class="ico" data-ic="trash"></span></span></div></td>
+            </tr>
+            <tr>
+              <td><div class="inst-name"><span class="imark"><span class="ico" data-ic="server"></span></span><div><b>staging-db-03</b><small>#298820</small></div></div></td>
+              <td><span class="pill gray inst"><i></i>已关机</span></td>
+              <td>东京 <small class="mono" style="color:#91a497">ap-northeast</small></td>
+              <td>Dedicated 8GB</td>
+              <td class="mono">172.104.90.8</td>
+              <td>debian12</td>
+              <td>2025/09/26</td>
+              <td><div class="inst-actions"><span class="act-btn" title="开机"><span class="ico" data-ic="power"></span></span><span class="act-btn disabled" title="已关机时不可重启"><span class="ico" data-ic="reboot"></span></span><span class="act-btn danger" title="销毁"><span class="ico" data-ic="trash"></span></span></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="member-account">
+      <div class="account-head">
+        <span class="acct-dot global">海</span><b>海外业务</b><small>global-admin@example.com</small>
+        <span class="access-pill read"><span class="ico" data-ic="eye"></span>仅访问</span>
+        <span class="account-note">只读查看；所有写操作已禁用并由服务端拒绝</span>
+        <span class="num" style="margin-left:auto">2 台云主机</span>
+      </div>
+      <div class="card table-card">
+        <table class="clusters inst-table">
+          <colgroup><col style="width:21%"><col style="width:8%"><col style="width:14%"><col style="width:14%"><col style="width:11%"><col style="width:12%"><col style="width:8%"><col style="width:12%"></colgroup>
+          <thead><tr><th>名称</th><th>状态</th><th>地域</th><th>类型</th><th>IPv4</th><th>镜像</th><th>创建时间</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="inst-name"><span class="imark"><span class="ico" data-ic="server"></span></span><div><b>us-edge-01</b><small>#330124</small></div></div></td>
+              <td><span class="pill ok inst"><i></i>运行中</span></td>
+              <td>纽瓦克 <small class="mono" style="color:#91a497">us-east</small></td>
+              <td>Linode 4GB</td>
+              <td class="mono">45.79.112.24</td>
+              <td>ubuntu24.04</td>
+              <td>2025/08/14</td>
+              <td><div class="inst-actions"><span class="ro-tip"><span class="ico" data-ic="lock"></span>仅访问权限，不能执行此操作</span><span class="act-btn disabled"><span class="ico" data-ic="stop"></span></span><span class="act-btn disabled"><span class="ico" data-ic="reboot"></span></span><span class="act-btn danger disabled"><span class="ico" data-ic="trash"></span></span></div></td>
+            </tr>
+            <tr>
+              <td><div class="inst-name"><span class="imark"><span class="ico" data-ic="server"></span></span><div><b>us-backup-02</b><small>#330128</small></div></div></td>
+              <td><span class="pill ok inst"><i></i>运行中</span></td>
+              <td>纽瓦克 <small class="mono" style="color:#91a497">us-east</small></td>
+              <td>Linode 8GB</td>
+              <td class="mono">45.79.112.37</td>
+              <td>debian12</td>
+              <td>2025/08/20</td>
+              <td><div class="inst-actions"><span class="act-btn disabled"><span class="ico" data-ic="stop"></span></span><span class="act-btn disabled"><span class="ico" data-ic="reboot"></span></span><span class="act-btn danger disabled"><span class="ico" data-ic="trash"></span></span></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="users-bottom member-bottom">
+      <article class="card ucard">
+        <div class="uc-k"><i></i>YOUR SCOPE / 你的授权范围</div>
+        <h3>2 个账号 · 1 个可操作 · 1 个仅访问</h3>
+        <p>账号列表由最高管理员分配；权限变更会在下一次请求时立即生效。</p>
+        <div class="role-guide">
+          <div class="rg-row"><span class="gdot test">测</span><span><b>测试账号</b> · 3 台云主机 · 可操作</span></div>
+          <div class="rg-row"><span class="gdot global">海</span><span><b>海外业务</b> · 2 台云主机 · 仅访问</span></div>
+        </div>
+      </article>
+      <article class="card ucard">
+        <div class="uc-k"><i></i>READ-ONLY BEHAVIOR / 仅访问</div>
+        <h3>写操作禁用，并解释原因</h3>
+        <p>被禁用的按钮会说明缺少「可操作」权限；直接调用接口同样会被服务端拒绝。</p>
+        <div class="policy-line"><span class="pn">✓</span><span><b>可查看</b> · 列表、详情、监控、费用与日志</span></div>
+        <div class="policy-line"><span class="pn">×</span><span><b>不可操作</b> · 开关机、重启、销毁、扩容与删除</span></div>
+      </article>
+      <article class="card ucard dark">
+        <div class="uc-k"><i></i>NEED MORE? / 申请更多权限</div>
+        <h3>联系最高管理员调整授权</h3>
+        <p>最高管理员可以在「用户与权限」中为你增加账号，或把某个账号从「仅访问」升级为「可操作」。</p>
+        <div class="audit-link">权限调整后刷新页面，即可看到最新范围 <span class="ico xs" data-ic="arrowr"></span></div>
+      </article>
+    </section>
+
+    <div class="member-foot">
+      <span class="ico" data-ic="shield"></span><span>你是<strong>普通用户</strong>，只能访问被授权的账号。需要更多权限，请联系最高管理员 <b>wanshi</b>。</span><span class="sp"></span><span class="mono">2FA VERIFIED · ROLE MEMBER</span>
+    </div>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="access.js"></script>
+<script>AuthUI.init({ role: 'member', active: 'instances', initial: '林' });</script>
+</body>
+</html>

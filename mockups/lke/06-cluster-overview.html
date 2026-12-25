@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 集群详情 · 概览</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+</head>
+<body class="lke-body">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main">
+    <header class="detail-head">
+      <button class="backb"><span class="ico" data-ic="back"></span></button>
+      <div class="dtitle">
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 计算 <span class="slash">/</span> <span class="cn">KUBERNETES</span> <span class="slash">/</span> CLUSTER #312451</div>
+        <div class="titleline">
+          <h1>prod-k8s</h1>
+          <span class="pill ok"><i></i>运行中</span>
+          <span class="pill blue">v1.37 · 最新</span>
+          <span class="pill blue"><span class="ico xs" data-ic="shield"></span>高可用 · 3</span>
+          <span class="pill gray"><span class="ico xs" data-ic="lock"></span>ACL 已启用</span>
+        </div>
+        <div class="meta"><b>生产账号</b><span class="dotsep">·</span> 东京 ap-northeast <span class="dotsep">·</span> 创建于 2025-08-02 <span class="dotsep">·</span> 3 个节点池 / 7 个节点</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn"><span class="ico s" data-ic="terminal"></span>Dashboard</button>
+        <button class="btn primary"><span class="ico s" data-ic="download"></span>下载 kubeconfig</button>
+        <button class="btn danger icon" title="删除集群"><span class="ico s" data-ic="trash"></span></button>
+      </div>
+    </header>
+
+    <nav class="dtabs">
+      <button class="dtab on">概览</button>
+      <button class="dtab">节点池 <b>3</b></button>
+      <button class="dtab">节点 <b>7</b></button>
+      <button class="dtab">访问与安全</button>
+      <span class="rt"><span class="sync"><i></i>更新于 16:29:49</span><span>｜</span><span>每 10 秒刷新未就绪节点</span></span>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="detail-left">
+      <section class="card topo-card">
+        <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="network"></span></span><b>集群拓扑</b><small>控制平面 → 节点池 → 节点</small><span class="meta">3 个节点池 · 7 台节点 · 32 vCPU · 104 GB</span></div>
+        <div class="topo-canvas">
+          <svg class="wires" viewBox="0 0 1000 76" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M500 0 C500 42 160 20 160 76" stroke="#81998b" stroke-width="1.2" stroke-dasharray="3 5" fill="none" vector-effect="non-scaling-stroke"/>
+            <path d="M500 0 L500 76" stroke="#81998b" stroke-width="1.2" stroke-dasharray="3 5" fill="none" vector-effect="non-scaling-stroke"/>
+            <path d="M500 0 C500 42 840 20 840 76" stroke="#81998b" stroke-width="1.2" stroke-dasharray="3 5" fill="none" vector-effect="non-scaling-stroke"/>
+          </svg>
+
+          <div class="cp-box">
+            <span class="cp-mark"><span class="ico" data-ic="k8s"></span></span>
+            <div class="cp-info"><b>控制平面 · 高可用</b><small>https://4c483-7d2b.ap-northeast-2.linodelke.net:443 <span style="font-family:var(--cn)">⧉</span></small></div>
+            <div class="cp-replicas"><span class="on">1</span><span class="on">2</span><span class="on">3</span></div>
+          </div>
+
+          <div class="pools">
+            <article class="pool-col">
+              <div class="pcol-head"><i class="pcol-dot" style="--c:#2a6650"></i><b>general</b><span class="pcplan">Linode 8GB</span><span class="act"><span class="ico" data-ic="reboot"></span></span></div>
+              <div class="node-list">
+                <div class="node-row"><span class="node-ic"><span class="ico" data-ic="server"></span></span><div class="node-copy"><b>lke312451-501-4df617</b><small>172.105.1.3 · 192.168.131.11</small></div><span class="node-status"><i></i>Ready</span></div>
+                <div class="node-row"><span class="node-ic"><span class="ico" data-ic="server"></span></span><div class="node-copy"><b>lke312451-501-4e1506</b><small>172.105.2.6 · 192.168.130.12</small></div><span class="node-status"><i></i>Ready</span></div>
+                <div class="node-row"><span class="node-ic"><span class="ico" data-ic="server"></span></span><div class="node-copy"><b>lke312451-501-4e33f5</b><small>172.105.3.9 · 192.168.131.13</small></div><span class="node-status"><i></i>Ready</span></div>
+              </div>
+              <div class="pcol-foot"><b>3 台</b> · 12 核 · 24 GB<span class="link">调整数量</span></div>
+            </article>
+
+            <article class="pool-col">
+              <div class="pcol-head"><i class="pcol-dot" style="--c:#6c95af"></i><b>highmem</b><span class="pcplan">Linode 24GB 高内存</span><span class="act"><span class="ico" data-ic="reboot"></span></span></div>
+              <div class="node-list">
+                <div class="node-row"><span class="node-ic"><span class="ico" data-ic="server"></span></span><div class="node-copy"><b>lke312451-502-4e52e4</b><small>172.105.4.12 · 192.168.133.14</small></div><span class="node-status"><i></i>Ready</span></div>
+                <div class="node-row"><span class="node-ic"><span class="ico" data-ic="server"></span></span><div class="node-copy"><b>lke312451-502-4e71d3</b><small>172.105.5.15 · 192.168.135.15</small></div><span class="node-status"><i></i>Ready</span></div>
+              </div>
+              <div class="pcol-foot"><b>2 台</b> · 4 核 · 48 GB<span class="link">调整数量</span></div>
+            </article>
+
+            <article class="pool-col">
+              <div class="pcol-head"><i class="pcol-dot" style="--c:#c88a5e"></i><b>compute</b><span class="pcplan">Dedicated 16GB</span><span class="act"><span class="ico" data-ic="reboot"></span></span></div>
+              <div class="node-list">
+                <div class="node-row"><span class="node-ic"><span class="ico" data-ic="server"></span></span><div class="node-copy"><b>lke312451-503-4e90c2</b><small>172.105.6.18 · 192.168.134.16</small></div><span class="node-status"><i></i>Ready</span></div>
+                <div class="node-row warn"><span class="node-ic"><span class="ico" data-ic="server"></span></span><div class="node-copy"><b>lke312451-503-4eafb1</b><small>172.105.8.27 · 192.168.135.17</small></div><span class="node-status"><i></i>启动中</span></div>
+              </div>
+              <div class="pcol-foot"><b>2 台</b> · 16 核 · 32 GB<span class="link">调整数量</span></div>
+            </article>
+          </div>
+        </div>
+        <div class="topo-note"><span class="ico" data-ic="info"></span>节点就绪状态与节点池节点列表来自 <span class="mono">GET /lke/clusters/{id}</span>；1 个节点仍在启动，页面每 10 秒自动刷新。</div>
+      </section>
+
+      <div class="lower-panels">
+        <section class="card mini-card">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="activity"></span></span><b>容量与自动伸缩</b><span class="meta">AUTOSCALER</span></div>
+          <div class="auto-row"><b>general</b><span class="cnt">3 节点</span><div class="track"><em style="left:33%;width:50%;background:none"></em><i style="width:33%;background:#2a6650"></i></div><span class="range">3–6</span></div>
+          <div class="auto-row"><b>highmem</b><span class="cnt">2 节点</span><div class="track"><i style="width:100%;background:#6c95af"></i></div><span class="range">固定 · 关闭</span></div>
+          <div class="auto-row"><b>compute</b><span class="cnt">2 节点</span><div class="track"><em style="left:20%;width:60%;background:none"></em><i style="width:20%;background:#c88a5e"></i></div><span class="range">2–5</span></div>
+          <div class="lower-foot"><span><b>最大 13 节点</b> · 当前 7 · 还可自动增加 6 台</span><span class="link">管理节点池<span class="ico" data-ic="arrowr"></span></span></div>
+        </section>
+        <section class="card mini-card">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="terminal"></span></span><b>连接集群</b><span class="meta">KUBECTL</span></div>
+          <div class="connect-row"><span class="sn">01</span><div><b>下载 kubeconfig</b><small>包含集群管理员凭据，请妥善保管</small></div><button class="btn">下载</button></div>
+          <div class="connect-row"><span class="sn">02</span><div><b>验证节点</b><small><code>kubectl get nodes</code></small></div><span class="cl">复制命令</span></div>
+          <div class="lower-foot"><span>Dashboard 与 kubeconfig 需要 <span class="mono">lke:read_write</span></span><span class="link">访问与安全<span class="ico" data-ic="arrowr"></span></span></div>
+        </section>
+      </div>
+      </div>
+
+      <aside class="side-stack">
+        <section class="card side-card">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="gauge"></span></span><b>集群概况</b><span class="meta">OVERVIEW</span></div>
+          <div class="overview-grid">
+            <div class="ov-cell"><small>状态</small><b class="okline">运行中</b></div>
+            <div class="ov-cell"><small>Kubernetes 版本</small><b>v1.37 <span style="color:#1c8764">· 最新</span></b></div>
+            <div class="ov-cell"><small>控制平面</small><b>高可用 · 3 副本</b></div>
+            <div class="ov-cell"><small>访问控制 ACL</small><b>已启用 · 3 条规则</b></div>
+          </div>
+          <div class="endpointbox"><span>API</span><span class="ep">https://4c483-7d2b.ap-northeast-2.linodelke.net:443</span><span class="ico" data-ic="copy"></span></div>
+          <div class="side-link"><span>升级与版本策略</span><span class="sp"></span><small>已经是当前最新版本</small><span class="ico" data-ic="arrowr"></span></div>
+        </section>
+
+        <section class="card side-card">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="layers"></span></span><b>资源分布</b><small>按节点池</small><span class="meta">NODE POOLS</span></div>
+          <div class="resline"><span class="rl"><span class="ico" data-ic="server"></span>节点</span><div class="rbar"><i style="width:43%;background:#2a6650"></i><i style="width:28.5%;background:#6c95af"></i><i style="width:28.5%;background:#c88a5e"></i></div><span class="rv">7 台</span></div>
+          <div class="resline"><span class="rl"><span class="ico" data-ic="cpu"></span>vCPU</span><div class="rbar"><i style="width:37.5%;background:#2a6650"></i><i style="width:12.5%;background:#6c95af"></i><i style="width:50%;background:#c88a5e"></i></div><span class="rv">32 核</span></div>
+          <div class="resline"><span class="rl"><span class="ico" data-ic="memory"></span>内存</span><div class="rbar"><i style="width:23%;background:#2a6650"></i><i style="width:46%;background:#6c95af"></i><i style="width:31%;background:#c88a5e"></i></div><span class="rv">104 GB</span></div>
+          <div class="reslegend"><span><i style="--c:#2a6650"></i>general · 3 节点</span><span><i style="--c:#6c95af"></i>highmem · 2 节点</span><span><i style="--c:#c88a5e"></i>compute · 2 节点</span></div>
+        </section>
+
+        <section class="card side-card fill">
+          <div class="card-head"><span class="ch-ic"><span class="ico" data-ic="activity"></span></span><b>最近活动</b><span class="meta">ACTIVITY</span></div>
+          <div class="eventline"><i class="edot"></i><div><b>compute 节点池自动伸缩范围更新为 2–5</b><small>今天 14:22 · admin</small></div></div>
+          <div class="eventline warn"><i class="edot"></i><div><b>节点 lke312451-503-4eafb1 启动中，已自动回收 1 次</b><small>今天 13:58 · 系统</small></div></div>
+          <div class="eventline"><i class="edot"></i><div><b>下载 kubeconfig · prod-k8s</b><small>昨天 18:04 · admin</small></div></div>
+          <div class="eventline"><i class="edot"></i><div><b>更新节点池 compute 的标签与污点</b><small>12-22 10:16 · admin</small></div></div>
+          <div class="side-link" style="margin-top:auto"><span>查看全部操作日志</span><span class="sp"></span><small>4 条最近记录</small><span class="ico" data-ic="arrowr"></span></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>

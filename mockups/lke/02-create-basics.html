@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 创建集群 · 基础与版本</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+</head>
+<body class="lke-body">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main">
+    <header class="create-head">
+      <button class="backb"><span class="ico" data-ic="back"></span></button>
+      <div class="create-title">
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 计算 <span class="slash">/</span> <span class="cn">KUBERNETES</span> <span class="slash">/</span> CREATE CLUSTER</div>
+        <h1>创建 Kubernetes 集群</h1>
+        <p>选择基础信息；之后配置控制平面访问边界和节点池。</p>
+      </div>
+      <div class="head-actions"><span class="pill blue">LKE Standard</span><span class="pill gray">异步创建 · 约 2–5 分钟</span></div>
+    </header>
+
+    <div class="create-layout">
+      <section class="create-left">
+        <div class="steps">
+          <button class="step active"><span class="n">01</span><span class="tx"><small>BASICS &amp; VERSION</small><b>基础与版本</b></span><span class="st">●</span></button>
+          <button class="step"><span class="n">02</span><span class="tx"><small>CONTROL PLANE</small><b>控制平面与访问</b></span></button>
+          <button class="step todo"><span class="n">03</span><span class="tx"><small>NODE POOLS</small><b>节点池</b></span></button>
+        </div>
+
+        <div class="card flow-card">
+          <div class="sec-title">
+            <span class="idx">01</span>
+            <div><h2>基础信息与版本</h2><p>名称、归属账号、地域与 Kubernetes 版本；版本列表来自 <span class="mono">/lke/versions</span>。</p></div>
+          </div>
+
+          <div class="form-stack">
+            <div class="form-row">
+              <div class="form-label"><b>集群名称</b><small>显示名称，可稍后修改</small></div>
+              <div>
+                <div class="input focus"><span>checkout-prod</span><span class="counter">13 / 32</span></div>
+                <div class="form-hint" style="margin-left:0;margin-top:4px">1–32 个字符。创建后会作为集群标题与搜索关键词。</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label"><b>归属账号</b><small>决定 Token、地域与配额</small></div>
+              <div class="choice-row">
+                <button class="acct-pick on"><span class="ad" style="background:#1e7f66">生</span><span><b>生产账号</b><small>prod-admin@example.com</small></span><span class="rad"></span></button>
+                <button class="acct-pick"><span class="ad" style="background:#5a91ad">测</span><span><b>测试账号</b><small>dev-ops@example.com</small></span><span class="rad"></span></button>
+                <button class="acct-pick"><span class="ad" style="background:#c06e45">海</span><span><b>海外业务</b><small>global-admin@example.com</small></span><span class="rad"></span></button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label"><b>地域</b><small>指定集群运行位置</small></div>
+              <div>
+                <div class="region-row">
+                  <button class="region-pick on"><b>东京</b><small>ap-northeast</small></button>
+                  <button class="region-pick"><b>新加坡</b><small>ap-south</small></button>
+                  <button class="region-pick"><b>法兰克福</b><small>eu-central</small></button>
+                  <button class="region-pick"><b>纽瓦克</b><small>us-east</small></button>
+                </div>
+                <div class="form-hint" style="margin-left:0;margin-top:4px">仅显示账号支持 Kubernetes 且有可用规格的地域；地域创建后不可更改。</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label"><b>Kubernetes 版本</b><small>可用版本由 API 提供</small></div>
+              <div>
+                <div class="ver-row">
+                  <button class="ver-pick on"><span class="tagtop">最新稳定</span><b>v1.37</b><small>最新补丁随创建部署</small></button>
+                  <button class="ver-pick"><b>v1.36</b><small>上一个次版本</small></button>
+                  <button class="ver-pick"><b>v1.35</b><small>兼容旧工作负载</small></button>
+                </div>
+                <div class="form-hint" style="margin-left:0;margin-top:5px">只能升级到下一个次版本，不支持降级。此处展示的版本号仅为效果图示意。</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label"><b>标签</b><small>可选，用于组织与搜索</small></div>
+              <div class="tagline">
+                <span class="tagchip">env:prod</span>
+                <span class="tagchip">team:checkout</span>
+                <span class="tag-add"><span class="ico xs" data-ic="plus"></span>添加标签</span>
+                <span class="form-hint" style="margin:0 0 0 4px">写入集群的 <span class="mono">tags[]</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="api-box">
+            <div class="api-notes">
+              <div class="after-k">创建完成后 <span>READY TO CONNECT</span></div>
+              <div class="after-item"><span class="ai"><span class="ico" data-ic="download"></span></span><div><b>下载 kubeconfig</b><small>需要 <span class="mono">lke:read_write</span>；包含集群管理员凭据。</small></div></div>
+              <div class="after-item"><span class="ai"><span class="ico" data-ic="terminal"></span></span><div><b>打开 Dashboard / API Endpoints</b><small>控制平面就绪后生成；通常需要 2–5 分钟。</small></div></div>
+            </div>
+            <div class="codebox">
+              <div class="codehead"><span class="dot"></span>POST /v4/lke/clusters<span class="r">REQUEST PREVIEW</span></div>
+<pre>{
+  <span class="k">"label"</span>: <span class="s">"checkout-prod"</span>,
+  <span class="k">"region"</span>: <span class="s">"ap-northeast"</span>,
+  <span class="k">"k8s_version"</span>: <span class="s">"1.37"</span>,
+  <span class="k">"tags"</span>: [<span class="s">"env:prod"</span>, <span class="s">"team:checkout"</span>]
+}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-actions">
+          <span class="hint">步骤 1 / 3 · 基础信息完整</span><span class="sp"></span>
+          <button class="btn">取消</button>
+          <button class="btn primary">下一步：控制平面与访问<span class="ico s" data-ic="arrowr"></span></button>
+        </div>
+      </section>
+
+      <aside class="card summary">
+        <div class="sum-eyebrow"><i></i>本次创建 <span>/</span> NEW CLUSTER</div>
+        <div class="sum-head">
+          <span class="sum-mark"><span class="ico" data-ic="k8s"></span></span>
+          <div class="sum-name"><b>checkout-prod</b><small>生产账号 · 东京 ap-northeast</small></div>
+          <span class="pill gray">配置中</span>
+        </div>
+        <div class="sum-divider"></div>
+        <div class="sum-grid">
+          <div class="sum-cell"><small><span class="ico" data-ic="layers"></span>Kubernetes 版本</small><b>v1.37 <span class="mono">· 最新稳定</span></b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="globe"></span>地域</small><b>东京 <span class="mono">ap-northeast</span></b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="server"></span>归属账号</small><b>生产账号</b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="shield"></span>控制平面</small><b>下一步选择</b></div>
+        </div>
+
+        <div class="sum-section">
+          <div class="sum-label">控制平面与访问</div>
+          <div class="sum-empty">尚未配置 · 下一步选择高可用与 ACL</div>
+        </div>
+        <div class="sum-section">
+          <div class="sum-label">节点池</div>
+          <div class="sum-empty">尚未添加 · 至少需要 1 个节点池</div>
+        </div>
+
+        <div class="sum-cost">
+          <div class="sum-cost-top"><small>估算费用</small><b>$ —</b><span>/ 月</span></div>
+          <p>选择节点池后生成月费用估算；控制平面、HA 与节点按账号可见的 LKE / Linode 目录价格计算。</p>
+          <div class="sum-checks"><span class="check"><span class="ico" data-ic="check"></span>名称可用</span><span class="check"><span class="ico" data-ic="check"></span>版本可用</span><span class="check wait"><span class="ico" data-ic="check"></span>控制平面</span><span class="check wait"><span class="ico" data-ic="check"></span>节点池</span></div>
+          <button class="btn primary sum-primary">下一步：控制平面与访问<span class="ico s" data-ic="arrowr"></span></button>
+          <div class="sum-note"><span class="ico" data-ic="info"></span>提交后由 Linode 异步创建。创建开始时即可返回列表；控制平面与节点就绪通常需要 2–5 分钟。</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>

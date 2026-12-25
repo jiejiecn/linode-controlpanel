@@ -1,0 +1,80 @@
+{
+  "captionedAt": "2026-12-24T10:08:58.861Z",
+  "passed": [
+    "gallery images load",
+    "4 page tabs rendered",
+    "3 insight cards on first page",
+    "all four after images load via tabs",
+    "tabs switch correct after images",
+    "split resets to 50% on page switch",
+    "all tabs have three insights",
+    "pointer drag updates split (74.00000073758497%)",
+    "all gallery links resolve to files",
+    "gallery full-page screenshot saved",
+    "overview: page fits 1600×1000",
+    "overview: topbar mounted",
+    "overview: no visible overflow",
+    "instances: page fits 1600×1000",
+    "instances: topbar mounted",
+    "instances: no visible overflow",
+    "kube: page fits 1600×1000",
+    "kube: topbar mounted",
+    "kube: no visible overflow",
+    "billing: page fits 1600×1000",
+    "billing: topbar mounted",
+    "billing: no visible overflow",
+    "no JS exceptions or console errors"
+  ],
+  "failed": [],
+  "gallery": {
+    "title": "LUMEN CONCISE · 简版 Lumen 修改前后对照",
+    "linksChecked": 7,
+    "fullHeight": 1972,
+    "drag": {
+      "split": "74.00000073758497%",
+      "slider": "74"
+    }
+  },
+  "overview": {
+    "innerW": 1600,
+    "innerH": 1000,
+    "scrollW": 1600,
+    "scrollH": 1000,
+    "mainText": 425,
+    "overflow": [],
+    "topbar": true,
+    "icons": 8
+  },
+  "instances": {
+    "innerW": 1600,
+    "innerH": 1000,
+    "scrollW": 1600,
+    "scrollH": 1000,
+    "mainText": 728,
+    "overflow": [],
+    "topbar": true,
+    "icons": 9
+  },
+  "kube": {
+    "innerW": 1600,
+    "innerH": 1000,
+    "scrollW": 1600,
+    "scrollH": 1000,
+    "mainText": 603,
+    "overflow": [],
+    "topbar": true,
+    "icons": 9
+  },
+  "billing": {
+    "innerW": 1600,
+    "innerH": 1000,
+    "scrollW": 1600,
+    "scrollH": 1000,
+    "mainText": 607,
+    "overflow": [],
+    "topbar": true,
+    "icons": 8
+  },
+  "failedN": 0,
+  "passedN": 23
+}

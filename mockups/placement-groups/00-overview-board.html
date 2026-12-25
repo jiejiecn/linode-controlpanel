@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=2800, initial-scale=1" />
+<title>置放群组 · 创建与编辑 · LUMEN 效果图总览</title>
+<link rel="stylesheet" href="assets/fonts.css" />
+<link rel="stylesheet" href="placement-groups.css" />
+</head>
+<body class="pgx-board">
+
+<div class="board-wrap">
+  <div class="bhead">
+    <div>
+      <div class="beyebrow"><i></i>LUMEN · DESIGN PROPOSAL <span style="opacity:.45">/</span> PLACEMENT GROUPS</div>
+      <h1>置放群组 · 创建与编辑</h1>
+      <p>在现有 LUMEN 工作台体系上补齐写入闭环：沿用雾白玻璃、墨绿主操作与单一信号橙。</p>
+    </div>
+    <div class="meta"><b>4 张界面效果图 · 1600 × 1000</b>v1.0 · 待确认后开工<br />静态设计稿，不改动生产代码</div>
+  </div>
+
+  <div class="bgrid">
+    <div class="bcard">
+      <div class="bshot"><img src="01-list-entry.png" alt="置放群组列表入口效果图" /></div>
+      <div class="bcap"><div class="bno">01</div><div><h2>列表入口</h2><p>「创建置放群组」沿用 NodeBalancer 的按钮落点；行尾保留详情箭头，并增加编辑铅笔。</p></div></div>
+    </div>
+    <div class="bcard">
+      <div class="bshot"><img src="02-create-placement-group.png" alt="创建置放群组效果图" /></div>
+      <div class="bcap"><div class="bno">02</div><div><h2>创建置放群组</h2><p>基础信息、策略选择、可选初始成员；右侧回显成员分布、校验项与「创建后自动完成」。</p></div></div>
+    </div>
+    <div class="bcard">
+      <div class="bshot"><img src="03-edit-placement-group.png" alt="编辑置放群组效果图" /></div>
+      <div class="bcap"><div class="bno">03</div><div><h2>编辑置放群组</h2><p>只开放名称与成员：锁定字段明确带锁；右侧汇总本次变更，并预告严格策略的校验后果。</p></div></div>
+    </div>
+    <div class="bcard">
+      <div class="bshot"><img src="04-detail-entry.png" alt="置放群组详情入口效果图" /></div>
+      <div class="bcap"><div class="bno">04</div><div><h2>详情入口</h2><p>详情标题卡右侧增加「编辑置放群组」主按钮；原来的只读提示替换为可调整范围与锁定说明。</p></div></div>
+    </div>
+  </div>
+
+  <div class="bnotes five">
+    <div class="bnote lead">
+      <div class="bk"><i></i>GUIDING PRINCIPLE</div>
+      <h3>只让真正可改的字段可编辑</h3>
+      <p>按 Linode API 的真实能力设计：<b>名称可改、成员可增删；账号、地域、类型、策略创建后锁定。</b>提前讲清边界，比提交后再报错更可靠。</p>
+    </div>
+    <div class="bnote">
+      <div class="bk"><i></i>LOCKED FIELDS</div>
+      <h3>用带锁的只读面板</h3>
+      <p>不用灰掉的下拉框，而是把锁定项做成带锁图标的信息面板，并写明「如需更换，请新建群组并迁移成员」。</p>
+    </div>
+    <div class="bnote">
+      <div class="bk"><i></i>POLICY IS THE RISK SWITCH</div>
+      <h3>策略后果写在选择卡里</h3>
+      <p><b>严格 strict：</b>不合规即拒绝加入，每组上限 5 台。<br /><b>宽松 flexible：</b>允许暂时不合规，由平台迁移恢复，上限 250 台，迁移时可能短暂重启。</p>
+    </div>
+    <div class="bnote">
+      <div class="bk"><i></i>ELIGIBLE MEMBERS</div>
+      <h3>成员规则前置到候选列表</h3>
+      <p>只列同账号、同地域主机；已在其他置放群组的主机置灰并标出所在群组。一台主机只能属于一个置放群组。</p>
+    </div>
+    <div class="bnote">
+      <div class="bk"><i></i>HONEST PARTIAL RESULTS</div>
+      <h3>部分失败也不假装成功</h3>
+      <p>名称、移出、加入是多次 API 操作：右侧预告执行顺序，页面逐项反馈实际结果；若加入被拒，名称与移出仍可能生效。</p>
+    </div>
+  </div>
+
+  <div class="bfoot"><span>静态设计稿 · 演示数据 · 仅用于确认界面方向</span><span class="mono">LUMEN · PLACEMENT GROUPS · DESIGN REVIEW 01</span></div>
+</div>
+</body>
+</html>

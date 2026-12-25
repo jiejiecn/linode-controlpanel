@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="board-body">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · Kubernetes / LKE UI 效果图总览</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body class="board-body">
+  <div class="topline">
+    <div class="study">
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+      <span>LINODE CONSOLE</span><span class="sl">/</span><span>LUMEN DESIGN SYSTEM</span><span class="sl">/</span><span class="cn">KUBERNETES CLUSTER LIFECYCLE</span><span class="badge">LKE · UI CONCEPT</span>
+    </div>
+    <div class="meta">DEC 2026 · 3000 × 1840 · BASED ON LINODE API 4.215.0</div>
+  </div>
+
+  <header class="head">
+    <div class="left">
+      <div class="kicker"><i></i>KUBERNETES ENGINE / CREATE · OPERATE · UPGRADE</div>
+      <h1>从创建到升级，<span class="soft">一条完整的 LKE 生命周期。</span><em>Own the whole loop.</em></h1>
+      <p class="lede">三步创建集群，统一管理节点池、版本升级、访问控制与 kubeconfig；每个字段和状态都对应 Linode API v4 的真实能力。</p>
+    </div>
+    <div class="head-right">
+      <div class="stat"><b>9</b><small>交互屏幕</small></div><span class="vr"></span>
+      <div class="stat"><b>03</b><small>创建步骤</small></div><span class="vr"></span>
+      <div class="stat"><b>06</b><small>核心 API 端点</small></div>
+    </div>
+  </header>
+
+  <div class="group-head"><span class="no">01</span><h2>创建集群</h2><span class="en">CREATE A CLUSTER / THREE-STEP FLOW</span><span class="note">基础与版本 → 控制平面与访问 → 节点池；右侧确认栏贯穿三步，检查项与费用实时更新。</span></div>
+  <section class="shots">
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">01</span><div><b>集群列表与入口</b><small>CLUSTER INVENTORY</small></div><span class="tag">入口</span></figcaption><img src="01-clusters.png" alt="集群列表"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">02</span><div><b>基础与版本</b><small>STEP 01 / BASICS</small></div><span class="tag">配置</span></figcaption><img src="02-create-basics.png" alt="创建集群基础与版本"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">03</span><div><b>控制平面与访问</b><small>STEP 02 / CONTROL PLANE</small></div><span class="tag">安全</span></figcaption><img src="03-create-access.png" alt="控制平面与访问"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">04</span><div><b>节点池与确认</b><small>STEP 03 / NODE POOLS</small></div><span class="tag">提交</span></figcaption><img src="04-create-nodepools.png" alt="节点池与确认"></figure>
+  </section>
+
+  <div class="group-head"><span class="no">02</span><h2>运行与管理</h2><span class="en">RUN &amp; EVOLVE / MANAGE THE CLUSTER</span><span class="note">节点池、版本升级与访问边界都在集群详情的同一套标签页中；破坏性操作都会先展示影响范围。</span></div>
+  <section class="shots">
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">05</span><div><b>节点池编辑器</b><small>ADD / EDIT A NODE POOL</small></div><span class="tag">弹窗</span></figcaption><img src="05-pool-editor.png" alt="节点池编辑器"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">06</span><div><b>集群概览</b><small>CLUSTER OVERVIEW</small></div><span class="tag">拓扑</span></figcaption><img src="06-cluster-overview.png" alt="集群概览"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">07</span><div><b>节点池 · 升级后待回收</b><small>NODE POOLS / PENDING RECYCLE</small></div><span class="tag">版本</span></figcaption><img src="07-node-pools.png" alt="节点池管理"></figure>
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">08</span><div><b>升级控制平面</b><small>UPGRADE CONFIRMATION</small></div><span class="tag">确认</span></figcaption><img src="08-upgrade-dialog.png" alt="升级控制平面"></figure>
+  </section>
+
+  <section class="shots row3">
+    <figure class="shot"><figcaption class="shot-cap"><span class="n">09</span><div><b>访问与安全</b><small>ACCESS &amp; SECURITY</small></div><span class="tag">治理</span></figcaption><img src="09-access-security.png" alt="访问与安全"></figure>
+    <article class="info-card">
+      <div class="ic-eyebrow"><i></i>LINODE API v4 / FIELD MAPPING</div>
+      <h3>界面字段 → API 能力</h3>
+      <p>提交与转换都使用官方资源模型，不在前端发明不存在的集群参数。</p>
+      <div class="api-grid">
+        <code>GET /lke/versions</code><span>Kubernetes 版本选项</span>
+        <code>GET /lke/types</code><span>HA 控制平面区域价</span>
+        <code>GET /linode/types</code><span>节点规格 · 区域价格</span>
+        <code>POST /lke/clusters</code><span>label · region · k8s_version</span>
+        <code>control_plane.*</code><span>HA · ACL 地址列表</span>
+        <code>node_pools[]</code><span>type · count · autoscaler</span>
+        <code>labels / taints</code><span>节点调度标签与污点</span>
+        <code>PUT /lke/clusters/{id}</code><span>名称 · 标签 · 版本 · HA</span>
+        <code>…/pools · …/recycle</code><span>增删改 · 逐台替换节点</span>
+      </div>
+      <div class="divider"></div>
+      <div class="ic-eyebrow"><i></i>PRICING &amp; QUOTAS</div>
+      <p>费用只作为“估算”：HA 控制平面按 LKE type 区域价（示意 +$60/月），节点按 Linode type 价格汇总，自动伸缩说明可能增加费用。</p>
+    </article>
+    <article class="info-card">
+      <div class="ic-eyebrow"><i></i>INTERACTION PRINCIPLES</div>
+      <h3>交互规则写进界面</h3>
+      <div class="info-list">
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>异步创建</b>：提交后立即返回列表，创建中禁用下载 kubeconfig；2–5 分钟后可连接。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>版本只能逐个小版本升级</b>：不提供降级入口；升级后节点池显示“待回收”。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>不可逆设置要显式确认</b>：HA 开启后不可关闭；ACL 启用后只能调整开关与规则。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>破坏性操作写清影响</b>：改变节点数、回收或删除节点池前说明 Pod 重调度与本地盘丢失。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>权限先于按钮</b>：无 <span class="mono">lke:read_write</span> 时禁用写操作并解释原因，而不是让请求失败。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>就地更新</b>：标签、污点整组覆盖并应用到现有节点，无需回收；界面说明覆盖语义。</span></div>
+      </div>
+    </article>
+    <article class="info-card dark">
+      <div class="ic-eyebrow"><i></i>SCOPE &amp; GUARDRAILS</div>
+      <h3>效果图的范围与边界</h3>
+      <p>以 Standard LKE 的稳定字段为主；界面用中文，所有屏幕沿用 LUMEN 顶栏、玻璃卡与单一信号橙。</p>
+      <div class="info-list">
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>覆盖创建、列表、详情、节点池、升级与访问控制。</b></span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>未纳入 Enterprise / beta 专属字段</b>：tier、stack_type、audit_logs_enabled、node pool k8s_version、update_strategy。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>版本号、价格、IP 与节点名为演示数据</b>，运行时必须从 API 返回读取；不写死 1.37 或 $60。</span></div>
+        <div class="info-row"><span class="ico ic" data-ic="check"></span><span><b>仅设计稿，未改动生产代码。</b> 真实接入前需按本目录 README 的接口矩阵补齐 preflight 与错误态。</span></div>
+      </div>
+      <div class="divider"></div>
+      <p style="margin-top:0">LKE 控制平面免费；HA 控制平面是付费附加项，起价按区域不同。所有节点、NodeBalancer、块存储等正常计费。</p>
+      <div class="board-foot" style="margin-top:auto;padding-top:0"><span class="mono">LUMEN · LKE CONCEPT / DEC 2026</span></div>
+    </article>
+  </section>
+
+  <footer class="board-foot"><span>范围：Kubernetes 集群创建 · 节点池管理 · 版本升级 · 访问与安全。</span><span>静态 HTML / CSS 原稿 + Chrome 渲染脚本包含在目录内。</span><span class="sp"></span><span class="mono">9 SCREENS · 3 CREATE STEPS · LINODE API 4.215.0</span></footer>
+
+  <script src="icons.js"></script><script src="lke-ui.js"></script>
+  <script>LkeUI.hydrateIcons();</script>
+</body>
+</html>

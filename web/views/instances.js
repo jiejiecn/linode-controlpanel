@@ -214,7 +214,7 @@ export default {
       try {
         await api(`/accounts/${acc}/instances/${id}/${action}`, { method: 'POST' });
         patchItem('instances', acc, id, { status: A.transient });
-        const ok = await pollUntil(() => api(`/accounts/${acc}/instances/${id}`), r => STABLE.includes(r.status), r => patchItem('instances', acc, id, { status: r.status }));
+        const ok = await pollUntil(() => api(`/accounts/${acc}/instances/${id}/status`), r => STABLE.includes(r.status), r => patchItem('instances', acc, id, { status: r.status }));
         const secs = Math.round((Date.now() - ops[k].start) / 1000);
         if (ok) toast.update(t, { type: 'success', title: `${label} ${A.done}`, desc: `用时 ${secs} 秒 · ${regionName(row.region)}` });
         else toast.update(t, { type: 'warn', title: `${label} 仍在${A.verb}中`, desc: '超过 3 分钟未完成，请稍后刷新查看' });

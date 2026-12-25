@@ -18,10 +18,24 @@ const axisGB = v => (v >= 1000 ? `${+(v / 1000).toFixed(1)} TB` : `${+v.toFixed(
 
 // history is loaded once and kept while switching tabs
 const hist = reactive({ data: null, loading: false, error: '' });
-async function loadHistory() {
-  if (hist.loading) return;
-  hist.loading = true; hist.error = '';
-  try { hist.data = await api('/transfer/history'); } catch (e) { hist.error = e.message; } finally { hist.loading = false; }
+let histTimer = null;
+let histBusy = false;
+let histActive = false;
+function stopHistoryPoll() { if (histTimer) { clearTimeout(histTimer); histTimer = null; } }
+function scheduleHistoryPoll() {
+  stopHistoryPoll();
+  if (!histActive || hist.data?.pending <= 0) return;
+  histTimer = setTimeout(() => { histTimer = null; loadHistory({ quiet: true }); }, 2500);
+}
+async function loadHistory({ quiet = false } = {}) {
+  if (histBusy) return;
+  histBusy = true;
+  stopHistoryPoll();
+  if (!quiet) hist.loading = true;
+  if (!quiet) hist.error = '';
+  try { hist.data = await api('/transfer/history'); hist.error = ''; }
+  catch (e) { if (!quiet || !hist.data) hist.error = e.message; }
+  finally { histBusy = false; hist.loading = false; scheduleHistoryPoll(); }
 }
 
 // ---------- stacked monthly bars + this month (used + projection) ----------
@@ -221,6 +235,7 @@ export default {
     <div v-else-if="!hist.data" class="pb"><div v-for="i in 4" :key="i" class="skel" :style="{ width: (92 - i * 12) + '%', margin: '16px 0' }"></div></div>
     <template v-else>
       <div class="pb" style="padding:10px 16px 6px"><TransferChart :months="hist.data.months" :series="chart.series" :overage="chart.overage" :current="chart.current" :height="acc ? 230 : 240" /></div>
+      <div v-if="hist.data.pending > 0" class="hnote" style="color:#8a6a2f"><Icon name="info" size="xs" /> 历史流量正在分批读取，剩余 {{ hist.data.pending }} 项，完成后会自动更新（已缓存 {{ Math.max(0, (hist.data.total || 0) - hist.data.pending) }} / {{ hist.data.total || 0 }}）</div>
       <div class="hnote"><Icon name="info" size="xs" />历史月份按现有云主机的出站流量统计，不含已删除的主机；超额费用取自次月账单</div>
     </template>
   </div>
@@ -287,9 +302,12 @@ export default {
     });
 
     onMounted(() => {
+      histActive = true;
       if (!res.loaded && !res.loading) loadResource('transfer');
       if (!hist.data) loadHistory();
+      else if (hist.data.pending > 0) loadHistory({ quiet: true });
     });
+    onUnmounted(() => { histActive = false; stopHistoryPoll(); });
     // the refresh button reloads this month; reload the history too (finished months are cached on the server)
     watch(() => res.loading, (v, old) => { if (old && !v) loadHistory(); });
     watch(() => store.accounts.map(a => a.id + a.name).join(), () => { loadResource('transfer', { quiet: true }); loadHistory(); });

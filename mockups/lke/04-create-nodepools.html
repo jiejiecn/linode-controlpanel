@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 创建集群 · 节点池与确认</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+</head>
+<body class="lke-body">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main">
+    <header class="create-head">
+      <button class="backb"><span class="ico" data-ic="back"></span></button>
+      <div class="create-title">
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 计算 <span class="slash">/</span> <span class="cn">KUBERNETES</span> <span class="slash">/</span> CREATE CLUSTER</div>
+        <h1>创建 Kubernetes 集群</h1>
+        <p>配置节点池并确认费用；提交后会并行创建所有节点池中的节点。</p>
+      </div>
+      <div class="head-actions"><span class="pill blue">LKE Standard</span><span class="pill gray">步骤 3 / 3</span></div>
+    </header>
+
+    <div class="create-layout">
+      <section class="create-left">
+        <div class="steps">
+          <button class="step done"><span class="n">01</span><span class="tx"><small>BASICS &amp; VERSION</small><b>基础与版本</b></span><span class="st"><span class="ico xs" data-ic="check"></span></span></button>
+          <button class="step done"><span class="n">02</span><span class="tx"><small>CONTROL PLANE</small><b>控制平面与访问</b></span><span class="st"><span class="ico xs" data-ic="check"></span></span></button>
+          <button class="step active"><span class="n">03</span><span class="tx"><small>NODE POOLS</small><b>节点池</b></span><span class="st">●</span></button>
+        </div>
+
+        <div class="card flow-card">
+          <div class="sec-title">
+            <span class="idx">03</span>
+            <div><h2>节点池</h2><p>至少添加 1 个节点池。每池节点规格相同；可分别配置数量、自动伸缩、标签与污点。</p></div>
+            <button class="btn addpool"><span class="ico xs" data-ic="plus"></span>添加节点池</button>
+          </div>
+
+          <div class="pool-builder">
+            <article class="pool-card selected">
+              <div class="pool-head">
+                <span class="pool-id">01</span>
+                <div class="pool-title"><b>general</b><small>通用工作负载 · 节点标签用于调度</small></div>
+                <span class="pill blue"><span class="ico xs" data-ic="activity"></span>自动伸缩 3–6</span>
+                <span class="rt"><button class="pool-tool" title="编辑节点池"><span class="ico" data-ic="edit"></span></button><button class="pool-tool" title="移除节点池"><span class="ico" data-ic="trash"></span></button></span>
+              </div>
+              <div class="pool-body">
+                <div class="plan-box">
+                  <span class="plan-ico"><span class="ico" data-ic="server"></span></span>
+                  <div><b>Linode 8GB</b><small>4 vCPU · 8 GB 内存 · 160 GB SSD</small></div>
+                  <div class="plan-price"><b>$58</b><small>/ 节点 / 月</small></div>
+                </div>
+                <div class="count-box"><span class="mini-label">节点数</span><div class="stepper"><button>−</button><b>3</b><button>+</button></div></div>
+              </div>
+              <div class="pool-foot">
+                <span class="lbl">节点标签</span><span class="kv">workload=general</span><span class="kv">tier=web</span><span class="sp"></span><button class="link">编辑标签与污点<span class="ico" data-ic="arrowr"></span></button>
+              </div>
+            </article>
+
+            <article class="pool-card">
+              <div class="pool-head">
+                <span class="pool-id">02</span>
+                <div class="pool-title"><b>compute</b><small>固定规格的计算 / 批处理工作负载</small></div>
+                <span class="pill gray">自动伸缩关闭</span>
+                <span class="rt"><button class="pool-tool" title="编辑节点池"><span class="ico" data-ic="edit"></span></button><button class="pool-tool" title="移除节点池"><span class="ico" data-ic="trash"></span></button></span>
+              </div>
+              <div class="pool-body">
+                <div class="plan-box">
+                  <span class="plan-ico"><span class="ico" data-ic="cpu"></span></span>
+                  <div><b>Dedicated 16GB</b><small>8 vCPU · 16 GB 内存 · 320 GB SSD</small></div>
+                  <div class="plan-price"><b>$148</b><small>/ 节点 / 月</small></div>
+                </div>
+                <div class="count-box"><span class="mini-label">节点数</span><div class="stepper"><button>−</button><b>2</b><button>+</button></div></div>
+              </div>
+              <div class="pool-foot">
+                <span class="lbl">节点标签</span><span class="kv">workload=compute</span><span class="lbl" style="margin-left:5px">污点</span><span class="kv taint">dedicated=compute:NoSchedule</span><span class="sp"></span><button class="link">编辑标签与污点<span class="ico" data-ic="arrowr"></span></button>
+              </div>
+            </article>
+
+            <button class="pool-add"><span class="ico" data-ic="plus"></span>添加另一个节点池（选择规格、数量与伸缩策略）</button>
+            <div class="pool-note"><span class="ico" data-ic="alert"></span><span>数量变更会创建或删除实际 Linode，删除的节点会清空本地存储（hostPath / local PV）。标签与污点是整组覆盖，更新后对现有节点生效，不需要回收。</span></div>
+          </div>
+
+          <div class="api-box">
+            <div class="api-notes">
+              <div class="after-k">提交前检查 <span>READY TO CREATE</span></div>
+              <div class="after-item"><span class="ai"><span class="ico" data-ic="check"></span></span><div><b>已选择 2 个节点池 · 5 个节点</b><small>节点池的 type、count 与自动伸缩配置通过创建请求一次提交。</small></div></div>
+              <div class="after-item"><span class="ai"><span class="ico" data-ic="clock"></span></span><div><b>异步创建 · 2–5 分钟</b><small>先就绪控制平面与 API endpoints，再等待所有节点池中的节点 Ready。</small></div></div>
+            </div>
+            <div class="codebox">
+              <div class="codehead"><span class="dot"></span>node_pools[]<span class="r">REQUEST PREVIEW</span></div>
+<pre>[
+  { <span class="k">"type"</span>: <span class="s">"g6-standard-4"</span>, <span class="k">"count"</span>: <span class="n">3</span>,
+    <span class="k">"autoscaler"</span>: { <span class="k">"enabled"</span>: <span class="n">true</span>, <span class="k">"min"</span>: <span class="n">3</span>, <span class="k">"max"</span>: <span class="n">6</span> },
+    <span class="k">"labels"</span>: { <span class="k">"workload"</span>: <span class="s">"general"</span>, <span class="k">"tier"</span>: <span class="s">"web"</span> } },
+  { <span class="k">"type"</span>: <span class="s">"g6-dedicated-8"</span>, <span class="k">"count"</span>: <span class="n">2</span>,
+    <span class="k">"taints"</span>: [{ <span class="k">"key"</span>: <span class="s">"dedicated"</span>, <span class="k">"value"</span>: <span class="s">"compute"</span>, <span class="k">"effect"</span>: <span class="s">"NoSchedule"</span> }] }
+]</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-actions">
+          <span class="hint">步骤 3 / 3 · 提交后即可在列表跟踪进度</span><span class="sp"></span>
+          <button class="btn"><span class="ico s" data-ic="back"></span>上一步</button>
+          <button class="btn primary"><span class="ico s" data-ic="bolt"></span>创建集群<span class="ico s" data-ic="arrowr"></span></button>
+        </div>
+      </section>
+
+      <aside class="card summary">
+        <div class="sum-eyebrow"><i></i>本次创建 <span>/</span> READY TO CREATE</div>
+        <div class="sum-head">
+          <span class="sum-mark"><span class="ico" data-ic="k8s"></span></span>
+          <div class="sum-name"><b>checkout-prod</b><small>生产账号 · 东京 ap-northeast</small></div>
+          <span class="pill ok"><i></i>可创建</span>
+        </div>
+        <div class="sum-divider"></div>
+        <div class="sum-grid">
+          <div class="sum-cell"><small><span class="ico" data-ic="layers"></span>Kubernetes 版本</small><b>v1.37 <span class="mono">· 最新稳定</span></b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="globe"></span>地域</small><b>东京 <span class="mono">ap-northeast</span></b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="shield"></span>控制平面</small><b>高可用 · 3 副本</b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="lock"></span>访问控制</small><b>ACL 已启用 · 3 条</b></div>
+        </div>
+
+        <div class="sum-section">
+          <div class="sum-label">节点池 · 2 个</div>
+          <div class="sum-pools">
+            <div class="sum-pool"><i style="--c:#2a6650"></i><span><b>general</b> · Linode 8GB × 3</span><small>$174/月</small></div>
+            <div class="sum-pool"><i style="--c:#c88a5e"></i><span><b>compute</b> · Dedicated 16GB × 2</span><small>$296/月</small></div>
+          </div>
+          <div class="sum-line" style="margin-top:8px"><span class="ico" data-ic="cpu"></span><div><b>28 vCPU · 56 GB 内存</b><small>5 个节点，来自 2 个节点池</small></div></div>
+        </div>
+
+        <div class="sum-cost">
+          <div class="sum-cost-top"><small>估算费用 · 按当前节点数</small><b><em>$</em>530</b><span>/ 月</span></div>
+          <p>高可用控制平面 $60 + 节点池 $470。估算基于东京当前目录价，不含流量、块存储和 NodeBalancer；自动伸缩可能增加费用。</p>
+          <div class="sum-checks"><span class="check"><span class="ico" data-ic="check"></span>名称可用</span><span class="check"><span class="ico" data-ic="check"></span>版本可用</span><span class="check"><span class="ico" data-ic="check"></span>控制平面</span><span class="check"><span class="ico" data-ic="check"></span>节点池有效</span></div>
+          <button class="btn primary sum-primary"><span class="ico s" data-ic="bolt"></span>创建集群</button>
+          <div class="sum-note"><span class="ico" data-ic="info"></span>创建后仍可调整节点数、自动伸缩、标签、污点或节点池；版本升级只能逐个小版本进行。</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>
+

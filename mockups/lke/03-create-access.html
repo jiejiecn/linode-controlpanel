@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="lke-body">
+<head>
+<meta charset="UTF-8">
+<title>LKE · 创建集群 · 控制平面与访问</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="lke.css">
+</head>
+<body class="lke-body">
+<div class="lke-shell">
+  <div id="topbar"></div>
+  <main class="lke-main">
+    <header class="create-head">
+      <button class="backb"><span class="ico" data-ic="back"></span></button>
+      <div class="create-title">
+        <div class="eyebrow"><i></i>LINODE <span class="slash">/</span> 计算 <span class="slash">/</span> <span class="cn">KUBERNETES</span> <span class="slash">/</span> CREATE CLUSTER</div>
+        <h1>创建 Kubernetes 集群</h1>
+        <p>控制平面可靠性与访问边界；高可用和 ACL 都映射到 <span class="mono">control_plane</span>。</p>
+      </div>
+      <div class="head-actions"><span class="pill blue">LKE Standard</span><span class="pill gray">步骤 2 / 3</span></div>
+    </header>
+
+    <div class="create-layout">
+      <section class="create-left">
+        <div class="steps">
+          <button class="step done"><span class="n">01</span><span class="tx"><small>BASICS &amp; VERSION</small><b>基础与版本</b></span><span class="st"><span class="ico xs" data-ic="check"></span></span></button>
+          <button class="step active"><span class="n">02</span><span class="tx"><small>CONTROL PLANE</small><b>控制平面与访问</b></span><span class="st">●</span></button>
+          <button class="step todo"><span class="n">03</span><span class="tx"><small>NODE POOLS</small><b>节点池</b></span></button>
+        </div>
+
+        <div class="card flow-card">
+          <div class="sec-title">
+            <span class="idx">02</span>
+            <div><h2>控制平面与访问</h2><p>选择高可用控制平面，并限制哪些来源可以访问 Kubernetes API。</p></div>
+          </div>
+
+          <div class="cp-wrap">
+            <div class="cp-card">
+              <div class="cp-row">
+                <span class="cp-ico"><span class="ico m" data-ic="shield"></span></span>
+                <div class="cp-copy"><b>高可用控制平面</b><small>3 个控制平面副本 · 自动故障转移 · 跨故障域部署</small></div>
+                <div class="cp-price"><b>+$60</b><small>/ 月 · 东京估算</small></div>
+                <span class="toggle on"></span>
+              </div>
+              <div class="cp-tags"><span class="pill blue">推荐用于生产</span><span class="pill gray">写入后不可关闭</span><span class="pill gray">价格来自 LKE types</span></div>
+              <div class="cp-note"><span class="ico" data-ic="alert"></span><span>创建时开启后无法关闭。若之后为已有集群开启，Linode 会逐台替换全部节点并清空节点本地存储（例如 hostPath、local PV）。</span></div>
+            </div>
+
+            <div class="acl-panel">
+              <div class="acl-head">
+                <span class="cp-ico acl"><span class="ico m" data-ic="lock"></span></span>
+                <div class="cp-copy"><b>控制平面访问控制（ACL）</b><small>只允许清单中的 IPv4 / IPv6 来源访问控制平面 API。</small></div>
+                <span class="toggle on"></span>
+              </div>
+              <div class="acl-body">
+                <div class="acl-caption">允许的地址或 CIDR <small>3 条规则 · 开启后默认 DENY</small></div>
+                <div class="rule-list">
+                  <div class="rule"><span class="rule-kind">IPv4</span><span class="rule-cidr">203.0.113.0/24</span><span class="x"><span class="ico" data-ic="x"></span></span></div>
+                  <div class="rule"><span class="rule-kind">IPv4</span><span class="rule-cidr">198.51.100.14/32</span><span class="x"><span class="ico" data-ic="x"></span></span></div>
+                  <div class="rule"><span class="rule-kind">IPv6</span><span class="rule-cidr">2001:db8:4:2::/64</span><span class="x"><span class="ico" data-ic="x"></span></span></div>
+                </div>
+                <div class="rule-add">
+                  <div class="input"><span class="ico s" data-ic="plus" style="margin-right:6px;color:#7a9686"></span><span class="ph">添加 IPv4 / IPv6 地址或 CIDR，例如 192.0.2.10/32…</span></div>
+                  <button class="btn">添加规则</button>
+                </div>
+                <div class="callout warn" style="margin-top:8px"><span class="ico" data-ic="alert"></span><span><b>启用 ACL 是不可撤销的操作。</b> 之后只能调整开关状态和允许列表；首次生效可能因 DNS 传播需要数小时。开启但列表为空时，所有公网访问都会被拒绝。</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="api-box">
+            <div class="api-notes">
+              <div class="after-k">这部分会写入哪里 <span>API BOUNDARY</span></div>
+              <div class="after-item"><span class="ai"><span class="ico" data-ic="key"></span></span><div><b>随创建请求一起提交</b><small>放在 <span class="mono">POST /lke/clusters</span> 的 <span class="mono">control_plane</span> 字段；之后可用 <span class="mono">PUT</span> 更新集群 ACL。</small></div></div>
+              <div class="after-item"><span class="ai"><span class="ico" data-ic="shield"></span></span><div><b>需要 lke:read_write</b><small>只读 Token 可以查看，但不能创建或修改控制平面。</small></div></div>
+            </div>
+            <div class="codebox">
+              <div class="codehead"><span class="dot"></span>control_plane<span class="r">POST /v4/lke/clusters</span></div>
+<pre><span class="p">"control_plane":</span> {
+  <span class="k">"high_availability"</span>: <span class="n">true</span>,
+  <span class="k">"acl"</span>: { <span class="k">"enabled"</span>: <span class="n">true</span>,
+    <span class="k">"addresses"</span>: {
+      <span class="k">"ipv4"</span>: [<span class="s">"203.0.113.0/24"</span>, <span class="s">"198.51.100.14/32"</span>],
+      <span class="k">"ipv6"</span>: [<span class="s">"2001:db8:4:2::/64"</span>] } }
+}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-actions">
+          <span class="hint">步骤 2 / 3 · 控制平面配置完整</span><span class="sp"></span>
+          <button class="btn"><span class="ico s" data-ic="back"></span>上一步</button>
+          <button class="btn primary">下一步：节点池<span class="ico s" data-ic="arrowr"></span></button>
+        </div>
+      </section>
+
+      <aside class="card summary">
+        <div class="sum-eyebrow"><i></i>本次创建 <span>/</span> NEW CLUSTER</div>
+        <div class="sum-head">
+          <span class="sum-mark"><span class="ico" data-ic="k8s"></span></span>
+          <div class="sum-name"><b>checkout-prod</b><small>生产账号 · 东京 ap-northeast</small></div>
+          <span class="pill gray">配置中</span>
+        </div>
+        <div class="sum-divider"></div>
+        <div class="sum-grid">
+          <div class="sum-cell"><small><span class="ico" data-ic="layers"></span>Kubernetes 版本</small><b>v1.37 <span class="mono">· 最新稳定</span></b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="globe"></span>地域</small><b>东京 <span class="mono">ap-northeast</span></b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="shield"></span>控制平面</small><b>高可用 · 3 副本</b></div>
+          <div class="sum-cell"><small><span class="ico" data-ic="lock"></span>访问控制</small><b>ACL 已启用 · 3 条</b></div>
+        </div>
+
+        <div class="sum-section">
+          <div class="sum-label">控制平面与访问</div>
+          <div class="sum-line"><span class="ico" data-ic="shield"></span><div><b>高可用控制平面</b><small>自动故障转移 · 开启后不可关闭</small></div><span class="rt">+$60/月</span></div>
+          <div class="sum-line"><span class="ico" data-ic="lock"></span><div><b>ACL 允许列表</b><small>2 个 IPv4 网段 · 1 个 IPv6 网段 · 默认 DENY</small></div><span class="rt">已开启</span></div>
+        </div>
+        <div class="sum-section">
+          <div class="sum-label">节点池</div>
+          <div class="sum-empty">尚未添加 · 下一步选择规格、数量与自动伸缩</div>
+        </div>
+
+        <div class="sum-cost">
+          <div class="sum-cost-top"><small>当前估算 · 仅控制平面</small><b><em>$</em>60</b><span>/ 月</span></div>
+          <p>按东京的 LKE types 区域价格估算，实际以 Linode 账单为准。节点池选定后会加入节点与内存费用。</p>
+          <div class="sum-checks"><span class="check"><span class="ico" data-ic="check"></span>名称可用</span><span class="check"><span class="ico" data-ic="check"></span>版本可用</span><span class="check"><span class="ico" data-ic="check"></span>控制平面</span><span class="check wait"><span class="ico" data-ic="check"></span>节点池</span></div>
+          <button class="btn primary sum-primary">下一步：节点池<span class="ico s" data-ic="arrowr"></span></button>
+          <div class="sum-note"><span class="ico" data-ic="info"></span>HA 与 ACL 是创建后仍可管理的控制平面设置；HA 只能从关闭变为开启。</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="menu.js"></script><script src="icons.js"></script><script src="lke-ui.js"></script>
+<script>LkeUI.init();</script>
+</body>
+</html>

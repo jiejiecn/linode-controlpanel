@@ -6,9 +6,12 @@ import { fileURLToPath } from 'node:url';
 import {
   linodeFetch, fetchAll, listAll, validateResize, parseScopes, scopeAllows, classifyError, nodeMatchesIps, LinodeError,
   EVENT_DAYS, eventsFilter, eventsFilterForEntity, slimEvent, summarizePools, upgradeTarget, slimMaintenance,
-  slimInvoice, slimInvoiceItem, GIB, parseTransferPrices, buildTransferPools, transferMonths, isTransferItem,
+  slimInvoice, slimInvoiceItem, GIB, parseTransferPrices, buildTransferPools, transferMonths, isTransferItem, peekCached,
 } from './linode.js';
-import { createAuth, createThrottle, sessionCookie, clearCookie, passwordProblem, usernameProblem } from './auth.js';
+import { configureApiCache, getApiCache, runWithCacheContext } from './cache.js';
+import { createAuth, createThrottle, sessionCookie, pendingCookie, clearCookie, clearPendingCookie, passwordProblem, usernameProblem } from './auth.js';
+import { loadConfig } from './config.js';
+import { buildOtpauthUri } from './totp.js';
 import {
   slimTicket, slimReply, validateTicketInput, validateReplyInput, ticketCreateBody,
   sortTicketsNewestFirst, sortRepliesOldestFirst,
@@ -16,6 +19,9 @@ import {
 import { createBootService } from './boot.js';
 import { createCredentialService } from './credentials.js';
 import { createLoadBalancerService } from './loadbalancers.js';
+import { createPlacementGroupService } from './placementgroups.js';
+import { createLkeService } from './lke.js';
+import { createKubeService, KUBE_KINDS } from './kube.js';
 
 const EVENT_MAX_PAGES = 2; // at most 1000 most recent events per account per request
 
@@ -37,15 +43,22 @@ const DATA_FILE = process.env.DATA_FILE ? path.resolve(process.env.DATA_FILE) : 
 const WEB_DIR = path.join(__dirname, '..', 'web');
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || '127.0.0.1';
+const CONFIG = loadConfig();
 // login data (admin account hash + session signing secret) lives next to the token file unless AUTH_FILE is set
 const AUTH_FILE = process.env.AUTH_FILE ? path.resolve(process.env.AUTH_FILE) : path.join(path.dirname(DATA_FILE), 'auth.json');
 const auth = createAuth(AUTH_FILE);
+auth.syncTwoFactorPolicy(CONFIG.security.require2fa);
 const throttle = createThrottle();
+const throttle2fa = createThrottle({ max: 5, lockMs: 5 * 60_000 });
 const DATA_DIR = path.dirname(DATA_FILE);
-let boot, creds, lbs;
+configureApiCache({ dir: path.join(DATA_DIR, 'cache') });
+let boot, creds, lbs, pgs, lkeSvc, kubeSvc;
 boot = createBootService({ loadAccounts, getMeta, dataDir: DATA_DIR, getCredentialService: () => creds });
 creds = createCredentialService({ loadAccounts, dataDir: DATA_DIR, getBootService: () => boot, getLbService: () => lbs });
 lbs = createLoadBalancerService({ loadAccounts, getMeta, getCredentialService: () => creds, dataDir: DATA_DIR });
+pgs = createPlacementGroupService({ loadAccounts, getMeta });
+lkeSvc = createLkeService({ loadAccounts });
+kubeSvc = createKubeService({ loadAccounts });
 
 // ---------- token store ----------
 function loadAccounts() {
@@ -97,6 +110,7 @@ async function getMeta() {
   metaCache = {
     regions: Object.fromEntries(regions.map(r => [r.id, r.label || r.id])),
     regionCaps: Object.fromEntries(regions.map(r => [r.id, r.capabilities || []])),
+    placementGroupLimits: Object.fromEntries(regions.map(r => [r.id, r.placement_group_limits || null])),
     types: Object.fromEntries(types.map(t => [t.id, t.label])),
     typeSpecs: Object.fromEntries(types.map(t => [t.id, {
       label: t.label, vcpus: t.vcpus, memory: t.memory, disk: t.disk, class: t.class,
@@ -117,10 +131,11 @@ async function cached(key, fn, ttl = 3600_000) {
   return value;
 }
 const invoiceCache = new Map(); // `${accountId}:${token tail}:${invoiceId}` -> invoice with items
+const invoiceCacheKey = (a, invoiceId) => `${a.id}:${a.token.slice(-8)}:${invoiceId}`;
 // one invoice with its line items; invoices never change, so they are cached
 async function invoiceDetail(a, invoiceId) {
   const id = encodeURIComponent(invoiceId);
-  const key = `${a.id}:${a.token.slice(-8)}:${invoiceId}`;
+  const key = invoiceCacheKey(a, invoiceId);
   let d = invoiceCache.get(key);
   if (!d) {
     const [inv, items] = await Promise.all([
@@ -133,6 +148,31 @@ async function invoiceDetail(a, invoiceId) {
   }
   return d;
 }
+// Return a complete invoice detail from the unified GET cache (including pages persisted
+// from an earlier process) without making a network request. Used by transfer history to
+// decide which invoices can be shown now and which need background warming.
+function peekInvoiceDetail(a, invoiceId) {
+  const key = invoiceCacheKey(a, invoiceId);
+  const existing = invoiceCache.get(key);
+  if (existing) return existing;
+  const id = encodeURIComponent(invoiceId);
+  const invHit = peekCached(a.token, `/account/invoices/${id}`);
+  if (!invHit) return null;
+  const rawItems = [];
+  let page = 1, pages = 1;
+  do {
+    const hit = peekCached(a.token, `/account/invoices/${id}/items?page=${page}&page_size=500`);
+    if (!hit) return null;
+    const value = hit.value || {};
+    rawItems.push(...(value.data || []));
+    pages = Number(value.pages) || 1;
+    page++;
+  } while (page <= pages);
+  const d = { ...slimInvoice(invHit.value), items: rawItems.map(slimInvoiceItem) };
+  invoiceCache.set(key, d);
+  if (invoiceCache.size > 200) invoiceCache.delete(invoiceCache.keys().next().value);
+  return d;
+}
 // overage prices are the same for every account; cache them for an hour
 const transferPrices = accounts => cached('ntPrices', async () => {
   for (const a of accounts) {
@@ -142,8 +182,9 @@ const transferPrices = accounts => cached('ntPrices', async () => {
 }).catch(() => parseTransferPrices([]));
 // outbound bytes of one instance in one finished month (never changes, so cached; 0 when the instance did not exist)
 const monthOutCache = new Map();
+const monthOutKey = (a, linodeId, month) => `${a.id}:${a.token.slice(-8)}:${linodeId}:${month}`;
 async function monthOut(a, linodeId, month) {
-  const key = `${a.id}:${a.token.slice(-8)}:${linodeId}:${month}`;
+  const key = monthOutKey(a, linodeId, month);
   if (monthOutCache.has(key)) return monthOutCache.get(key);
   const [y, mo] = month.split('-').map(Number);
   let v;
@@ -153,13 +194,65 @@ async function monthOut(a, linodeId, month) {
   if (monthOutCache.size > 20000) monthOutCache.delete(monthOutCache.keys().next().value);
   return v;
 }
+// Batch (history) warming queue. The first transfer-history request after a cold start
+// returns what is cached and enqueues the rest; this loop fills it at a bounded rate
+// (one upstream transfer request per gap, globally) so it cannot burst through the
+// per-token rate limit. Every successful month/invoice also reaches the persistent
+// immutable cache, so a restart resumes from disk.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const HISTORY_WARM_GAP_MS = Math.max(1, Number(process.env.HISTORY_WARM_GAP_MS || 500));
+const historyWarm = { queue: [], queued: new Set(), running: false, last: new Map() };
+function enqueueHistoryWarm(job) {
+  const a = job.account;
+  const key = job.type === 'invoice'
+    ? `i:${a.id}:${a.token.slice(-8)}:${job.invoiceId}`
+    : `m:${a.id}:${a.token.slice(-8)}:${job.linodeId}:${job.month}`;
+  if (historyWarm.queued.has(key)) return;
+  historyWarm.queued.add(key);
+  historyWarm.queue.push({ ...job, key, principal: `${a.id}:${a.token.slice(-8)}` });
+  if (!historyWarm.running) { historyWarm.running = true; void runHistoryWarm(); }
+}
+async function runHistoryWarm() {
+  try {
+    while (historyWarm.queue.length) {
+      const t = Date.now();
+      let idx = -1;
+      for (let i = 0; i < historyWarm.queue.length; i++) {
+        const j = historyWarm.queue[i];
+        if (t - (historyWarm.last.get(j.principal) || 0) >= HISTORY_WARM_GAP_MS) { idx = i; break; }
+      }
+      if (idx < 0) {
+        let wait = HISTORY_WARM_GAP_MS;
+        for (const j of historyWarm.queue) {
+          const gap = HISTORY_WARM_GAP_MS - (t - (historyWarm.last.get(j.principal) || 0));
+          if (gap < wait) wait = gap;
+        }
+        await sleep(Math.max(10, wait));
+        continue;
+      }
+      const [job] = historyWarm.queue.splice(idx, 1);
+      historyWarm.queued.delete(job.key);
+      historyWarm.last.set(job.principal, Date.now());
+      try {
+        if (job.type === 'invoice') await invoiceDetail(job.account, job.invoiceId);
+        else await monthOut(job.account, job.linodeId, job.month);
+      } catch {}
+    }
+  } finally {
+    historyWarm.running = false;
+    if (historyWarm.queue.length) { historyWarm.running = true; void runHistoryWarm(); }
+  }
+}
 const lkeVersions = token => cached('lkeVersions', async () => (await fetchAll(token, '/lke/versions')).map(v => v.id)).catch(() => []);
 
 // Add pool summary + totals to a cluster (list view and detail)
 async function enrichCluster(token, c, meta, versions) {
   const pools = await fetchAll(token, `/lke/clusters/${c.id}/pools`);
   const sum = summarizePools(pools, meta.typeSpecs);
-  return { ...c, ...sum, rawPools: pools, upgradeTo: upgradeTarget(c.k8s_version, versions), ha: !!c.control_plane?.high_availability };
+  // Linode's LKE cluster object does not always expose a status field. Infer readiness from
+  // the actual node/pool state instead of leaving a freshly-ready cluster permanently "未就绪".
+  const status = c.status || (sum.nodes > 0 && sum.ready === sum.nodes ? 'ready' : 'provisioning');
+  return { ...c, status, ...sum, rawPools: pools, upgradeTo: upgradeTarget(c.k8s_version, versions), ha: !!c.control_plane?.high_availability };
 }
 
 // ---------- helpers ----------
@@ -178,7 +271,7 @@ async function readBody(req, maxBytes = 1_000_000) {
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 // files the login page needs before signing in
-const PUBLIC_FILES = new Set(['/login.html', '/login.js', '/styles.css', '/lumen.css', '/fonts.css']);
+const PUBLIC_FILES = new Set(['/login.html', '/login.js', '/login-2fa.css', '/styles.css', '/lumen.css', '/fonts.css', '/vendor/qrcode.js']);
 const isPublicFile = p => PUBLIC_FILES.has(p) || p.startsWith('/fonts/');
 function serveStatic(req, res) {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -220,13 +313,45 @@ async function handleAuth(req, res, action) {
   const m = req.method;
   if (action === 'state' && m === 'GET') {
     const s = auth.session(req);
+    const ch = s || !CONFIG.security.require2fa ? null : auth.challenge(req);
+    const tf = auth.totpStatus();
     return send(res, 200, {
       configured: auth.configured(), authenticated: !!s, user: s ? s.user : null, expires: s ? s.exp : null,
       fromEnv: auth.fromEnv, needCode: !auth.configured() && !isLoopback(req),
+      twoFactorRequired: CONFIG.security.require2fa, twoFactorEnrolled: tf.enrolled,
+      pending: ch ? ch.purpose : null,
+      recoveryRemaining: s ? tf.recoveryRemaining : null,
     });
   }
   if (m !== 'POST') return send(res, 404, { error: 'Not found' });
   const body = await readBody(req);
+  const secure = isSecure(req);
+  const issueSession = remember => {
+    const s = auth.issue(remember);
+    res.setHeader('Set-Cookie', sessionCookie(s.token, { ...s, secure }));
+    return s;
+  };
+  const issuePending = (purpose, remember) => {
+    const ch = auth.issueChallenge(purpose, remember);
+    res.setHeader('Set-Cookie', pendingCookie(ch.token, { ttl: ch.ttl, secure }));
+    return ch;
+  };
+  const finishSecondFactor = (ch, remember, extra = {}) => {
+    auth.markChallengeUsed(ch);
+    const s = auth.issue(remember);
+    res.setHeader('Set-Cookie', [sessionCookie(s.token, { ...s, secure }), clearPendingCookie(secure)]);
+    return send(res, 200, { ok: true, user: auth.username(), ...extra });
+  };
+  const twoFactorKey = () => '2fa:' + clientKey(req);
+  const twoFactorWait = () => {
+    const wait = throttle2fa.lockedFor(twoFactorKey());
+    return wait ? send(res, 429, { error: `验证失败次数过多，请 ${fmtWait(wait)}后再试`, retryAfter: wait }) : 0;
+  };
+  const twoFactorFail = (label, hook) => {
+    const r = throttle2fa.fail(twoFactorKey());
+    if (hook) hook(r);
+    return send(res, 401, { error: r.lockedFor ? `验证失败次数过多，请 ${fmtWait(r.lockedFor)}后再试` : `${label}${r.left <= 2 ? `，还可以再试 ${r.left} 次` : ''}`, retryAfter: r.lockedFor || 0, left: r.left });
+  };
 
   if (action === 'setup') {
     if (auth.configured()) return send(res, 409, { error: '管理员账号已经设置过了，请直接登录' });
@@ -236,8 +361,12 @@ async function handleAuth(req, res, action) {
     const err = usernameProblem(u) || passwordProblem(body.password, u);
     if (err) return send(res, 400, { error: err });
     auth.setup(u, String(body.password));
-    const s = auth.issue(!!body.remember);
-    res.setHeader('Set-Cookie', sessionCookie(s.token, { ...s, secure: isSecure(req) }));
+    if (CONFIG.security.require2fa) {
+      // The first session is only issued after the login token has been bound.
+      issuePending('enroll', !!body.remember);
+      return send(res, 200, { ok: true, user: u, next: 'enroll' });
+    }
+    issueSession(!!body.remember);
     return send(res, 200, { ok: true, user: u });
   }
   if (action === 'login') {
@@ -249,12 +378,57 @@ async function handleAuth(req, res, action) {
       return send(res, 401, { error: r.lockedFor ? `登录失败次数过多，请 ${fmtWait(r.lockedFor)}后再试` : `用户名或密码不正确${r.left <= 2 ? `，还可以再试 ${r.left} 次` : ''}`, retryAfter: r.lockedFor || 0 });
     }
     throttle.ok(key);
-    const s = auth.issue(!!body.remember);
-    res.setHeader('Set-Cookie', sessionCookie(s.token, { ...s, secure: isSecure(req) }));
+    if (CONFIG.security.require2fa) {
+      const purpose = auth.totpStatus().enrolled ? 'totp' : 'enroll';
+      issuePending(purpose, !!body.remember);
+      return send(res, 200, { ok: true, user: auth.username(), next: purpose });
+    }
+    issueSession(!!body.remember);
     return send(res, 200, { ok: true, user: auth.username() });
   }
+  if (['totp', 'recovery', 'enroll-start', 'enroll-verify'].includes(action) && !CONFIG.security.require2fa) {
+    return send(res, 409, { error: '两步验证已在配置中关闭，请使用密码登录', expired: true });
+  }
+  if (action === 'totp' || action === 'recovery') {
+    const ch = auth.challenge(req, ['totp']);
+    if (!ch) return send(res, 401, { error: '两步验证已超时，请重新登录', expired: true });
+    if (twoFactorWait()) return;
+    const result = action === 'totp'
+      ? auth.verifyTotpLogin(String(body.code || '').replace(/\s+/g, ''))
+      : auth.verifyRecoveryCode(String(body.code || ''));
+    if (!result.ok) {
+      return twoFactorFail(action === 'totp' ? '动态令牌码不正确' : '恢复码无效或已使用');
+    }
+    throttle2fa.ok(twoFactorKey());
+    return finishSecondFactor(ch, ch.remember, action === 'recovery' ? { recoveryRemaining: result.remaining } : {});
+  }
+  if (action === 'enroll-start') {
+    const ch = auth.challenge(req, ['enroll']);
+    if (!ch) return send(res, 401, { error: '绑定已超时，请重新登录', expired: true });
+    const e = auth.startTotpEnrollment();
+    if (!e.ok) return send(res, 409, { error: '登录令牌已经绑定，请直接登录', expired: true });
+    return send(res, 200, {
+      ok: true, secret: e.secret,
+      otpauthUri: buildOtpauthUri({ secret: e.secret, account: auth.username() }),
+      issuer: 'Linode Console', account: auth.username(), digits: 6, period: 30, expiresAt: e.expiresAt,
+    });
+  }
+  if (action === 'enroll-verify') {
+    const ch = auth.challenge(req, ['enroll']);
+    if (!ch) return send(res, 401, { error: '绑定已超时，请重新登录', expired: true });
+    if (twoFactorWait()) return;
+    const result = auth.verifyTotpEnrollment(String(body.code || '').replace(/\s+/g, ''));
+    if (!result.ok) {
+      if (['expired', 'no-pending', 'pending-corrupt'].includes(result.reason)) {
+        return send(res, 409, { error: result.reason === 'expired' ? '二维码已过期，请重新生成' : '绑定已失效，请重新登录', enrollExpired: result.reason === 'expired', expired: result.reason !== 'expired' });
+      }
+      return twoFactorFail('动态码不正确');
+    }
+    throttle2fa.ok(twoFactorKey());
+    return finishSecondFactor(ch, ch.remember, { recoveryCodes: result.recoveryCodes, recoveryRemaining: result.recoveryCodes.length });
+  }
   if (action === 'logout') {
-    res.setHeader('Set-Cookie', clearCookie(isSecure(req)));
+    res.setHeader('Set-Cookie', [clearCookie(secure), clearPendingCookie(secure)]);
     return send(res, 200, { ok: true });
   }
   if (action === 'password') {
@@ -266,8 +440,7 @@ async function handleAuth(req, res, action) {
     if (body.password === body.current) return send(res, 400, { error: '新密码不能与当前密码相同' });
     auth.setPassword(String(body.password));
     // all other sessions are now invalid; keep this one signed in
-    const s = auth.issue(false);
-    res.setHeader('Set-Cookie', sessionCookie(s.token, { ...s, secure: isSecure(req) }));
+    issueSession(false);
     return send(res, 200, { ok: true });
   }
   return send(res, 404, { error: 'Not found' });
@@ -283,6 +456,7 @@ async function handleApi(req, res, url) {
   if (m !== 'GET' && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return send(res, 403, { error: '跨站请求被拒绝' });
 
   if (parts[0] === 'meta' && m === 'GET') return send(res, 200, await getMeta());
+  if (parts[0] === 'cache-stats' && parts.length === 1 && m === 'GET') return send(res, 200, getApiCache().stats());
   // wait for the start-up scope refresh so the first page load does not use stale permission records
   await scopesReady;
 
@@ -352,6 +526,17 @@ async function handleApi(req, res, url) {
     return send(res, 404, { error: 'Not found' });
   }
 
+  // ----- LKE cluster creation / preflight (account id is in the body) -----
+  if (parts[0] === 'lke-options' && parts.length === 1 && m === 'GET') {
+    return send(res, 200, await lkeSvc.options(url.searchParams.get('accountId') || ''));
+  }
+  if (parts[0] === 'lke-clusters' && parts.length === 2 && parts[1] === 'preflight' && m === 'POST') {
+    return send(res, 200, await lkeSvc.preflight(await readBody(req, 256 * 1024)));
+  }
+  if (parts[0] === 'lke-clusters' && parts.length === 1 && m === 'POST') {
+    return send(res, 201, await lkeSvc.create(await readBody(req, 256 * 1024)));
+  }
+
   // ----- create NodeBalancer (HTTPS terminates with a platform certificate) -----
   if (parts[0] === 'nodebalancer-options' && parts.length === 1 && m === 'GET') {
     return send(res, 200, await lbs.options(url.searchParams.get('accountId') || ''));
@@ -363,6 +548,20 @@ async function handleApi(req, res, url) {
     const body = await readBody(req);
     if (!body.idempotencyKey && req.headers['idempotency-key']) body.idempotencyKey = req.headers['idempotency-key'];
     return send(res, 201, await lbs.create(body));
+  }
+
+  // ----- placement groups (create / edit label + membership) -----
+  if (parts[0] === 'placement-group-options' && parts.length === 1 && m === 'GET') {
+    return send(res, 200, await pgs.options(url.searchParams.get('accountId') || '', url.searchParams.get('groupId') || ''));
+  }
+  if (parts[0] === 'placement-groups' && parts.length === 1 && m === 'POST') {
+    return send(res, 201, await pgs.create(await readBody(req)));
+  }
+  if (parts[0] === 'placement-groups' && parts.length === 3 && m === 'PUT') {
+    let accountId, groupId;
+    try { accountId = decodeURIComponent(parts[1]); groupId = decodeURIComponent(parts[2]); }
+    catch { return send(res, 400, { error: '置放群组路径无效' }); }
+    return send(res, 200, await pgs.update(accountId, groupId, await readBody(req)));
   }
 
   // ----- accounts -----
@@ -567,26 +766,51 @@ async function handleApi(req, res, url) {
         const poolOf = region => (special.has(region) ? region : 'global');
         const pools = {};
         const pairs = insts.flatMap(l => months.map((mo, i) => ({ l, mo, i })));
-        await mapLimit(pairs, 6, async ({ l, mo, i }) => {
-          const out = await monthOut(a, l.id, mo);
-          if (!out) return;
+        let pending = 0;
+        for (const { l, mo, i } of pairs) {
+          const [y, mm] = mo.split('-').map(Number);
+          const mk = monthOutKey(a, l.id, mo);
+          let out;
+          if (monthOutCache.has(mk)) out = monthOutCache.get(mk) || 0;
+          else {
+            const hit = peekCached(a.token, `/linode/instances/${l.id}/transfer/${y}/${mm}`);
+            if (!hit) {
+              pending++;
+              enqueueHistoryWarm({ type: 'month', account: a, linodeId: l.id, month: mo });
+              continue;
+            }
+            out = Number(hit.value?.bytes_out) || 0;
+            monthOutCache.set(mk, out);
+            if (monthOutCache.size > 20000) monthOutCache.delete(monthOutCache.keys().next().value);
+          }
+          if (!out) continue;
           const p = (pools[poolOf(l.region)] ||= months.map(() => 0));
           p[i] = Math.round((p[i] + out / GIB) * 100) / 100;
-        });
+        }
         // the invoice issued in month M+1 bills month M's overage
         const overage = months.map(() => 0);
         const next = mo => { const [y, mm] = mo.split('-').map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}`; };
-        await mapLimit(invoices.filter(v => months.some(mo => v.date?.startsWith(next(mo)))), 3, async v => {
+        const targets = invoices.filter(v => months.some(mo => v.date?.startsWith(next(mo))));
+        for (const v of targets) {
           const i = months.findIndex(mo => v.date.startsWith(next(mo)));
-          const d = await invoiceDetail(a, v.id).catch(() => null);
-          if (d) overage[i] = Math.round((overage[i] + d.items.filter(isTransferItem).reduce((s, x) => s + x.total, 0)) * 100) / 100;
-        });
-        return { accountId: a.id, accountName: a.name, pools, overage };
+          const d = peekInvoiceDetail(a, v.id);
+          if (!d) {
+            pending++;
+            enqueueHistoryWarm({ type: 'invoice', account: a, invoiceId: v.id });
+            continue;
+          }
+          overage[i] = Math.round((overage[i] + d.items.filter(isTransferItem).reduce((s, x) => s + x.total, 0)) * 100) / 100;
+        }
+        return { accountId: a.id, accountName: a.name, pools, overage, pending, total: pairs.length + targets.length };
       } catch (e) {
         return { accountId: a.id, accountName: a.name, error: e.message };
       }
     });
-    return send(res, 200, { months, items });
+    return send(res, 200, {
+      months, items,
+      pending: items.reduce((s, x) => s + (x.pending || 0), 0),
+      total: items.reduce((s, x) => s + (x.total || 0), 0),
+    });
   }
 
   // ----- collections across accounts -----
@@ -633,6 +857,12 @@ async function handleApi(req, res, url) {
         ...inst, accountId: a.id, accountName: a.name, stats: stats?.data || null,
         transfer: transfer ? { used: transfer.used ?? 0, quota: transfer.quota ?? 0, billable: transfer.billable ?? 0 } : null,
       });
+    }
+    // Lightweight status poll for power actions: one upstream GET instead of the full
+    // detail's three (instance + stats + transfer), and never served stale from cache.
+    if (parts.length === 5 && parts[4] === 'status' && m === 'GET') {
+      const inst = await linodeFetch(a.token, `/linode/instances/${id}`, { cache: false });
+      return send(res, 200, { id: inst.id, label: inst.label, status: inst.status, updatedAt: new Date().toISOString() });
     }
     // events where this instance is the primary entity
     if (parts.length === 5 && parts[4] === 'events' && m === 'GET') {
@@ -747,16 +977,58 @@ async function handleApi(req, res, url) {
     return send(res, 200, list);
   }
 
+  // ----- LKE Explorer BFF: resources are read through the cluster's kubeconfig on the server -----
+  if (parts[0] === 'kube' && parts.length >= 4) {
+    const accountId = parts[1], clusterId = decodeURIComponent(parts[2]), kind = parts[3];
+    const rest = parts.slice(4).map(x => { try { return decodeURIComponent(x); } catch { return x; } });
+    const def = KUBE_KINDS[kind];
+    if (!def) return send(res, 404, { error: '不支持的 Kubernetes 资源类型' });
+    if (!rest.length) {
+      if (m === 'GET') return send(res, 200, await kubeSvc.list(accountId, clusterId, kind, { namespace: url.searchParams.get('namespace') || '' }));
+      if (m === 'POST') {
+        if (def.clusterScoped) return send(res, 405, { error: '此资源为集群级对象，不支持从此入口创建' });
+        return send(res, 201, await kubeSvc.create(accountId, clusterId, kind, url.searchParams.get('namespace') || '', await readBody(req, 2_000_000)));
+      }
+      return send(res, 405, { error: '不支持的请求方法' });
+    }
+    if (kind === 'pods' && rest.length === 3 && rest[2] === 'logs' && m === 'GET') {
+      return send(res, 200, await kubeSvc.podLogs(accountId, clusterId, rest[0], rest[1], {
+        container: url.searchParams.get('container') || '', tailLines: url.searchParams.get('tailLines') || 200,
+        timestamps: url.searchParams.get('timestamps') !== 'false', previous: url.searchParams.get('previous') === 'true',
+      }));
+    }
+    if (kind === 'deployments' && rest.length === 3 && m === 'POST') {
+      const [ns, name, action] = rest;
+      if (action === 'scale') return send(res, 200, await kubeSvc.scaleDeployment(accountId, clusterId, ns, name, (await readBody(req, 8 * 1024)).replicas));
+      if (action === 'restart') return send(res, 200, await kubeSvc.restartDeployment(accountId, clusterId, ns, name));
+      if (action === 'pause') return send(res, 200, await kubeSvc.pauseDeployment(accountId, clusterId, ns, name, (await readBody(req, 8 * 1024)).paused === true));
+      return send(res, 404, { error: '未知的 Deployment 操作' });
+    }
+    if (def.clusterScoped) {
+      if (rest.length === 1) {
+        if (m === 'GET') return send(res, 200, await kubeSvc.get(accountId, clusterId, kind, '', rest[0]));
+        if (m === 'PUT') return send(res, 200, await kubeSvc.replace(accountId, clusterId, kind, '', rest[0], await readBody(req, 2_000_000)));
+        if (m === 'DELETE') return send(res, 200, await kubeSvc.deleteResource(accountId, clusterId, kind, '', rest[0]));
+      }
+    } else if (rest.length === 2) {
+      if (m === 'GET') return send(res, 200, await kubeSvc.get(accountId, clusterId, kind, rest[0], rest[1]));
+      if (m === 'PUT') return send(res, 200, await kubeSvc.replace(accountId, clusterId, kind, rest[0], rest[1], await readBody(req, 2_000_000)));
+      if (m === 'DELETE') return send(res, 200, await kubeSvc.deleteResource(accountId, clusterId, kind, rest[0], rest[1]));
+    }
+    return send(res, 404, { error: 'Not found' });
+  }
+
   // ----- Kubernetes (LKE) -----
   if (parts[0] === 'accounts' && parts[2] === 'lke' && parts[3]) {
     const a = findAccount(parts[1]);
     const base = `/lke/clusters/${encodeURIComponent(parts[3])}`;
     const rest = parts.slice(4);
     if (!rest.length && m === 'GET') {
-      const [c, meta, versions, endpoints, instances] = await Promise.all([
+      const [c, meta, versions, endpoints, instances, acl] = await Promise.all([
         linodeFetch(a.token, base), getMeta(), lkeVersions(a.token),
         fetchAll(a.token, `${base}/api-endpoints`).catch(() => []),
         scopeAllows(a.scopes, 'linodes') ? fetchAll(a.token, '/linode/instances').catch(() => []) : [],
+        lkeSvc.getAclFor(a.id, parts[3]).then(r => r.acl).catch(() => null),
       ]);
       const e = await enrichCluster(a.token, c, meta, versions);
       const byId = Object.fromEntries(instances.map(i => [i.id, i]));
@@ -764,10 +1036,17 @@ async function handleApi(req, res, url) {
       e.pools = e.pools.map((p, i) => ({
         ...p, nodes: (e.rawPools[i].nodes || []).map(n => {
           const inst = byId[n.instance_id];
-          return { id: n.id, instance_id: n.instance_id, status: n.status, label: inst?.label || n.id, ipv4: inst?.ipv4 || [], instanceStatus: inst?.status || null };
-        }),
+          return { id: n.id, instance_id: n.instance_id, status: n.status, label: inst?.label || n.id, ipv4: inst?.ipv4 || [], instanceStatus: inst?.status || null, image: inst?.image || null };
+        }), k8sVersion: (() => {
+          const vs = (e.rawPools[i].nodes || []).map(n => {
+            const img = byId[n.instance_id]?.image;
+            return img ? (String(img).match(/-kube-v?(\d+\.\d+(?:\.\d+)?)/i) || [])[1] : null;
+          }).filter(Boolean);
+          return vs.length ? (new Set(vs).size === 1 ? vs[0] : 'mixed') : null;
+        })(),
       }));
       delete e.rawPools;
+      e.control_plane = { ...(e.control_plane || {}), acl: acl || { enabled: false, addresses: { ipv4: [], ipv6: [] } } };
       return send(res, 200, { ...e, accountId: a.id, accountName: a.name, endpoints: endpoints.map(x => x.endpoint), versions });
     }
     if (rest[0] === 'kubeconfig' && m === 'GET') {
@@ -776,30 +1055,32 @@ async function handleApi(req, res, url) {
     }
     if (rest[0] === 'dashboard' && m === 'GET') return send(res, 200, await linodeFetch(a.token, `${base}/dashboard`));
     if (m !== 'GET') requireScope(a, 'lke', 'read_write', 'Kubernetes');
+    if (!rest.length && m === 'PUT') return send(res, 200, await lkeSvc.updateCluster(a.id, parts[3], await readBody(req)));
+    if (rest[0] === 'control_plane_acl' && rest.length === 1) {
+      if (m === 'GET') return send(res, 200, await lkeSvc.getAclFor(a.id, parts[3]));
+      if (m === 'PUT') return send(res, 200, await lkeSvc.updateAcl(a.id, parts[3], await readBody(req)));
+    }
+    if (rest[0] === 'kubeconfig' && rest[1] === 'regenerate' && rest.length === 2 && m === 'POST') {
+      const out = await lkeSvc.regenerateKubeconfig(a.id, parts[3]);
+      kubeSvc?.invalidateCluster(a.id, parts[3]);
+      return send(res, 200, out);
+    }
     if (!rest.length && m === 'DELETE') {
-      await linodeFetch(a.token, base, { method: 'DELETE' });
+      await lkeSvc.deleteCluster(a.id, parts[3]);
+      kubeSvc?.invalidateCluster(a.id, parts[3]);
       return send(res, 200, { ok: true });
     }
     // pools/:pid  (PUT = count / autoscaler)   pools/:pid/recycle
+    if (rest[0] === 'pools' && rest.length === 1 && m === 'POST') return send(res, 201, await lkeSvc.createPool(a.id, parts[3], await readBody(req)));
     if (rest[0] === 'pools' && rest[1]) {
       const pp = `${base}/pools/${encodeURIComponent(rest[1])}`;
       if (rest.length === 2 && m === 'PUT') {
-        const { count, autoscaler } = await readBody(req);
-        const body = {};
-        if (count !== undefined) {
-          const n = Number(count);
-          if (!Number.isInteger(n) || n < 1 || n > 100) return send(res, 400, { error: '节点数必须是 1–100 之间的整数' });
-          body.count = n;
-        }
-        if (autoscaler) {
-          const { enabled, min, max } = autoscaler;
-          if (enabled && !(Number.isInteger(min) && Number.isInteger(max) && min >= 1 && max >= min && max <= 100)) return send(res, 400, { error: '自动伸缩范围不正确（1 ≤ 最小值 ≤ 最大值 ≤ 100）' });
-          body.autoscaler = enabled ? { enabled: true, min, max } : { enabled: false };
-        }
-        return send(res, 200, await linodeFetch(a.token, pp, { method: 'PUT', body }));
+        return send(res, 200, await lkeSvc.updatePool(a.id, parts[3], rest[1], await readBody(req)));
       }
+      if (rest.length === 2 && m === 'DELETE') return send(res, 200, await lkeSvc.deletePool(a.id, parts[3], rest[1]));
       if (rest[2] === 'recycle' && m === 'POST') {
         await linodeFetch(a.token, `${pp}/recycle`, { method: 'POST', body: {} });
+        kubeSvc?.invalidateCluster(a.id, parts[3]);
         return send(res, 200, { ok: true });
       }
     }
@@ -889,17 +1170,27 @@ async function handleApi(req, res, url) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (!url.pathname.startsWith('/api/')) return serveStatic(req, res);
-  try { await handleApi(req, res, url); }
+  try {
+    // The manual "刷新" button appends refresh=1. The cache uses an AsyncLocalStorage
+    // flag so a forced refresh bypasses fresh/stale GET cache for this request only
+    // (rate-limited by FORCE_MIN_INTERVAL and still single-flight).
+    const force = url.searchParams.get('refresh') === '1';
+    await runWithCacheContext({ force }, () => handleApi(req, res, url));
+  }
   catch (e) {
     send(res, e instanceof LinodeError ? e.status : 500, { error: e.message || String(e) });
   }
 }).listen(PORT, HOST, () => {
   console.log(`Linode Panel: http://${HOST}:${PORT}`);
+  if (CONFIG.security.require2fa) console.log('安全：已开启强制两步验证（2FA），所有登录需输入登录令牌或恢复码');
+  else console.log('安全：两步验证（2FA）已关闭（默认）。如需开启，请在 server/config.json 中设置 security.require2fa=true 后重启');
   if (auth.fromEnv) console.log('登录：使用环境变量 PANEL_USER / PANEL_PASSWORD 中的账号');
   else if (!auth.configured()) console.log(`登录：尚未设置管理员账号。请打开页面完成初始化；从其他机器访问时需要输入初始化码 ${auth.setupCode}`);
   scopesReady = Promise.race([refreshAllScopes(), new Promise(r => setTimeout(r, 8000))]);
   boot.resume().catch(e => console.error('boot resume failed:', e));
 });
+
+process.once('exit', () => { try { getApiCache().flush(); } catch {} });
 
 // Re-read every token's scopes from /profile at start-up. This also repairs records that an older
 // version overwrote with "no permissions" after an endpoint answered "X-OAuth-Scopes: unknown".

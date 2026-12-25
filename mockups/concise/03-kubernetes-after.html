@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>LUMEN · 简版 — Kubernetes 集群</title>
+<link rel="stylesheet" href="topbar.css">
+<link rel="stylesheet" href="concise.css">
+</head>
+<body class="pg-kube">
+<div class="page">
+  <header class="lum-topbar" id="topbar"></header>
+  <main class="shell kube-shell">
+    <section class="detail-head">
+      <button class="back-btn" aria-label="返回 Kubernetes 列表" title="返回 Kubernetes 列表"><span data-icon="chevLeft" class="ico"></span></button>
+      <div class="detail-title">
+        <div class="eyebrow"><span class="eyebrow-mark"></span>LINODE<span class="slash">/</span><span class="cn">计算 · Kubernetes</span></div>
+        <div class="title-row">
+          <h1>prod-k8s</h1>
+          <span class="pill neutral">v1.37</span>
+          <span class="pill ok">控制平面高可用</span>
+          <span class="pill warn">1 个节点启动中</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn"><span data-icon="monitor" class="ico"></span>Dashboard</button>
+        <button class="btn p"><span data-icon="download" class="ico"></span>下载 kubeconfig</button>
+        <button class="icon-btn danger" aria-label="删除集群" title="删除集群"><span data-icon="trash" class="ico"></span></button>
+      </div>
+    </section>
+
+    <section class="kube-grid">
+      <article class="topo-card card">
+        <div class="topo-head">
+          <h2>集群拓扑</h2>
+          <span class="sub">3 个节点池</span>
+          <span class="spacer"></span>
+          <span class="topo-stats"><b>7</b> 节点<span class="sep"></span><b>32</b> vCPU<span class="sep"></span><b>104</b> GB 内存</span>
+        </div>
+
+        <div class="plane-row">
+          <div class="control-plane">
+            <span class="plane-icon"><span data-icon="k8s"></span></span>
+            <div class="plane-copy">
+              <b>控制平面</b>
+              <div class="plane-url"><small>4c483-7d2b.ap-northeast-2.linodelke.net:443</small><span data-icon="copy"></span></div>
+            </div>
+            <span class="plane-replicas" title="3 个控制平面副本"><i>1</i><i>2</i><i>3</i></span>
+          </div>
+        </div>
+
+        <svg class="connectors" viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M500 0 V16 M167 16 H833 M167 16 V46 M500 16 V46 M833 16 V46" />
+          <circle cx="500" cy="16" r="2.3" /><circle cx="167" cy="46" r="2.1" /><circle cx="500" cy="46" r="2.1" /><circle cx="833" cy="46" r="2.1" />
+        </svg>
+
+        <div class="pools">
+          <section class="pool">
+            <div class="pool-head">
+              <i class="pool-dot general"></i><b class="pool-name">general</b><span class="plan-pill">Linode 8GB</span>
+            </div>
+            <div class="nodes">
+              <div class="node"><i class="dot ok"></i><span class="node-name" title="lke312451-501-4df617 · 172.105.1.3 · 192.168.138.11">lke312451-501-4df617</span></div>
+              <div class="node"><i class="dot ok"></i><span class="node-name" title="lke312451-501-4e1506 · 172.105.2.6 · 192.168.130.12">lke312451-501-4e1506</span></div>
+              <div class="node"><i class="dot ok"></i><span class="node-name" title="lke312451-501-4e33f5 · 172.105.3.9 · 192.168.131.13">lke312451-501-4e33f5</span></div>
+            </div>
+            <div class="pool-foot"><span><b>3</b> 台 <span class="sep">·</span> <b>12</b> 核 <span class="sep">·</span> <b>24</b> GB</span><button class="adjust">调整</button></div>
+          </section>
+
+          <section class="pool">
+            <div class="pool-head">
+              <i class="pool-dot highmem"></i><b class="pool-name">highmem</b><span class="plan-pill">Linode 24GB 高内存</span>
+            </div>
+            <div class="nodes">
+              <div class="node"><i class="dot ok"></i><span class="node-name" title="lke312451-502-4e52e4 · 172.105.4.12 · 192.168.132.14">lke312451-502-4e52e4</span></div>
+              <div class="node"><i class="dot ok"></i><span class="node-name" title="lke312451-502-4e71d3 · 172.105.5.15 · 192.168.133.15">lke312451-502-4e71d3</span></div>
+            </div>
+            <div class="pool-foot"><span><b>2</b> 台 <span class="sep">·</span> <b>4</b> 核 <span class="sep">·</span> <b>48</b> GB</span><button class="adjust">调整</button></div>
+          </section>
+
+          <section class="pool compute">
+            <div class="pool-head">
+              <i class="pool-dot compute"></i><b class="pool-name">compute</b><span class="plan-pill">Dedicated 16GB</span><span class="scale-pill" title="自动伸缩 2–5 台">2–5</span>
+            </div>
+            <div class="nodes">
+              <div class="node"><i class="dot ok"></i><span class="node-name" title="lke312451-503-4e90c2 · 172.105.6.18 · 192.168.134.16">lke312451-503-4e90c2</span></div>
+              <div class="node starting"><i class="dot"></i><span class="node-name" title="lke312451-503-4eafb1 · 172.105.7.21 · 192.168.135.17">lke312451-503-4eafb1</span><span class="node-state">启动中</span></div>
+            </div>
+            <div class="pool-foot"><span><b>2</b> 台 <span class="sep">·</span> <b>16</b> 核 <span class="sep">·</span> <b>32</b> GB</span><button class="adjust">调整</button></div>
+          </section>
+        </div>
+      </article>
+
+      <aside class="dist-card card" aria-label="资源分布">
+        <div class="dist-head"><h2>资源分布</h2><span class="sub">按节点池</span></div>
+        <div class="dist-legend">
+          <span><i style="background:#254a39"></i>general</span>
+          <span><i style="background:#7da3ba"></i>highmem</span>
+          <span><i style="background:#ff754a"></i>compute</span>
+        </div>
+
+        <div class="dist-metric">
+          <div class="dist-top"><span class="dist-name">节点</span><span class="dist-total">7<small>台</small></span></div>
+          <div class="segbar" role="img" aria-label="节点：general 3，highmem 2，compute 2"><span class="general" style="flex:3"></span><span class="highmem" style="flex:2"></span><span class="compute" style="flex:2"></span></div>
+          <div class="dist-caption"><span>general <b>3</b></span><span>highmem <b>2</b></span><span>compute <b>2</b></span></div>
+        </div>
+
+        <div class="dist-metric">
+          <div class="dist-top"><span class="dist-name">vCPU</span><span class="dist-total">32<small>核</small></span></div>
+          <div class="segbar" role="img" aria-label="vCPU：general 12，highmem 4，compute 16"><span class="general" style="flex:12"></span><span class="highmem" style="flex:4"></span><span class="compute" style="flex:16"></span></div>
+          <div class="dist-caption"><span>general <b>12</b></span><span>highmem <b>4</b></span><span>compute <b>16</b></span></div>
+        </div>
+
+        <div class="dist-metric">
+          <div class="dist-top"><span class="dist-name">内存</span><span class="dist-total">104<small>GB</small></span></div>
+          <div class="segbar" role="img" aria-label="内存：general 24，highmem 48，compute 32"><span class="general" style="flex:24"></span><span class="highmem" style="flex:48"></span><span class="compute" style="flex:32"></span></div>
+          <div class="dist-caption"><span>general <b>24</b></span><span>highmem <b>48</b></span><span>compute <b>32</b></span></div>
+        </div>
+
+        <div class="dist-rule"></div>
+        <div class="dist-meta">
+          <div class="dist-meta-row"><span>账号</span><b>生产账号</b></div>
+          <div class="dist-meta-row"><span>地域</span><b>东京 <span class="mono">ap-northeast</span></b></div>
+          <div class="dist-meta-row"><span>创建于</span><b class="mono">2025 / 08 / 01</b></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+</div>
+<script src="chrome.js"></script>
+<script>
+  document.getElementById('topbar').innerHTML = Concise.topbar({ active: 'lke', search: '搜索集群、版本、节点池' });
+  Concise.hydrate();
+</script>
+</body>
+</html>

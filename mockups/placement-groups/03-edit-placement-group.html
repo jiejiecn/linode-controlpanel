@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1600, initial-scale=1" />
+<title>编辑置放群组 · LUMEN 效果图</title>
+<link rel="stylesheet" href="assets/styles.css" />
+<link rel="stylesheet" href="assets/fonts.css" />
+<link rel="stylesheet" href="assets/lumen.css" />
+<link rel="stylesheet" href="assets/boot.css" />
+<link rel="stylesheet" href="assets/credentials.css" />
+<link rel="stylesheet" href="placement-groups.css" />
+</head>
+<body class="pgx-body">
+<header class="lum-topbar"><div class="lum-brand" title="回到概览"><span class="lum-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"></rect><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"></rect><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"></rect></svg></span><span class="lum-brand-word">Linode</span><span class="lum-brand-badge">CONSOLE</span></div><nav class="lum-nav"><button class="lum-nav-link">概览</button><div class="lum-nav-split on"><button type="button" class="lum-nav-main">云主机<span class="lum-nav-count">24</span></button><button type="button" class="lum-nav-caret" aria-label="展开云主机二级菜单" aria-haspopup="menu" aria-expanded="false"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></button></div><button class="lum-nav-link">Kubernetes<span class="lum-nav-count">3</span></button><div class="lum-nav-drop"><button type="button" class="lum-nav-link lum-nav-group" aria-haspopup="menu" aria-expanded="false">网络<span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></button></div><button class="lum-nav-link">块存储<span class="lum-nav-count">6</span></button><button class="lum-nav-link">凭据<span class="lum-nav-count">0</span></button><div class="lum-nav-drop"><button type="button" class="lum-nav-link lum-nav-group" aria-haspopup="menu" aria-expanded="false">费用<span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></button></div><div class="lum-nav-drop"><button type="button" class="lum-nav-link lum-nav-group" aria-haspopup="menu" aria-expanded="false">日志<span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></button></div></nav><span class="sp"></span><div class="lum-top-actions"><label class="search lum-search"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></span><input placeholder="搜索置放群组、主机"><kbd>Ctrl K</kbd></label><button type="button" class="btn lum-ticketbtn" title="2 条工单待处理"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.8H9.2L4 20V5.5z"></path><path d="M8.2 9.3h7.6M8.2 12.4h4.8"></path></svg></span>工单<span class="lum-ticket-badge">2</span></button><button class="btn lum-bootbtn" title="不用逐台配置，按开机模板快速创建主机"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L5 13.3h6.2L10.8 21.5 19 10.7h-6.2z"></path></svg></span>快速开机</button><button class="btn lum-addbtn"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></span>添加账号</button><div class="lum-me"><button class="lum-user-btn" title="账号菜单">A</button></div></div></header>
+
+<div class="lbcreate-overlay">
+  <div class="boot-view lbcreate pgx pgx-edit">
+    
+<div class="pagehead lbhead pgx-head">
+  <button type="button" class="lb-back" title="返回置放群组详情"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+  <div class="htitle">
+    <div class="eyebrow"><i></i>COMPUTE<span class="sl">/</span><span class="cn">置放群组</span><span class="sl">/</span><span>EDIT PLACEMENT GROUP</span></div>
+    <h1>编辑置放群组</h1>
+    <p>修改名称与成员；归属账号、地域、类型和策略由 Linode 在创建后锁定。</p>
+  </div>
+  <div class="headacts"><span class="ver gray"><i></i>编辑中 · 3 项待保存</span></div>
+</div>
+    <div class="lbgrid">
+      <div class="lbflow">
+        
+<section class="lbsec pgx-basesec">
+  <div class="lbsec-head"><span class="stepno">01</span><h2>基本信息</h2><span class="desc">名称可修改；其余字段保持只读</span></div>
+  <div class="basicros pgx-fields">
+    <div class="lb-field">
+      <label>置放群组名称 <em class="pgx-req">*</em><span class="pgx-dirty">已修改</span></label>
+      <div class="lb-input pgx-focus"><input value="web-prod-anti-affinity" spellcheck="false" aria-label="置放群组名称" /><span class="pgx-caret"></span></div>
+      <div class="pgx-fieldhint">原名称：web-anti-affinity</div>
+    </div>
+    <div class="lb-field">
+      <label>归属账号</label>
+      <div class="lb-input pgx-locked"><span class="acctdot" style="background:#1c946b"></span><b>生产账号</b><span class="pgx-lockicon"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></span></div>
+    </div>
+    <div class="lb-field">
+      <label>地域</label>
+      <div class="lb-input pgx-locked"><b>东京 ap-northeast</b><span class="pgx-lockicon"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></span></div>
+    </div>
+    <div class="lb-field">
+      <label>类型</label>
+      <div class="lb-input pgx-locked"><span class="ico pgx-lockglyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><b>反亲和</b><span class="pgx-lockicon"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></span></div>
+    </div>
+  </div>
+  <div class="pgx-policylock">
+    <span class="pl-ic"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span></span>
+    <div class="pl-copy"><b>严格策略 <span class="mono">strict</span></b><small>加入时必须保持反亲和；无法分配到独立宿主机时，Linode 会拒绝加入。</small></div>
+    <span class="pl-lock"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>创建后不可更改</span>
+  </div>
+  <div class="pgx-note"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span><b>可调整范围：</b>名称与成员。若需更换归属账号、地域、类型或策略，请新建置放群组并迁移成员。</span></div>
+</section>
+        
+<section class="lbsec pgx-membersec">
+  <div class="lbsec-head"><span class="stepno">02</span><h2>成员主机</h2><span class="desc">增删在保存时提交；加入结果由 Linode 校验</span><span class="pgx-mem-headright">当前 <b>2</b> 台 <span class="pgx-countarrow">→</span> 保存后 <b>2</b> 台 <span class="pgx-sapecdiv">/</span> 上限 5 台</span></div>
+  <div class="pgx-memberstack">
+    <div class="pgx-memcol">
+      <div class="pgx-colhead"><b>当前成员</b><span class="n">2</span><span class="r">保存后生效</span></div>
+      
+<div class="pgx-mrow">
+  <span class="pgx-cico"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".8" fill="currentColor"/><circle cx="7" cy="16.5" r=".8" fill="currentColor"/></svg></span></span>
+  <div class="pgx-ccopy"><b>web-prod-01</b><small>192.168.130.11 · 2 vCPU · 4 GB</small></div>
+  <span class="pill ok"><i></i>合规</span>
+  <span class="pgx-rowact rm"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>移出</span>
+</div>
+<div class="pgx-mrow rm">
+  <span class="pgx-cico"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".8" fill="currentColor"/><circle cx="7" cy="16.5" r=".8" fill="currentColor"/></svg></span></span>
+  <div class="pgx-ccopy"><b>web-prod-02</b><small>192.168.130.12 · 2 vCPU · 4 GB</small></div>
+  <span class="pill ok"><i></i>合规</span>
+  <span class="pgx-rmtag undo">保存后移出</span><span class="pgx-rowact undo"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></span>撤销</span>
+</div>
+      <div class="pgx-colfoot"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span>移出后主机继续运行，不再受本群组的分布约束。</span></div>
+    </div>
+    <div class="pgx-memcol">
+      <div class="pgx-colhead"><b>可加入的主机</b><span class="n">4</span><span class="r">同账号 · 同地域 · 尚未入组</span></div>
+      <div class="pgx-candgrid">
+<div class="pgx-cand mini on">
+  <span class="pgx-check"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+  <span class="pgx-cico"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".8" fill="currentColor"/><circle cx="7" cy="16.5" r=".8" fill="currentColor"/></svg></span></span>
+  <div class="pgx-ccopy"><b>web-prod-03</b><small>192.168.130.31 · 2 vCPU · 4 GB</small></div>
+  <div class="pgx-cmeta"><span class="pill ok"><i></i>运行中</span><span class="pgx-wait">待加入</span></div>
+</div>
+<div class="pgx-cand mini">
+  <span class="pgx-check"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+  <span class="pgx-cico"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".8" fill="currentColor"/><circle cx="7" cy="16.5" r=".8" fill="currentColor"/></svg></span></span>
+  <div class="pgx-ccopy"><b>web-prod-04</b><small>192.168.130.32 · 2 vCPU · 4 GB</small></div>
+  <div class="pgx-cmeta"><span class="pill ok"><i></i>运行中</span></div>
+</div>
+<div class="pgx-cand mini">
+  <span class="pgx-check"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+  <span class="pgx-cico"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".8" fill="currentColor"/><circle cx="7" cy="16.5" r=".8" fill="currentColor"/></svg></span></span>
+  <div class="pgx-ccopy"><b>web-prod-05</b><small>192.168.130.33 · 2 vCPU · 4 GB</small></div>
+  <div class="pgx-cmeta"><span class="pill ok"><i></i>运行中</span></div>
+</div>
+<div class="pgx-cand mini">
+  <span class="pgx-check"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+  <span class="pgx-cico"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".8" fill="currentColor"/><circle cx="7" cy="16.5" r=".8" fill="currentColor"/></svg></span></span>
+  <div class="pgx-ccopy"><b>web-prod-06</b><small>192.168.130.34 · 2 vCPU · 4 GB</small></div>
+  <div class="pgx-cmeta"><span class="pill ok"><i></i>运行中</span></div>
+</div></div>
+      <div class="pgx-colfoot"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span>仅显示尚未加入任何置放群组的可用主机。</span></div>
+    </div>
+  </div>
+  <div class="pgx-policyalert"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span><span><b>严格策略校验：</b>保存时 Linode 会尝试将新增主机放入独立宿主机。若无法保持反亲和，本次加入会被拒绝；名称修改与移出操作不受影响。</span></div>
+</section>
+      </div>
+      
+<aside class="lbcheckout pgx-summary">
+  <div class="lbc-head"><b>本次变更</b><span class="ready" style="color:#b86b43"><i style="background:#ff7747;box-shadow:0 0 0 3px rgba(255,119,71,.11)"></i>UNSAVED CHANGES</span></div>
+  <div class="lbc-ident">
+    <span class="lbmark"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span></span>
+    <div class="copy"><h2>web-prod-anti-affinity</h2><p>生产账号 · 东京 ap-northeast · #799628</p></div>
+    <span class="tag orange">编辑中</span>
+  </div>
+  <div class="lbc-acct"><span class="acct"><i class="acctdot" style="background:#1c946b"></i>生产账号</span><span>·</span><span>prod-admin@example.com</span><span class="ok">✓ 当前合规 · 2 台成员</span></div>
+  <div class="pgx-changes">
+    <div class="ft">即将保存的更改 <span>PENDING CHANGES · 3</span></div>
+    <div class="pgx-change"><span class="ci"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></span></span><span class="old">web-anti-affinity</span><span class="arrow">→</span><span class="new">web-prod-anti-affinity</span><span class="tail">名称</span></div>
+    <div class="pgx-change"><span class="ci rm"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></span></span><span class="new">web-prod-02</span><span class="verb">移出群组</span><span class="tail">−1 台</span></div>
+    <div class="pgx-change"><span class="ci add"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="new">web-prod-03</span><span class="verb">加入群组</span><span class="tail">+1 台</span></div>
+  </div>
+  <div class="pgx-sumbox">
+    <div class="ft">保存后的成员预览 <span>AFTER SAVE</span></div>
+    <div class="pgx-hostline"><span class="pgx-hostno">HOST 01</span><span class="fa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="pgx-hostmem"><i></i>web-prod-01</span></div>
+    <div class="pgx-hostline"><span class="pgx-hostno">HOST 02</span><span class="fa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="pgx-hostmem"><i></i>web-prod-03</span></div>
+    <div class="pgx-hostline empty"><span class="pgx-hostno">HOST 03</span><span class="fa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="pgx-hostmem"><i></i>空余宿主机位</span><span class="tail">另有 2 个空位</span></div>
+    <div class="cap"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span>示意最终分布；新增成员仍需通过 Linode 的严格反亲和校验。</span></div>
+  </div>
+  <div class="lbc-checks">
+    <div class="lbcheck"><b>✓ 名称合规</b><small>满足 Linode 标签规则</small></div>
+    <div class="lbcheck"><b>✓ 成员同地域</b><small>2 台最终成员均在东京</small></div>
+    <div class="lbcheck"><b>✓ 配额充足</b><small>2 / 5 台，严格策略上限</small></div>
+  </div>
+  <div class="lbc-privacy pgx-privacy-info"><span class="lpic"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></span><div><b>每一步都会如实反馈</b><small>若某一步被 Linode 拒绝，名称修改与移出仍可能生效；页面不会显示虚假成功。</small></div></div>
+  <div class="pgx-ctaarea">
+    <div class="pgx-ctameta"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>将保存 1 处名称修改，并调整 2 台成员</div>
+    <div class="pgx-actions"><button type="button" class="pgx-cancel">取消</button><button type="button" class="lbc-cta"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>保存变更<span class="ico arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+    <div class="lbc-foot">成员变更会在保存后由 Linode 校验并提交</div>
+  </div>
+</aside>
+    </div>
+    <div class="footnote lbcreate-foot pgx-foot">
+      <span>保存时仅在名称有变更时更新名称；成员变更分别提交，最终以 Linode 实际响应为准。若平台为恢复合规执行迁移，主机可能短暂重启。</span>
+      <span class="mono">LUMEN · EDIT PLACEMENT GROUP</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
