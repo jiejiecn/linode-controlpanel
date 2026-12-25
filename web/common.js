@@ -1,5 +1,6 @@
 import { reactive, ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { groupItems } from './group.js';
+import { regionMeta } from './regions.js';
 
 // ---------- api ----------
 export async function api(path, opts = {}) {
@@ -59,7 +60,11 @@ const REGION_ZH = {
   'id-cgk': '雅加达', 'us-lax': '洛杉矶', 'gb-lon': '伦敦 2', 'au-mel': '墨尔本', 'in-bom-2': '孟买 2', 'de-fra-2': '法兰克福 2',
   'sg-sin-2': '新加坡 2', 'jp-tyo-3': '东京 3',
 };
-export const regionName = k => k ? (REGION_ZH[k] ? `${REGION_ZH[k]} ${k}` : `${store.meta.regions[k] || ''} ${k}`.trim()) : '-';
+export const regionName = k => {
+  if (!k) return '-';
+  const city = regionMeta(k)?.city || REGION_ZH[k] || store.meta.regions[k] || '';
+  return `${city} ${k}`.trim();
+};
 export const typeName = k => store.meta.types[k] || k || '-';
 
 // ---------- global store ----------

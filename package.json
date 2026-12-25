@@ -6,7 +6,7 @@
   "description": "Linode 多账号云控制面板 · LUMEN 版（含开机模板快速创建、批量开机、SSH/HTTPS 凭据中心、负载均衡创建与 Customer Support 工单）",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test test/core.test.js test/cache.test.js test/cache-linode.test.js test/cache.integration.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js test/lke-helpers.test.js",
+    "test": "node --test test/core.test.js test/cache.test.js test/cache-linode.test.js test/cache.integration.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js test/lke-helpers.test.js test/region-picker.test.js",
     "test:integration": "node --test test/cache.integration.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js test/lke.integration.test.js",
     "test:twofactor": "node --test test/twofactor.integration.test.js",
     "test:placementgroups": "node --test test/placementgroups.integration.test.js",

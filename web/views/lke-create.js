@@ -2,9 +2,10 @@ import { ref, reactive, computed, watch, onMounted } from 'vue';
 import { api, store, canWrite, accountColor, regionName, toast } from '../common.js';
 import { Icon } from '../ui.js';
 import LkePoolEditor from './lke-pool-editor.js';
+import RegionPicker from '../region-picker.js';
 
 export default {
-  components: { Icon, LkePoolEditor },
+  components: { Icon, LkePoolEditor, RegionPicker },
   props: { accounts: { type: Array, default: () => [] }, initialAccount: { type: String, default: '' } },
   emits: ['close', 'created'],
   setup(props, { emit }) {
@@ -195,7 +196,7 @@ export default {
             <div class="form-stack">
               <div class="form-row"><div class="form-label"><b>集群名称</b><small>显示名称，可稍后修改</small></div><div><div class="input focus"><input v-model="form.label" maxlength="32" placeholder="例如 checkout-prod" autocomplete="off" aria-label="集群名称" /><span class="counter">{{ [...form.label].length }} / 32</span></div><div class="form-hint">1–32 个字符；不能与当前账号下已有集群重名。</div></div></div>
               <div class="form-row"><div class="form-label"><b>归属账号</b><small>决定 Token、地域与配额</small></div><div class="choice-row"><button v-for="a in accounts" :key="a.id" type="button" class="acct-pick" :class="{ on: acc === a.id, off: !canWrite(a.id, 'lke') }" :aria-disabled="!canWrite(a.id, 'lke') ? 'true' : undefined" :title="canWrite(a.id, 'lke') ? '' : '该账号的 Token 没有 Kubernetes 读写权限'" @click="pickAccount(a)"><span class="ad" :style="{ background: accountColor(a.id) }">{{ accountChar(a) }}</span><span><b>{{ a.name || a.email }}</b><small>{{ accountEmail(a) }}</small></span><span class="rad"></span></button><div v-if="!accounts.some(a => canWrite(a.id, 'lke'))" class="callout warn" style="margin-top:8px"><Icon name="alert" /><span>当前没有具备 <span class="mono">lke:read_write</span> 权限的账号；请到「凭据与账号」更新 Token 权限。</span></div></div></div>
-              <div class="form-row"><div class="form-label"><b>地域</b><small>集群运行位置，创建后不可更改</small></div><div><div class="region-row"><button v-for="r in regions" :key="r.id" type="button" class="region-pick" :class="{ on: form.region === r.id }" @click="form.region = r.id"><b>{{ regionLabel(r.id) }}</b><small>{{ r.id }}</small></button></div><div class="form-hint">仅显示当前账号可用且支持 Kubernetes 的地域。</div></div></div>
+              <div class="form-row"><div class="form-label"><b>地域</b><small>集群运行位置，创建后不可更改</small></div><div><RegionPicker :model-value="form.region" :regions="regions" badge="支持 Kubernetes" @update:model-value="form.region = $event" /></div></div>
               <div class="form-row"><div class="form-label"><b>Kubernetes 版本</b><small>可用版本由 API 提供</small></div><div><div class="ver-row"><button v-for="(v, i) in versions" :key="v" type="button" class="ver-pick" :class="{ on: form.version === v }" @click="form.version = v"><span v-if="i === 0" class="tagtop">最新稳定</span><b>v{{ v }}</b><small>{{ i === 0 ? '创建时部署最新补丁' : '上一个可用次版本' }}</small></button></div><div class="form-hint">只能升级到下一个次版本，不支持降级；实际升级目标以创建后 API 返回为准。</div></div></div>
               <div class="form-row"><div class="form-label"><b>标签</b><small>可选，用于组织与搜索</small></div><div><div class="input"><input v-model="form.tags" placeholder="env:prod, team:checkout" autocomplete="off" aria-label="集群标签" /></div><div class="form-hint">多个标签用逗号或空格分隔；仅允许字母、数字、点、短横线、下划线与冒号，每个最多 50 字符。</div></div></div>
             </div>

@@ -1,6 +1,8 @@
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api, store, toast, popconfirm, accountColor, now, copyText, loadResource } from '../common.js';
 import { Icon, Modal } from '../ui.js';
+import RegionPicker from '../region-picker.js';
+import { regionMeta } from '../regions.js';
 
 // ---------------------------------------------------------------------------
 // Shared boot navigation state (also read by App.vue's top bar / quick button)
@@ -60,7 +62,7 @@ function clientDefaultPattern(template, regionId, options) {
 export default {
   name: 'BootView',
   props: ['active'],
-  components: { Icon, Modal },
+  components: { Icon, Modal, RegionPicker },
   template: `
 <div class="boot-view" :class="'bv-' + rootKind">
   <!-- ================================================================ LIBRARY -->
@@ -240,10 +242,10 @@ export default {
         </section>
         <section class="step-panel">
           <div class="stephead"><span class="stepno">03</span><h2>选择区域</h2><span class="desc">区域决定延迟与库存；每台主机将在所选区域按顺序自动编号</span></div>
-          <div class="regionpick"><div class="regions">
-            <div v-for="r in createRegionChoices" :key="r.id" class="rg" :class="{ on: createState.regionId === r.id }" @click="pickRegion(r.id)"><div class="rgtop"><span class="rad"></span><b>{{ r.label }}</b><span class="code">{{ r.id }}</span></div><div class="rglat"><span>{{ r.preferredRegion ? '推荐区域' : '可用区域' }}</span><span>·</span><span class="stock">模板可用</span></div></div>
-            <div v-if="!createRegionChoices.length" class="bv-no-region">该模板的网络方案暂无可解析的可用区域，请更换模板或检查账号的 VPC / 子网。</div>
-          </div></div>
+          <div v-if="createRegionChoices.length" class="regionpick">
+            <RegionPicker :model-value="createState.regionId" :regions="createRegionChoices" badge="模板可用" hint="仅显示当前模板可用的地域；地域创建后不可更改。切换大区不会改变已选地域。" @update:model-value="pickRegion" />
+          </div>
+          <div v-else class="bv-no-region">该模板的网络方案暂无可解析的可用区域，请更换模板或检查账号的 VPC / 子网。</div>
         </section>
         <section class="auto-strip">
           <div class="auto-head"><span class="bolt"><Icon name="bolt" size="xs" /></span><span><b>一次确认，剩下交给平台。</b> 不用逐台选镜像，也不需要创建后再手动 Boot。</span><span class="r">模板的 5 类组件会自动应用到每一台</span></div>
@@ -266,7 +268,7 @@ export default {
           <div class="co-acct"><span class="acct" :class="accountClass(selectedTemplate.accountId)"><i></i>{{ accountName(selectedTemplate.accountId) }}</span><span>·</span><span>{{ createOptions?.account?.email || '' }}</span><span class="ok" :class="{ bad: preflight && !preflight.ok }">{{ preflight?.ok ? '✓ 配置与权限已校验' : preflight ? '请检查下方提示' : '正在校验…' }}</span></div>
           <div class="co-recipe">
             <div class="corow"><span class="no">01</span><span class="cl">配置</span><b>{{ activeConfig?.name || '—' }}</b><em v-if="activeConfig">{{ activeConfig.vcpus }} vCPU · {{ memGb(activeConfig.memoryMb) }} GB · {{ activeConfig.diskGb }} GB NVMe</em></div>
-            <div class="corow"><span class="no">02</span><span class="cl">区域</span><b>{{ createRegion?.label || '—' }} <small>{{ createRegion?.id || '' }}</small></b><em>{{ createRegion ? (createRegion.preferredRegion ? '推荐区域 · 模板可用' : '可用区域') : '请选择区域' }}</em></div>
+            <div class="corow"><span class="no">02</span><span class="cl">区域</span><b>{{ createRegion?.label || '—' }} <small>{{ createRegion?.country ? createRegion.country + ' · ' : '' }}{{ createRegion?.id || '' }}</small></b><em>{{ createRegion ? (createRegion.preferredRegion ? '推荐区域 · 模板可用' : '可用区域') : '请选择区域' }}</em></div>
           </div>
           <div class="co-qtyrow">
             <div class="qcp"><b>开机数量</b><small>范围 1–10 台 · 自动并发开机</small></div>
@@ -559,7 +561,12 @@ export default {
     const countForAccount = id => templates.value.filter(t => t.accountId === id).length;
     const createAccountTemplates = computed(() => templates.value.filter(t => t.accountId === createState.accountId));
     const selectedTemplate = computed(() => templates.value.find(t => t.id === createState.templateId) || null);
-    const createRegion = computed(() => createOptions.value?.regions.find(r => r.id === createState.regionId) || null);
+    const createRegion = computed(() => {
+      const r = createOptions.value?.regions.find(x => x.id === createState.regionId) || null;
+      if (!r) return null;
+      const m = regionMeta(r.id);
+      return m ? { ...r, label: m.city, country: m.country, state: m.state } : r;
+    });
     const activeConfig = computed(() => {
       const o = createOptions.value; if (!o) return null;
       if (createState.configId === 'custom') {
