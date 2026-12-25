@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { toYaml, parseYaml, ageText } from '../web/views/lke-yaml.js';
 import { parseKubeconfig, createKubeService } from '../server/kube.js';
 import { normalizeAclAddresses, normalizeLabels, normalizeTaints, validLabelKey } from '../server/lke.js';
@@ -51,4 +52,12 @@ test('Secret sanitisation removes values and keeps only key names', () => {
   assert.equal(out.data, undefined); assert.equal(out.stringData, undefined);
   assert.deepEqual(out.dataKeys, ['password', 'user']);
   assert.equal(JSON.stringify(out).includes('c2VjcmV0'), false);
+});
+
+test('LKE create exposes account switching and option reload handlers to its template', () => {
+  const src = readFileSync(new URL('../web/views/lke-create.js', import.meta.url), 'utf8');
+  assert.match(src, /@click="pickAccount\(a\)"/);
+  assert.match(src, /@click="loadOptions"/);
+  // Vue only resolves template event handlers that setup() returns.
+  assert.match(src, /\bpickAccount,\s*loadOptions,\s*next,\s*prev,/);
 });
