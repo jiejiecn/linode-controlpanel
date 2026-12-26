@@ -1,0 +1,132 @@
+{
+  "suite": "Reserved IP × Domain — browser flows, automated tests and real-API compatibility",
+  "date": "2026-12-26",
+  "environment": "Chrome headless CDP 1600×1000; local mock API + panel; three mock accounts (writable / domains-read-only / IPs-read-only)",
+  "reservedIpFlow": {
+    "checksPassed": 15,
+    "checksTotal": 15,
+    "checks": [
+      "reserve modal title",
+      "reserve modal default account writable",
+      "reserve tag chip appears",
+      "reserve API created item with tag",
+      "new detail shows unbound",
+      "assign persisted to API",
+      "RDNS persisted to API",
+      "tags full-replace persisted",
+      "release confirm starts disabled",
+      "release confirm enabled after typing address",
+      "release removed address from API",
+      "convert tab loads candidates",
+      "convert flow opens detail with converted address",
+      "read-only rows are labelled and not assignable",
+      "no Vue runtime handler errors"
+    ],
+    "observed": [
+      "Reserve flow auto-opens the new address detail after creation.",
+      "Assigning to web-prod-02, saving RDNS and full-replacing tags all round-trip through the panel API.",
+      "Release is guarded by DangerDialog's exact-address input; the list returns to its original count and the address disappears from the API.",
+      "Convert lists public ephemeral IPv4s without tags and, after conversion, opens the Reserved IP detail.",
+      "Read-only account rows show 只读 with no assign/rebind action.",
+      "No browser console errors, exceptions or Vue errorHandler calls."
+    ]
+  },
+  "domainFlow": {
+    "checksPassed": 25,
+    "checksTotal": 25,
+    "checks": [
+      "domain list type filter",
+      "workbench empty submit shows inline validation",
+      "workbench defaults to writable 生产账号",
+      "new domain persisted via API",
+      "new domain starts with 5 NS and no business records",
+      "record editor defaults to A",
+      "apex A record @ submitted as empty name",
+      "default TTL stored as 0",
+      "record table displays @ for apex",
+      "edit record title",
+      "edit record type controls locked",
+      "edit record persisted without type mutation",
+      "Reserved IP picker fills A target",
+      "Reserved IP picker does not create a record automatically",
+      "settings shows unsaved diff and enables save",
+      "settings persisted description + TTL",
+      "disable persisted after confirmation",
+      "zone file tab renders API lines",
+      "zone copy/download buttons enabled",
+      "clone persisted via API",
+      "clone copied business records and NS",
+      "delete domain confirm starts disabled",
+      "deleted clone gone from API",
+      "read-only account detail locks writes",
+      "no Vue runtime handler errors"
+    ],
+    "observed": [
+      "Creating a master domain from the full-page workbench opens its detail with 0 business records and the 5-NS fallback set.",
+      "Apex @ is displayed to the user but submitted as name:''; Default TTL is omitted on create and shown as 0/跟随默认.",
+      "Editing keeps all nine type cards locked and sends only mutable record fields.",
+      "Reserved IP fill changes only the A target input; no record or binding is created.",
+      "Settings sends only the changed fields; status active→disabled opens a second confirmation before PUT.",
+      "Zone file is lazy-loaded, tokenised and read-only; copy/download become available only after load.",
+      "Clone copies records and NS; DangerDialog delete requires the full domain and returns to the list.",
+      "Read-only account detail disables add/clone/delete/edit controls and shows the scope banner.",
+      "No browser console errors, exceptions or Vue errorHandler calls."
+    ]
+  },
+  "additionalUiCoverage": {
+    "domainUiAgent": "63/63 checks in a separate Chrome flow covering filters/search, A/SRV/Default-TTL/save-and-add, edit locks, RIP fill, delete record, settings disable/re-enable, clone, delete, read-only account, slave, slave creation and AXFR import; one test-selector typo in a follow-up pagination flow was fixed in the harness (app behavior confirmed).",
+    "reservedUiAgent": "Additional headless checks at 1600/1280/1100 widths covering empty/no-match/not-found/load-failure states, filters, reserve/convert/assign/rebind/RDNS/tags/release, read-only and linodes:read_only gates, NAT/binding variants and 403/409/503 error branches."
+  },
+  "automatedTests": {
+    "command": "npm test (node --test with the package.json test file list)",
+    "passed": 130,
+    "failed": 0,
+    "newFiles": [
+      "test/reserved-ips.test.js (9 unit tests)",
+      "test/reserved-ips.integration.test.js (HTTP flow: list, options, convertible, reserve, tags, RDNS, assign, rebind, convert, release, scope guards)",
+      "test/domains.test.js (9 unit tests)",
+      "test/domains.integration.test.js (HTTP flow: list + record counts, detail/NS split, domain CRUD, record matrix, @, TTL Default, settings, clone, import, zone file, delete, read-only scope)",
+      "test/typography.test.js (global token/literal-font guard; also covers the two new stylesheets)"
+    ]
+  },
+  "realApiCompatibility": {
+    "readPaths": [
+      "GET /api/reserved-ips — 0 items, no account errors",
+      "GET /api/reserved-ips/options — pricing hourly=0.0068, monthly=null, 33 regions",
+      "GET /api/reserved-ips/convertible — 6 public ephemeral IPv4s",
+      "GET /api/domains — 0 items initially; list count path exercised after creating a temporary domain"
+    ],
+    "temporaryDomainRoundTrip": [
+      "POST /api/domains (master, TTL 3600, tags) → 201, new domain",
+      "POST record A at apex without ttl_sec → 201, returned ttl_sec=0",
+      "PUT record explicit ttl_sec=300 → 200, ttl_sec=300",
+      "PUT record back to Default ttl_sec=0 → 200, ttl_sec=0 (API accepts 0 on update)",
+      "GET /api/domains list recordCount via X-Filter type +neq NS → 1",
+      "GET zone-file → string[] (8 lines for the temporary zone)",
+      "DELETE temporary domain → 200"
+    ],
+    "temporaryReservedIpRoundTrip": [
+      "POST /api/reserved-ips (region from an existing test Linode, tag) → 201",
+      "PUT tags full replacement → 200 with the new full tag set",
+      "DELETE temporary Reserved IP → 200"
+    ],
+    "fixtureNote": "A newly created real domain returned zero NS records immediately after creation (before adding records); the panel's NS rail falls back to ns1–ns5.linode.com and the list count excludes NS via X-Filter. A formal check expecting NS records at that instant was therefore not applicable.",
+    "cleanupVerified": "Real account after cleanup: domains=0, reserved=0, instances=3 (unchanged from the pre-check baseline). No test token or real resource identifiers are stored in this record."
+  },
+  "screenshots": [
+    "docs/screenshots/46-reserved-ips-list.png",
+    "docs/screenshots/47-reserve-reserved-ip.png",
+    "docs/screenshots/48-assign-reserved-ip.png",
+    "docs/screenshots/49-reserved-ip-detail.png",
+    "docs/screenshots/50-release-reserved-ip.png",
+    "docs/screenshots/51-convert-reserved-ip.png",
+    "docs/screenshots/52-domains-list.png",
+    "docs/screenshots/53-create-domain.png",
+    "docs/screenshots/54-domain-detail-records.png",
+    "docs/screenshots/55-record-editor.png",
+    "docs/screenshots/56-domain-settings.png",
+    "docs/screenshots/57-zone-file.png",
+    "docs/screenshots/58-delete-domain-confirm.png",
+    "docs/screenshots/59-domain-readonly.png"
+  ]
+}

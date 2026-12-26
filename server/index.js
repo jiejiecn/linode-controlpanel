@@ -22,6 +22,8 @@ import { createLoadBalancerService } from './loadbalancers.js';
 import { createPlacementGroupService } from './placementgroups.js';
 import { createFirewallService } from './firewalls.js';
 import { createVpcService } from './vpcs.js';
+import { createReservedIpService } from './reserved-ips.js';
+import { createDomainService } from './domains.js';
 import { createLkeService } from './lke.js';
 import { createKubeService, KUBE_KINDS } from './kube.js';
 
@@ -54,13 +56,15 @@ const throttle = createThrottle();
 const throttle2fa = createThrottle({ max: 5, lockMs: 5 * 60_000 });
 const DATA_DIR = path.dirname(DATA_FILE);
 configureApiCache({ dir: path.join(DATA_DIR, 'cache') });
-let boot, creds, lbs, pgs, fws, vpcSvc, lkeSvc, kubeSvc;
+let boot, creds, lbs, pgs, fws, vpcSvc, reservedIpSvc, domainSvc, lkeSvc, kubeSvc;
 boot = createBootService({ loadAccounts, getMeta, dataDir: DATA_DIR, getCredentialService: () => creds });
 creds = createCredentialService({ loadAccounts, dataDir: DATA_DIR, getBootService: () => boot, getLbService: () => lbs });
 lbs = createLoadBalancerService({ loadAccounts, getMeta, getCredentialService: () => creds, dataDir: DATA_DIR });
 pgs = createPlacementGroupService({ loadAccounts, getMeta });
 fws = createFirewallService({ loadAccounts });
 vpcSvc = createVpcService({ loadAccounts });
+reservedIpSvc = createReservedIpService({ loadAccounts, getMeta });
+domainSvc = createDomainService({ loadAccounts });
 lkeSvc = createLkeService({ loadAccounts });
 kubeSvc = createKubeService({ loadAccounts });
 
@@ -307,7 +311,7 @@ async function readBody(req, maxBytes = 1_000_000) {
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 // files the login page needs before signing in
-const PUBLIC_FILES = new Set(['/login.html', '/login.js', '/login-2fa.css', '/styles.css', '/lumen.css', '/fonts.css', '/vendor/qrcode.js']);
+const PUBLIC_FILES = new Set(['/login.html', '/login.js', '/login-2fa.css', '/typography.css', '/styles.css', '/lumen.css', '/fonts.css', '/vendor/qrcode.js']);
 const isPublicFile = p => PUBLIC_FILES.has(p) || p.startsWith('/fonts/');
 function serveStatic(req, res) {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -640,6 +644,82 @@ async function handleApi(req, res, url) {
     try { accountId = decodeURIComponent(parts[1]); firewallId = decodeURIComponent(parts[2]); }
     catch { return send(res, 400, { error: '防火墙路径无效' }); }
     return send(res, 200, await fws.update(accountId, firewallId, await readBody(req, 256 * 1024)));
+  }
+
+  // ----- Reserved IPs (list / pricing / reserve / convert / assign / RDNS / tags / release) -----
+  if (parts[0] === 'reserved-ips') {
+    const dec = s => { try { return decodeURIComponent(s); } catch { return ''; } };
+    if (parts.length === 1 && m === 'GET') {
+      const d = await reservedIpSvc.list();
+      rememberScopes(d.scopes);
+      return send(res, 200, { accounts: d.accounts, items: d.items });
+    }
+    if (parts.length === 2 && parts[1] === 'options' && m === 'GET') {
+      return send(res, 200, await reservedIpSvc.options());
+    }
+    if (parts.length === 2 && parts[1] === 'convertible' && m === 'GET') {
+      const d = await reservedIpSvc.convertible();
+      rememberScopes(d.scopes);
+      return send(res, 200, { accounts: d.accounts, items: d.items });
+    }
+    if (parts.length === 2 && parts[1] === 'convert' && m === 'POST') {
+      return send(res, 200, await reservedIpSvc.convert(await readBody(req, 64 * 1024)));
+    }
+    if (parts.length === 1 && m === 'POST') {
+      return send(res, 201, await reservedIpSvc.reserve(await readBody(req, 64 * 1024)));
+    }
+    if (parts.length === 4 && m === 'PUT') {
+      const accountId = dec(parts[1]), address = dec(parts[2]);
+      if (!accountId || !address) return send(res, 400, { error: 'Reserved IP 路径无效' });
+      const body = await readBody(req, 64 * 1024);
+      if (parts[3] === 'tags') return send(res, 200, await reservedIpSvc.updateTags(accountId, address, body));
+      if (parts[3] === 'rdns') return send(res, 200, await reservedIpSvc.updateRdns(accountId, address, body));
+    }
+    if (parts.length === 4 && parts[3] === 'assign' && m === 'POST') {
+      const accountId = dec(parts[1]), address = dec(parts[2]);
+      if (!accountId || !address) return send(res, 400, { error: 'Reserved IP 路径无效' });
+      return send(res, 200, await reservedIpSvc.assign(accountId, address, await readBody(req, 64 * 1024)));
+    }
+    if (parts.length === 3 && m === 'DELETE') {
+      const accountId = dec(parts[1]), address = dec(parts[2]);
+      if (!accountId || !address) return send(res, 400, { error: 'Reserved IP 路径无效' });
+      return send(res, 200, await reservedIpSvc.release(accountId, address));
+    }
+  }
+
+  // ----- Domains / DNS Manager (domains, records, clone, AXFR import, zone file) -----
+  if (parts[0] === 'domains') {
+    const dec = s => { try { return decodeURIComponent(s); } catch { return ''; } };
+    if (parts.length === 1 && m === 'GET') {
+      const d = await domainSvc.list();
+      rememberScopes(d.scopes);
+      return send(res, 200, { accounts: d.accounts, items: d.items });
+    }
+    if (parts.length === 1 && m === 'POST') return send(res, 201, await domainSvc.create(await readBody(req, 128 * 1024)));
+    if (parts.length === 2 && parts[1] === 'import' && m === 'POST') {
+      return send(res, 201, await domainSvc.importDomain(await readBody(req, 64 * 1024)));
+    }
+    if (parts.length >= 3) {
+      const accountId = dec(parts[1]);
+      const domainId = dec(parts[2]);
+      if (!accountId || !domainId) return send(res, 400, { error: '域名路径无效' });
+      if (parts.length === 3 && m === 'GET') return send(res, 200, await domainSvc.get(accountId, domainId));
+      if (parts.length === 3 && m === 'PUT') return send(res, 200, await domainSvc.update(accountId, domainId, await readBody(req, 128 * 1024)));
+      if (parts.length === 3 && m === 'DELETE') return send(res, 200, await domainSvc.remove(accountId, domainId));
+      if (parts.length === 4 && parts[3] === 'clone' && m === 'POST') {
+        return send(res, 201, await domainSvc.clone(accountId, domainId, await readBody(req, 64 * 1024)));
+      }
+      if (parts.length === 4 && parts[3] === 'zone-file' && m === 'GET') return send(res, 200, await domainSvc.zoneFile(accountId, domainId));
+      if (parts.length === 4 && parts[3] === 'records' && m === 'POST') {
+        return send(res, 201, await domainSvc.createRecord(accountId, domainId, await readBody(req, 128 * 1024)));
+      }
+      if (parts.length === 5 && parts[3] === 'records') {
+        const recordId = dec(parts[4]);
+        if (!recordId) return send(res, 400, { error: '解析记录路径无效' });
+        if (m === 'PUT') return send(res, 200, await domainSvc.updateRecord(accountId, domainId, recordId, await readBody(req, 128 * 1024)));
+        if (m === 'DELETE') return send(res, 200, await domainSvc.deleteRecord(accountId, domainId, recordId));
+      }
+    }
   }
 
   // ----- accounts -----

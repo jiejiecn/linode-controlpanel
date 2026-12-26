@@ -15,6 +15,7 @@ import { createKubeMock } from './mock-kube.js';
 import { normalizeRuleSetInput, normalizeTags, validateFirewallLabel } from '../web/firewall.js';
 import { parseIpv4Cidr } from '../server/linode.js';
 import { validateVpcInput, VPC_DEFAULT_RANGES } from '../server/vpcs.js';
+import { validateDomainCreate, validateDomainUpdate, validateRecordInput } from '../server/domains.js';
 
 const kubeMock = createKubeMock();
 
@@ -122,6 +123,115 @@ const data = {
     volumes: [vol(406, 'eu-logs', 350, 'eu-central', null, null)],
   },
 };
+
+// ---- Reserved IPs and Domains / DNS Manager ----
+const NS_HOSTS = ['ns1.linode.com', 'ns2.linode.com', 'ns3.linode.com', 'ns4.linode.com', 'ns5.linode.com'];
+const ripGateway = address => address.split('.').slice(0, 3).join('.') + '.1';
+const ripEntity = (type, id, label) => ({ id, type, label, url: type === 'linode' ? `/v4/linode/instances/${id}` : type === 'nodebalancer' ? `/v4/nodebalancers/${id}` : `/v4/vpc/natgateways/${id}` });
+const reservedIp = (address, region, tags, entity = null, extra = {}) => ({
+  address, region, tags: tags || [], gateway: ripGateway(address), subnet_mask: '255.255.255.0', prefix: 24,
+  type: 'ipv4', public: true, reserved: true, rdns: '', linode_id: entity?.type === 'linode' ? entity.id : null,
+  interface_id: null, vpc_nat_1_1: null, assigned_entity: entity, ...extra,
+});
+for (const [key, rows] of Object.entries({
+  a: [
+    reservedIp('203.0.113.40', 'ap-northeast', ['web', 'frontend'], ripEntity('linode', 101, 'web-prod-01'), { rdns: 'web.example.org' }),
+    reservedIp('203.0.113.41', 'ap-northeast', ['ha', 'lb'], ripEntity('nodebalancer', 301, 'lb-web-prod')),
+    reservedIp('203.0.113.42', 'ap-northeast', ['spare', 'cutover']),
+  ],
+  b: [
+    reservedIp('192.0.2.80', 'ap-south', ['staging'], ripEntity('linode', 201, 'staging-api'), { rdns: 'api.staging.example.org' }),
+    reservedIp('192.0.2.81', 'ap-south', ['staging', 'db']),
+  ],
+  c: [
+    reservedIp('198.51.100.32', 'eu-central', ['edge', 'prod'], ripEntity('nodebalancer', 303, 'lb-eu')),
+    reservedIp('198.51.100.33', 'eu-central', ['dr']),
+  ],
+})) data[key].reservedIps = rows;
+
+const DOMAIN_TS = '2026-12-26T22:06:00';
+let nextDomainId = 482300, nextRecordId = 900000, nextReservedSeq = 100;
+const mkDomain = (key, id, domain, type, status, ttl_sec, extra = {}) => ({
+  id, domain, type, status, ttl_sec, refresh_sec: extra.refresh_sec ?? 14400, retry_sec: extra.retry_sec ?? 14400, expire_sec: extra.expire_sec ?? 1209600,
+  soa_email: extra.soa_email ?? null, master_ips: extra.master_ips ?? [], axfr_ips: extra.axfr_ips ?? [], group: null,
+  description: extra.description ?? null, tags: extra.tags ?? [],
+});
+const recordSeed = (type, name, target, extra = {}) => ({
+  type, name, target, priority: extra.priority ?? null, weight: extra.weight ?? null, port: extra.port ?? null,
+  protocol: extra.protocol ?? null, service: extra.service ?? null, tag: extra.tag ?? null, ttl_sec: extra.ttl_sec ?? 3600,
+});
+const domainSeeds = {
+  a: [
+    mkDomain('a', 482001, 'lumen.example', 'master', 'active', 3600, { soa_email: 'hostmaster@lumen.example', description: 'Production web platform zone', tags: ['prod', 'web'] }),
+    mkDomain('a', 482002, 'lumen-cdn.example', 'master', 'active', 300, { soa_email: 'hostmaster@lumen.example', description: 'Static assets and CDN', tags: ['cdn', 'edge'] }),
+  ],
+  b: [
+    mkDomain('b', 482101, 'staging.example', 'master', 'active', 300, { soa_email: 'dns@staging.example', description: 'Staging environment', tags: ['staging'] }),
+    mkDomain('b', 482102, 'legacy-staging.example', 'master', 'disabled', 3600, { soa_email: 'dns@staging.example', description: 'Legacy staging zone', tags: ['staging', 'legacy'] }),
+  ],
+  c: [
+    mkDomain('c', 482201, 'edge.example', 'master', 'active', 300, { soa_email: 'dns@edge.example', description: 'Global edge zone', tags: ['edge', 'global'] }),
+    mkDomain('c', 482202, 'secondary.example', 'slave', 'active', 3600, { master_ips: ['198.51.103.10'], description: 'Read-only replica', tags: ['secondary', 'dr'] }),
+  ],
+};
+const domainBusinessSeeds = {
+  482001: [
+    recordSeed('A', '', '203.0.113.40'),
+    recordSeed('A', 'www', '203.0.113.40', { ttl_sec: 300 }),
+    recordSeed('A', 'api', '203.0.113.41'),
+    recordSeed('AAAA', 'www', '2001:db8:3c4d:15::40'),
+    recordSeed('CNAME', 'blog', 'lumen.example'),
+    recordSeed('CNAME', 'docs', 'docs-lumen.example.net'),
+    recordSeed('MX', '', 'mail.lumen.example', { priority: 10 }),
+    recordSeed('MX', '', 'mail2.lumen.example', { priority: 20 }),
+    recordSeed('SRV', '', 'sip.lumen.example', { service: 'sip', protocol: 'tcp', priority: 10, weight: 5, port: 5060, ttl_sec: 300 }),
+    recordSeed('SRV', '', 'web-prod-01.lumen.example', { service: 'https', protocol: 'tcp', priority: 10, weight: 10, port: 443, ttl_sec: 300 }),
+    recordSeed('TXT', '', 'v=spf1 include:spf.example.net -all'),
+    recordSeed('TXT', '_dmarc', 'v=DMARC1; p=quarantine; rua=mailto:dmarc@lumen.example'),
+    recordSeed('CAA', '', 'letsencrypt.org', { tag: 'issue' }),
+    recordSeed('CAA', '', 'mailto:security@lumen.example', { tag: 'iodef' }),
+  ],
+  482002: [
+    recordSeed('A', '', '203.0.113.42', { ttl_sec: 300 }), recordSeed('A', 'www', '203.0.113.42', { ttl_sec: 300 }),
+    recordSeed('A', 'assets', '203.0.113.42', { ttl_sec: 300 }), recordSeed('CNAME', 'cdn', 'cdn-lumen.example.net', { ttl_sec: 300 }),
+    recordSeed('TXT', '', 'v=spf1 -all'), recordSeed('CAA', '', 'letsencrypt.org', { tag: 'issue' }),
+  ],
+  482101: [
+    recordSeed('A', '', '192.0.2.80', { ttl_sec: 300 }), recordSeed('A', 'www', '192.0.2.80', { ttl_sec: 300 }),
+    recordSeed('A', 'api', '192.0.2.80', { ttl_sec: 300 }), recordSeed('AAAA', 'www', '2001:db8:3c4d:15::80', { ttl_sec: 300 }),
+    recordSeed('CNAME', 'docs', 'docs-lumen.example.net', { ttl_sec: 300 }), recordSeed('MX', '', 'mail.staging.example', { priority: 10, ttl_sec: 300 }),
+    recordSeed('TXT', '', 'v=spf1 -all', { ttl_sec: 300 }), recordSeed('TXT', '_dmarc', 'v=DMARC1; p=none', { ttl_sec: 300 }),
+    recordSeed('CAA', '', 'letsencrypt.org', { tag: 'issue', ttl_sec: 300 }),
+  ],
+  482102: [
+    recordSeed('A', '', '192.0.2.81'), recordSeed('A', 'www', '192.0.2.81'),
+    recordSeed('CNAME', 'legacy', 'legacy-staging.example'), recordSeed('TXT', '', 'v=spf1 -all'),
+  ],
+  482201: [
+    recordSeed('A', '', '198.51.100.32', { ttl_sec: 300 }), recordSeed('A', 'www', '198.51.100.32', { ttl_sec: 300 }),
+    recordSeed('A', 'api', '198.51.100.32', { ttl_sec: 300 }), recordSeed('AAAA', 'www', '2001:db8:3c4d:15::32', { ttl_sec: 300 }),
+    recordSeed('CNAME', 'cdn', 'cdn-edge.example.net', { ttl_sec: 300 }), recordSeed('CNAME', 'docs', 'docs-edge.example.net', { ttl_sec: 300 }),
+    recordSeed('MX', '', 'mail.edge.example', { priority: 10, ttl_sec: 300 }), recordSeed('MX', '', 'mail2.edge.example', { priority: 20, ttl_sec: 300 }),
+    recordSeed('TXT', '', 'v=spf1 include:spf.edge.example -all', { ttl_sec: 300 }), recordSeed('TXT', '_dmarc', 'v=DMARC1; p=quarantine', { ttl_sec: 300 }),
+    recordSeed('CAA', '', 'letsencrypt.org', { tag: 'issue', ttl_sec: 300 }),
+  ],
+  482202: [
+    recordSeed('A', '', '198.51.100.33'), recordSeed('A', 'www', '198.51.100.33'),
+    recordSeed('MX', '', 'mail.edge.example', { priority: 20 }), recordSeed('TXT', '', 'v=spf1 -all'),
+  ],
+};
+for (const [key, list] of Object.entries(domainSeeds)) {
+  data[key].domains = list;
+  data[key].domainRecords = {};
+  for (const d of list) {
+    const rows = [];
+    for (const t of NS_HOSTS) rows.push({ type: 'NS', name: '', target: t, priority: null, weight: null, port: null, protocol: null, service: null, tag: null, ttl_sec: 300 });
+    rows.push(...domainBusinessSeeds[d.id]);
+    data[key].domainRecords[d.id] = rows.map((r, i) => ({
+      id: ++nextRecordId, ...r, created: DOMAIN_TS, updated: DOMAIN_TS,
+    }));
+  }
+}
 
 // ---- Kubernetes (LKE): clusters, pools, nodes (nodes are also Linode instances, like the real API) ----
 const TYPES = [
@@ -519,12 +629,100 @@ const keyOf = t => (t.includes('dev') ? 'b' : t.includes('global') ? 'c' : 'a');
 const pick = t => data[keyOf(t)];
 // Mirrors current Linode tokens: X-OAuth-Scopes has no vpc entry for ordinary tokens;
 // VPC access follows linodes.  A token ending `rovpc` is the explicit vpc:read_only case.
-const scopesFor = t => t.endsWith('rovpc') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_write images:read_only vpc:read_only account:read_only'
-  : t.endsWith('rofw') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only firewall:read_only account:read_only'
-  : t.endsWith('rolin') ? 'linodes:read_only nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only account:read_only'
-  : t.endsWith('nonb') ? 'linodes:read_write volumes:read_write events:read_only lke:read_only images:read_write'
-  : t.endsWith('rovol') ? 'linodes:read_write nodebalancers:read_write volumes:read_only events:read_only lke:read_write images:read_only'
-  : t.endsWith('noev') ? 'linodes:read_write nodebalancers:read_write volumes:read_write' : '*';
+const scopesFor = t => t.endsWith('roips') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_write images:read_only firewall:read_write account:read_only ips:read_only domains:read_write'
+  : t.endsWith('rodom') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_write images:read_only firewall:read_write account:read_only ips:read_write domains:read_only'
+  : t.endsWith('rovpc') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_write images:read_only vpc:read_only account:read_only ips:read_write domains:read_write'
+  : t.endsWith('rofw') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only firewall:read_only account:read_only ips:read_write domains:read_write'
+  : t.endsWith('rolin') ? 'linodes:read_only nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only account:read_only ips:read_write domains:read_write'
+  : t.endsWith('nonb') ? 'linodes:read_write volumes:read_write events:read_only lke:read_only images:read_write ips:read_write domains:read_write'
+  : t.endsWith('rovol') ? 'linodes:read_write nodebalancers:read_write volumes:read_only events:read_only lke:read_write images:read_only ips:read_write domains:read_write'
+  : t.endsWith('noev') ? 'linodes:read_write nodebalancers:read_write volumes:read_write ips:read_write domains:read_write' : '*';
+
+function allowsScope(token, key, need = 'read_only') {
+  const raw = scopesFor(token);
+  if (raw === '*') return true;
+  const rank = { none: 0, read_only: 1, read_write: 2 };
+  let best = 0;
+  for (const part of raw.split(/[\s,]+/).filter(Boolean)) {
+    const [res, level = 'read_write'] = part.split(':');
+    if (res !== key) continue;
+    best = Math.max(best, rank[level] ?? 0);
+  }
+  if (key === 'vpc' && best === 0) return allowsScope(token, 'linodes', need);
+  return best >= (rank[need] ?? 0);
+}
+
+// Synthesize GET /networking/ips from the mock's instances, NodeBalancers and reserved IPs.
+function allNetworkIps(db) {
+  const out = [];
+  const seen = new Set();
+  for (const r of db.reservedIps || []) {
+    out.push({ ...r });
+    seen.add(r.address);
+  }
+  for (const i of db.instances || []) {
+    for (const address of i.ipv4 || []) {
+      if (seen.has(address)) continue;
+      seen.add(address);
+      const pub = !isPrivateIPv4(address);
+      out.push({
+        address, gateway: pub ? ripGateway(address) : null, subnet_mask: pub ? '255.255.255.0' : '255.255.128.0',
+        prefix: pub ? 24 : 17, type: 'ipv4', public: pub, rdns: '', linode_id: i.id, interface_id: null, region: i.region,
+        vpc_nat_1_1: null, reserved: false, assigned_entity: ripEntity('linode', i.id, i.label),
+      });
+    }
+  }
+  for (const n of db.nodebalancers || []) {
+    if (seen.has(n.ipv4)) continue;
+    seen.add(n.ipv4);
+    out.push({
+      address: n.ipv4, gateway: ripGateway(n.ipv4), subnet_mask: '255.255.255.0', prefix: 24, type: 'ipv4', public: true,
+      rdns: '', linode_id: null, interface_id: null, region: n.region, vpc_nat_1_1: null, reserved: false,
+      assigned_entity: ripEntity('nodebalancer', n.id, n.label),
+    });
+  }
+  return out;
+}
+
+function nextReservedAddress(db) {
+  let n = nextReservedSeq++;
+  while ((db.reservedIps || []).some(x => x.address === `203.0.113.${n}`) || n > 254) n++;
+  return `203.0.113.${n}`;
+}
+
+function addDefaultNsRecords(db, domainId) {
+  db.domainRecords ||= {};
+  const rows = NS_HOSTS.map(host => ({
+    id: ++nextRecordId, type: 'NS', name: '', target: host, priority: null, weight: null, port: null,
+    protocol: null, service: null, tag: null, ttl_sec: 300, created: DOMAIN_TS, updated: DOMAIN_TS,
+  }));
+  db.domainRecords[domainId] = rows;
+  return rows;
+}
+
+function zoneFileLines(db, domain) {
+  const rows = db.domainRecords[domain.id] || [];
+  const ns = rows.filter(r => r.type === 'NS');
+  const ttl = Number(domain.ttl_sec) || 86400;
+  const lines = [
+    `; ${domain.domain} [${domain.id}] — last rendered zone`,
+    `$TTL ${ttl}`,
+    `@ IN SOA ns1.linode.com. hostmaster.${domain.domain}. ( ${domain.id} 14400 14400 1209600 ${ttl} )`,
+    ...(ns.length ? ns : NS_HOSTS.map(h => ({ name: '', target: h }))).map(r => `${r.name || '@'} IN NS ${String(r.target).replace(/\.?$/, '.')}`),
+  ];
+  for (const r of rows) {
+    if (r.type === 'NS') continue;
+    const host = r.name || '@';
+    const name = r.type === 'SRV' ? `_${r.service}._${r.protocol}` : host;
+    const rt = Number(r.ttl_sec) > 0 ? ` ${r.ttl_sec}` : '';
+    if (r.type === 'SRV') lines.push(`${name}${rt} IN SRV ${r.priority ?? 0} ${r.weight ?? 0} ${r.port ?? 0} ${r.target}.`);
+    else if (r.type === 'MX') lines.push(`${host}${rt} IN MX ${r.priority ?? 0} ${r.target}.`);
+    else if (r.type === 'CAA') lines.push(`${host}${rt} IN CAA 0 ${r.tag || 'issue'} "${r.target}"`);
+    else if (r.type === 'TXT') lines.push(`${host}${rt} IN TXT "${r.target}"`);
+    else lines.push(`${host}${rt} IN ${r.type} ${r.target}${['A', 'AAAA'].includes(r.type) ? '' : '.'}`);
+  }
+  return lines;
+}
 const page = d => ({ data: d, page: 1, pages: 1, results: d.length });
 const series = (k = 1) => Array.from({ length: 288 }, (_, i) => [Date.now() - (288 - i) * 300000, Math.abs(Math.sin(i / 20 + k)) * 50 * k + 2]);
 const nodesStatus = (db, cfgId) => {
@@ -1218,6 +1416,225 @@ http.createServer(async (req, res) => {
       setTimeout(() => { nn.status = 'ready'; const i = db.instances.find(x => x.id === nn.instance_id); if (i) i.status = 'running'; }, LKE_MS);
       addEvent(db, 'lke_node_recycle', { id: c.id, type: 'lkecluster', label: c.label });
       return json(200, {});
+    }
+  }
+
+  // Reserved IPs (GET list/types/detail, reserve, tags, RDNS, convert, assign, release)
+  if (seg[0] === 'networking' && seg[1] === 'reserved' && seg[2] === 'ips') {
+    if (!allowsScope(token, 'ips', m === 'GET' ? 'read_only' : 'read_write')) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+    if (seg.length === 3 && m === 'GET') return json(200, page(db.reservedIps || []));
+    if (seg.length === 4 && seg[3] === 'types' && m === 'GET') {
+      return json(200, page([{ id: 'reserved-ipv4', label: 'Reserved IPv4', price: { hourly: 0.0068, monthly: null }, region_prices: [], transfer: 0 }]));
+    }
+    if (seg.length === 3 && m === 'POST') {
+      const region = String(b.region || '').trim();
+      if (!region) return json(400, { errors: [{ reason: 'region is required', field: 'region' }] });
+      if (b.tags !== undefined && !Array.isArray(b.tags)) return json(400, { errors: [{ reason: 'tags must be an array', field: 'tags' }] });
+      const address = nextReservedAddress(db);
+      const row = reservedIp(address, region, [...new Set((b.tags || []).map(String))]);
+      db.reservedIps.push(row);
+      addEvent(db, 'reserved_ip_create', { id: address, type: 'reserved_ip', label: address });
+      return json(200, row);
+    }
+    const row = (db.reservedIps || []).find(x => x.address === seg[3]);
+    if (!row) return json(404, { errors: [{ reason: 'Not found' }] });
+    if (seg.length === 4 && m === 'GET') return json(200, row);
+    if (seg.length === 4 && m === 'PUT') {
+      if (!Array.isArray(b.tags)) return json(400, { errors: [{ reason: 'tags must be an array', field: 'tags' }] });
+      row.tags = [...new Set(b.tags.map(String))];
+      return json(200, row);
+    }
+    if (seg.length === 4 && m === 'DELETE') {
+      db.reservedIps = db.reservedIps.filter(x => x !== row);
+      if (row.assigned_entity?.type === 'linode') {
+        const li = db.instances.find(i => i.id === row.assigned_entity.id);
+        if (li && !(li.ipv4 || []).includes(row.address)) li.ipv4 = [...(li.ipv4 || []), row.address];
+      }
+      addEvent(db, 'reserved_ip_delete', { id: row.address, type: 'reserved_ip', label: row.address });
+      return json(200, {});
+    }
+  }
+
+  // Assign / update IP addresses. Reserved IP -> Linode assignment is exercised by the panel.
+  if (seg[0] === 'networking' && seg[1] === 'ips') {
+    if (!allowsScope(token, 'ips', m === 'GET' ? 'read_only' : 'read_write')) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+    if (seg.length === 2 && m === 'GET') return json(200, page(allNetworkIps(db)));
+    if (seg.length === 3 && seg[2] === 'assign' && m === 'POST') {
+      if (!allowsScope(token, 'linodes', 'read_write')) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+      const region = String(b.region || '');
+      const assignments = Array.isArray(b.assignments) ? b.assignments : [];
+      if (!region || !assignments.length) return json(400, { errors: [{ reason: 'region and assignments are required' }] });
+      for (const a of assignments) {
+        const row = (db.reservedIps || []).find(x => x.address === a.address);
+        if (!row) return json(400, { errors: [{ reason: 'Address is not a reserved IP on this account', field: 'address' }] });
+        if (row.region !== region) return json(400, { errors: [{ reason: 'All addresses and Linodes must be in the same region', field: 'region' }] });
+        const target = db.instances.find(i => i.id === Number(a.linode_id));
+        if (!target || target.region !== region) return json(400, { errors: [{ reason: 'Linode must be in the requested region', field: 'linode_id' }] });
+        if (row.assigned_entity && row.assigned_entity.type !== 'linode') return json(400, { errors: [{ reason: 'This reserved IP is attached to a NodeBalancer or NAT Gateway' }] });
+        const oldLinode = row.assigned_entity?.type === 'linode' ? db.instances.find(i => i.id === row.assigned_entity.id) : null;
+        if (oldLinode && oldLinode.id !== target.id) {
+          const otherPublic = (oldLinode.ipv4 || []).filter(ip => ip !== row.address && !isPrivateIPv4(ip)).length
+            + (db.reservedIps || []).filter(x => x !== row && x.assigned_entity?.type === 'linode' && x.assigned_entity.id === oldLinode.id).length;
+          if (!otherPublic) return json(400, { errors: [{ reason: 'All Linodes involved must end up with at least one public address', field: 'assignments' }] });
+          oldLinode.ipv4 = (oldLinode.ipv4 || []).filter(ip => ip !== row.address);
+        }
+        if (!(target.ipv4 || []).includes(row.address)) target.ipv4 = [...(target.ipv4 || []), row.address];
+        Object.assign(row, {
+          region, linode_id: target.id, interface_id: null, assigned_entity: ripEntity('linode', target.id, target.label),
+        });
+      }
+      addEvent(db, 'ip_assign', { id: assignments[0].linode_id, type: 'linode', label: 'IP assign' });
+      return json(200, {});
+    }
+    if (seg.length === 3 && m === 'GET') {
+      const ip = allNetworkIps(db).find(x => x.address === seg[2]);
+      return ip ? json(200, ip) : json(404, { errors: [{ reason: 'Not found' }] });
+    }
+    if (seg.length === 3 && m === 'PUT') {
+      let row = (db.reservedIps || []).find(x => x.address === seg[2]);
+      if (!row) {
+        const ip = allNetworkIps(db).find(x => x.address === seg[2]);
+        if (!ip) return json(404, { errors: [{ reason: 'Not found' }] });
+        if (b.reserved === true) {
+          row = reservedIp(ip.address, ip.region, [], ip.assigned_entity, { rdns: ip.rdns || '', gateway: ip.gateway, subnet_mask: ip.subnet_mask, prefix: ip.prefix });
+          db.reservedIps.push(row);
+          addEvent(db, 'reserved_ip_convert', { id: row.address, type: 'reserved_ip', label: row.address });
+          return json(200, row);
+        }
+        return json(200, ip);
+      }
+      if (b.rdns !== undefined) {
+        if (!row.assigned_entity || row.assigned_entity.type !== 'linode') return json(400, { errors: [{ reason: 'RDNS can only be set for an IP assigned to a Linode' }] });
+        row.rdns = b.rdns == null ? '' : String(b.rdns);
+      }
+      if (b.reserved === false) {
+        db.reservedIps = db.reservedIps.filter(x => x !== row);
+        if (row.assigned_entity?.type === 'linode') {
+          const li = db.instances.find(i => i.id === row.assigned_entity.id);
+          if (li && !(li.ipv4 || []).includes(row.address)) li.ipv4 = [...(li.ipv4 || []), row.address];
+        }
+        row.reserved = false;
+      }
+      return json(200, row);
+    }
+  }
+
+  // Domains / DNS Manager
+  if (seg[0] === 'domains') {
+    if (!allowsScope(token, 'domains', m === 'GET' ? 'read_only' : 'read_write')) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+    const domainsRead = () => page(db.domains || []);
+    const seenDomain = name => Object.values(data).some(x => (x.domains || []).some(d => d.domain === name));
+    const newDomain = (value, extra = {}) => {
+      const d = {
+        id: ++nextDomainId, domain: value.domain, type: value.type, status: value.status || 'active',
+        ttl_sec: value.ttl_sec === undefined ? 86400 : value.ttl_sec,
+        refresh_sec: value.refresh_sec === undefined ? 14400 : value.refresh_sec,
+        retry_sec: value.retry_sec === undefined ? 14400 : value.retry_sec,
+        expire_sec: value.expire_sec === undefined ? 1209600 : value.expire_sec,
+        soa_email: value.soa_email ?? null, master_ips: value.master_ips ?? [], axfr_ips: value.axfr_ips ?? [],
+        group: null, description: value.description ?? null, tags: value.tags ?? [], ...extra,
+      };
+      db.domains.push(d);
+      addDefaultNsRecords(db, d.id);
+      return d;
+    };
+    if (seg.length === 1 && m === 'GET') return json(200, domainsRead());
+    if (seg.length === 1 && m === 'POST') {
+      const checked = validateDomainCreate(b);
+      if (!checked.ok) return json(400, { errors: [{ reason: checked.errors.join('；') }] });
+      if (seenDomain(checked.value.domain)) return json(400, { errors: [{ reason: 'Domain already exists', field: 'domain' }] });
+      const d = newDomain(checked.value);
+      addEvent(db, 'domain_create', { id: d.id, type: 'domain', label: d.domain });
+      return json(200, d);
+    }
+    if (seg.length === 2 && seg[1] === 'import' && m === 'POST') {
+      const domain = String(b.domain || '').trim().toLowerCase();
+      const ns = String(b.remote_nameserver || '').trim();
+      if (!domain || !ns) return json(400, { errors: [{ reason: 'domain and remote_nameserver are required' }] });
+      if (seenDomain(domain)) return json(400, { errors: [{ reason: 'Domain already exists', field: 'domain' }] });
+      if (String(process.env.MOCK_IMPORT_FAIL_DOMAINS || '').split(',').map(x => x.trim()).includes(domain)) {
+        return json(502, { errors: [{ reason: 'AXFR failed: remote nameserver refused the zone transfer' }] });
+      }
+      const d = newDomain({ domain, type: 'master', soa_email: `hostmaster@${domain}`, ttl_sec: 86400, tags: [] });
+      db.domainRecords[d.id].push({ id: ++nextRecordId, type: 'A', name: '', target: '203.0.113.220', priority: null, weight: null, port: null, protocol: null, service: null, tag: null, ttl_sec: 300, created: DOMAIN_TS, updated: DOMAIN_TS });
+      addEvent(db, 'domain_import', { id: d.id, type: 'domain', label: d.domain });
+      return json(200, d);
+    }
+    if (seg.length >= 2) {
+      const d = (db.domains || []).find(x => String(x.id) === seg[1]);
+      if (!d) return json(404, { errors: [{ reason: 'Not found' }] });
+      const recs = () => (db.domainRecords?.[d.id] || (db.domainRecords[d.id] = []));
+      if (seg.length === 2 && m === 'GET') return json(200, d);
+      if (seg.length === 2 && m === 'PUT') {
+        const checked = validateDomainUpdate(b);
+        if (!checked.ok) return json(400, { errors: [{ reason: checked.errors.join('；') }] });
+        Object.assign(d, checked.value);
+        addEvent(db, 'domain_update', { id: d.id, type: 'domain', label: d.domain });
+        return json(200, d);
+      }
+      if (seg.length === 2 && m === 'DELETE') {
+        db.domains = db.domains.filter(x => x !== d);
+        delete db.domainRecords[d.id];
+        addEvent(db, 'domain_delete', { id: d.id, type: 'domain', label: d.domain });
+        return json(200, {});
+      }
+      if (seg.length === 3 && seg[2] === 'clone' && m === 'POST') {
+        const name = String(b.domain || '').trim().toLowerCase();
+        if (!name) return json(400, { errors: [{ reason: 'domain is required', field: 'domain' }] });
+        if (seenDomain(name)) return json(400, { errors: [{ reason: 'Domain already exists', field: 'domain' }] });
+        const copy = newDomain({ ...d, domain: name, tags: [...(d.tags || [])] });
+        db.domainRecords[copy.id] = recs().map(r => ({ ...r, id: ++nextRecordId }));
+        addEvent(db, 'domain_clone', { id: copy.id, type: 'domain', label: copy.domain });
+        return json(200, copy);
+      }
+      if (seg.length === 3 && seg[2] === 'zone-file' && m === 'GET') return json(200, { zone_file: zoneFileLines(db, d) });
+      if (seg.length === 3 && seg[2] === 'records' && m === 'GET') {
+        let rows = [...recs()];
+        try {
+          const f = JSON.parse(req.headers['x-filter'] || 'null');
+          if (f && f.type !== undefined) {
+            if (typeof f.type === 'string') rows = rows.filter(r => r.type === f.type);
+            else if (f.type?.['+neq']) rows = rows.filter(r => r.type !== f.type['+neq']);
+          }
+        } catch {}
+        return json(200, page(rows));
+      }
+      if (seg.length === 3 && seg[2] === 'records' && m === 'POST') {
+        const checked = validateRecordInput(b);
+        if (!checked.ok) return json(400, { errors: [{ reason: checked.errors.join('；') }] });
+        const value = checked.value;
+        const record = {
+          id: ++nextRecordId, type: value.type, name: value.name ?? '', target: value.target,
+          priority: value.priority ?? null, weight: value.weight ?? null, port: value.port ?? null,
+          protocol: value.protocol ?? null, service: value.service ?? null, tag: value.tag ?? null,
+          ttl_sec: value.ttl_sec === undefined ? 0 : value.ttl_sec, created: DOMAIN_TS, updated: DOMAIN_TS,
+        };
+        recs().push(record);
+        addEvent(db, 'domain_record_create', { id: d.id, type: 'domain', label: d.domain });
+        return json(200, record);
+      }
+      if (seg.length === 4 && seg[2] === 'records') {
+        const record = recs().find(r => String(r.id) === seg[3]);
+        if (!record) return json(404, { errors: [{ reason: 'Not found' }] });
+        if (m === 'GET') return json(200, record);
+        if (m === 'PUT') {
+          const checked = validateRecordInput(b, { editing: true, type: record.type });
+          if (!checked.ok) return json(400, { errors: [{ reason: checked.errors.join('；') }] });
+          const value = checked.value;
+          for (const k of ['name', 'target', 'priority', 'weight', 'port', 'protocol', 'service', 'tag', 'ttl_sec']) {
+            if (k in value) record[k] = value[k];
+          }
+          if (record.type === 'SRV') record.name = '';
+          record.updated = DOMAIN_TS;
+          addEvent(db, 'domain_record_update', { id: d.id, type: 'domain', label: d.domain });
+          return json(200, record);
+        }
+        if (m === 'DELETE') {
+          db.domainRecords[d.id] = recs().filter(r => r !== record);
+          addEvent(db, 'domain_record_delete', { id: d.id, type: 'domain', label: d.domain });
+          return json(200, {});
+        }
+      }
     }
   }
 

@@ -1,0 +1,71 @@
+/* ==========================================================================
+   LINODE CONSOLE · Typography system
+   Single source of truth for text roles, sizes, line-heights and font stacks.
+   Loaded last so every stylesheet can consume these tokens.
+   ========================================================================== */
+:root {
+  --font-sans: "Instrument Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-cn: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Geist Mono", Consolas, monospace;
+
+  /* 12px — table headers, metadata, timestamps, badges and supporting copy */
+  --fs-caption: 0.75rem;
+  --lh-caption: 1.5;
+  /* 13px — field labels, compact secondary controls and monospaced data */
+  --fs-label: 0.8125rem;
+  --lh-label: 1.5385;
+  --fs-code: var(--fs-label);
+  --lh-code: 1.6154;
+  /* 14px — body copy, table cells and primary form controls */
+  --fs-body: 0.875rem;
+  --lh-body: 1.5714;
+  --fs-control: var(--fs-body);
+  --lh-control: var(--lh-body);
+  /* 16–30px — headings, dialogs and data display */
+  --fs-card: 1rem;
+  --lh-card: 1.5;
+  --fs-section: 1.125rem;
+  --lh-section: 1.4444;
+  --fs-title: 1.25rem;
+  --lh-title: 1.4;
+  --fs-detail: 1.5rem;
+  --lh-detail: 1.3333;
+  --fs-page: 1.875rem;
+  --lh-page: 1.2667;
+  --fs-metric: 1.875rem;
+  --lh-metric: 1.1333;
+  /* 44px — login hero only */
+  --fs-hero: 2.75rem;
+  --lh-hero: 1.2;
+}
+
+/* Unstyled document text follows the body role; every component below refines it. */
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  line-height: var(--lh-control);
+}
+
+small {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+h2 {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+}
+
+h3,
+h4 {
+  font-size: var(--fs-card);
+  line-height: var(--lh-card);
+}

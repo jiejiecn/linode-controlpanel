@@ -32,7 +32,7 @@ export default {
 
 <div class="bar" style="margin-bottom:10px">
   <div class="imgtabs"><button :class="{ on: tab === 'private' }" @click="tab = 'private'">私有镜像 {{ items.length }}</button><button :class="{ on: tab === 'public' }" @click="tab = 'public'">公共镜像 {{ pub.loaded ? pub.items.length : '' }}</button></div>
-  <span v-if="tab === 'public'" class="dim" style="font-size:13.2px">Linode 官方系统镜像，所有账号通用</span>
+  <span v-if="tab === 'public'" class="dim" style="font-size:var(--fs-body)">Linode 官方系统镜像，所有账号通用</span>
 </div>
 
 <GroupList v-if="tab === 'private'" :list="list" :modes="modes" unit="个" resource="images">
@@ -41,10 +41,10 @@ export default {
     <table v-if="group.items.length"><thead><tr><th>镜像</th><th>状态</th><th>类型</th><th>大小</th><th>{{ list.groupMode.value === 'region' ? '账号' : '地域' }}</th><th>特性</th><th v-if="!showDetail">创建时间</th><th></th></tr></thead>
     <tbody><tr v-for="im in group.items" :key="rowKey(im) + (im._region || '')" class="click" :class="{ sel: selKey === rowKey(im), busy: im.status !== 'available' }" @click="openDetail(im)">
       <td><div style="display:flex;align-items:center;gap:10px"><span class="ico iico" v-html="icons.image"></span>
-        <div style="min-width:0"><b v-html="hl(im.label, list.keyword.value)"></b><div class="dim" style="font-size:12.7px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" :title="im.description">{{ im.description || '—' }}</div></div></div></td>
+        <div style="min-width:0"><b v-html="hl(im.label, list.keyword.value)"></b><div class="dim" style="font-size:var(--fs-body);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" :title="im.description">{{ im.description || '—' }}</div></div></div></td>
       <td><Pill :tone="(ST[im.status] || ['off'])[0]" :spin="im.status !== 'available'">{{ (ST[im.status] || [0, im.status])[1] }}</Pill><span v-if="im.status === 'creating'" class="elapsed">{{ elapsed(toDate(im.created)) }}</span></td>
       <td><span class="chip" :class="{ o: im.type === 'automatic' }">{{ TYPE[im.type] || im.type }}</span>
-        <span v-if="im.expiry" class="dim" style="font-size:12.1px;margin-left:4px">{{ expiryText(im) }}</span></td>
+        <span v-if="im.expiry" class="dim" style="font-size:var(--fs-label);margin-left:4px">{{ expiryText(im) }}</span></td>
       <td class="mono" style="font-weight:600;color:var(--text)">{{ mbToGb(im.size) }} GB</td>
       <td v-if="list.groupMode.value === 'region'" class="dim">{{ im.accountName }}</td>
       <td v-else><div class="regs"><span v-for="r in im.regions" :key="r.region" class="chip" :class="regSt(r.status)[0]" :title="r.region + ' · ' + regSt(r.status)[1]">
@@ -65,7 +65,7 @@ export default {
   <div v-else-if="pub.error" class="alert r"><Icon name="alert" size="s" />公共镜像加载失败：{{ pub.error }}</div>
   <div v-else-if="!vendors.length" class="grp empty-state" style="padding:50px 20px"><div class="ei" style="width:52px;height:52px"><Icon name="search" size="l" /></div><h3>没有匹配的镜像</h3></div>
   <div v-for="v in vendors" :key="v.name" class="grp">
-    <div class="gh"><span class="distro" :style="{ background: vendorColor(v.name), width: '24px', height: '24px', fontSize: '12.1px', borderRadius: '6px' }">{{ v.name[0] }}</span>{{ v.name }}<span class="n">{{ v.items.length }}</span></div>
+    <div class="gh"><span class="distro" :style="{ background: vendorColor(v.name), width: '24px', height: '24px', fontSize: 'var(--fs-label)', borderRadius: '6px' }">{{ v.name[0] }}</span>{{ v.name }}<span class="n">{{ v.items.length }}</span></div>
     <div class="tw"><table><thead><tr><th>镜像</th><th>镜像 ID</th><th>大小</th><th>生命周期</th><th>特性</th></tr></thead>
       <tbody><tr v-for="im in v.items" :key="im.id">
         <td><b v-html="hl(im.label, keyword)"></b></td>
@@ -74,7 +74,7 @@ export default {
         <td><span v-if="im.deprecated" class="chip r">已弃用</span>
           <span v-else-if="eolDays(im) !== null && eolDays(im) < 0" class="chip r">已停止维护</span>
           <span v-else-if="eolDays(im) !== null && eolDays(im) < 180" class="chip o">{{ eolDays(im) }} 天后停止维护</span>
-          <span v-else-if="im.eol" class="dim" style="font-size:13.2px">维护至 {{ fmtDate(im.eol).split(' ')[0] }}</span><span v-else class="mute">-</span></td>
+          <span v-else-if="im.eol" class="dim" style="font-size:var(--fs-body)">维护至 {{ fmtDate(im.eol).split(' ')[0] }}</span><span v-else class="mute">-</span></td>
         <td><span v-for="c in im.capabilities" :key="c" class="chip b" style="margin-right:4px">{{ c }}</span></td>
       </tr></tbody></table></div>
   </div>
@@ -100,18 +100,18 @@ export default {
         <template v-if="d.expiry"><span class="k">过期时间</span><span style="color:#a4562d">{{ fmtDate(d.expiry) }}（{{ expiryText(d) }}）</span></template>
         <span class="k">更新时间</span><span>{{ fmtDate(d.updated) }}</span>
       </div>
-      <h4>地域复制 <span class="dim" style="font-weight:400;font-size:13.2px">每个地域单独计费</span><span class="sp"></span>
+      <h4>地域复制 <span class="dim" style="font-weight:400;font-size:var(--fs-body)">每个地域单独计费</span><span class="sp"></span>
         <button class="btn sm ghost-b" :disabled="!writable || d.status !== 'available'" :title="writable ? '' : RO_TIP" @click="openReplicate(d)"><Icon name="plus" size="s" />复制到新地域</button></h4>
       <div class="card" style="padding:4px 14px">
         <div v-for="r in d.regions" :key="r.region" class="reg-row"><span style="color:var(--b1)"><Icon name="globe" /></span><b style="font-weight:600">{{ regionShort(r.region) }}</b><span class="mono dim">{{ r.region }}</span><span class="sp"></span>
           <Pill :tone="{ g: 'ok', o: 'warn', r: 'err' }[regSt(r.status)[0]] || 'off'" :spin="regSt(r.status)[0] === 'o'">{{ regSt(r.status)[1] }}</Pill>
           <button class="btn sm icon" style="border:0;background:transparent" :disabled="!writable || d.regions.length < 2 || r.status === 'pending deletion'" :title="d.regions.length < 2 ? '至少保留一个地域' : '删除这个地域的副本'" @click="removeRegion(d, r, $event)"><Icon name="x" size="s" /></button></div>
       </div>
-      <h4>使用此镜像的主机 <span class="dim" style="font-weight:400;font-size:13.2px">删除镜像不影响已创建的主机</span></h4>
+      <h4>使用此镜像的主机 <span class="dim" style="font-weight:400;font-size:var(--fs-body)">删除镜像不影响已创建的主机</span></h4>
       <div class="card" style="padding:4px 14px">
         <div v-for="h in usedBy" :key="h.id" class="reg-row"><span style="color:var(--sub)"><Icon name="server" /></span><b style="font-weight:600">{{ h.label }}</b><span class="dim">{{ regionName(h.region) }}</span><span class="sp"></span>
-          <a style="font-size:13.2px" @click="store.goto?.('instances', h.label)">查看</a></div>
-        <div v-if="!usedBy.length" class="dim" style="padding:10px 0;font-size:13.2px">当前没有主机使用这个镜像</div>
+          <a style="font-size:var(--fs-body)" @click="store.goto?.('instances', h.label)">查看</a></div>
+        <div v-if="!usedBy.length" class="dim" style="padding:10px 0;font-size:var(--fs-body)">当前没有主机使用这个镜像</div>
       </div>
       <div class="dacts" style="grid-template-columns:1fr 1fr">
         <button class="btn" :disabled="!writable" @click="openEdit(d)"><Icon name="edit" size="s" />编辑名称和描述</button>
@@ -134,10 +134,10 @@ export default {
   <template v-if="rep.row">
     <div class="field"><label>选择目标地域</label>
       <div class="chk"><label v-for="r in regionOptions" :key="r.id" :class="{ on: rep.sel.includes(r.id), dis: r.has }">
-        <input type="checkbox" :value="r.id" v-model="rep.sel" :disabled="r.has" />{{ r.name }}<span v-if="r.has" class="mute" style="margin-left:auto;font-size:12.1px">已存在</span></label></div></div>
+        <input type="checkbox" :value="r.id" v-model="rep.sel" :disabled="r.has" />{{ r.name }}<span v-if="r.has" class="mute" style="margin-left:auto;font-size:var(--fs-label)">已存在</span></label></div></div>
     <div class="note b" style="margin-bottom:10px"><Icon name="info" size="s" /><span>每个新地域会增加约 <b>{{ mbToGb(rep.row.size) }} GB</b> 的存储（≈ \${{ (mbToGb(rep.row.size) * IMG_PRICE_PER_GB).toFixed(2) }}/月）。复制通常需要几分钟到几十分钟；部分地域可能不支持镜像复制，提交后会提示。</span></div>
   </template>
-  <template #footer><span class="dim" style="font-size:13.2px">已选 {{ rep.sel.length }} 个地域</span><span class="sp"></span><button class="btn" @click="rep.show = false">取消</button>
+  <template #footer><span class="dim" style="font-size:var(--fs-body)">已选 {{ rep.sel.length }} 个地域</span><span class="sp"></span><button class="btn" @click="rep.show = false">取消</button>
     <button class="btn p" :disabled="!rep.sel.length || rep.saving" @click="doReplicate"><span v-if="rep.saving" class="spin-ring"></span><Icon v-else name="globe" size="s" />开始复制</button></template>
 </Modal>
 

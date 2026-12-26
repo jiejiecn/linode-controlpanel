@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reserved IP × Domain · LUMEN 网络设计研究 01</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/lumen.css">
+  <link rel="stylesheet" href="assets/boot.css">
+  <link rel="stylesheet" href="assets/credentials.css">
+  <link rel="stylesheet" href="assets/placementgroups.css">
+  <link rel="stylesheet" href="assets/lke-console.css">
+  <link rel="stylesheet" href="assets/region-picker.css">
+  <link rel="stylesheet" href="nx.css">
+</head>
+<body class="nx-board"><div class="nx-board-inner">
+  <div class="nx-board-top">
+    <div class="nx-board-left">
+      <div class="nx-board-brand"><span class="mark"><span class="ico"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5L6 17M12 11.5l6 5.5"/></svg></span></span></span><span>LINODE CONSOLE · LUMEN</span></div>
+      <div class="nx-board-kicker" style="margin-top:23px"><i></i> NETWORKING DESIGN STUDY 01 · 2026-12-26</div>
+      <h1>Reserved IP <em>×</em> Domain</h1>
+      <p class="nx-board-sub">把公网入口与 DNS 身份，从资源生命周期里解耦。<br>对齐 Linode API · 沿用 LUMEN 的账号聚合、可写 / 只读保护与玻璃质工作台。</p>
+      <div class="nx-board-meta">
+        <span class="nx-board-chip"><b>13</b> screens</span>
+        <span class="nx-board-chip"><b>API v4.229.1</b> reference</span>
+        <span class="nx-board-chip"><b>1600 × 1000</b> PNG · board 3000 × 2040</span>
+        <span class="nx-board-chip"><b>STATIC HTML</b> 无需服务</span>
+      </div>
+    </div>
+    <div class="nx-board-topright">
+      <div class="nx-bcard"><h4><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5L6 17M12 11.5l6 5.5"/></svg></span> 导航 · 网络</h4><p>两个模块并列加入「网络」二级菜单，沿用账号聚合、统一搜索与只读保护。</p><div class="nx-barrow"><span>负载均衡</span><span>VPC</span><span>防火墙</span><span class="on">Reserved IP</span><span class="on">域名</span></div></div>
+      <div class="nx-bcard"><h4><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7.2 6H13a2.8 2.8 0 0 1 0 5.6h-2a2.8 2.8 0 0 0 0 5.6h5.8"/></svg></span> 入口 · 两个独立生命周期</h4><p><b>Reserved IP</b> 管理可保留 / 分配的公网 IPv4；<b>Domain</b> 管理 Linode DNS Manager 的权威域名与记录。二者仅通过地址与 A 记录自然引用，<b>不建立隐式绑定</b>。</p></div>
+      <div class="nx-bcard"><h4><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span> 权限先判，错误就近</h4><p>新增 <b>ips</b> / <b>domains</b> scope；写操作按读写 scope 禁用。分配还需 <b>linodes:read_write</b>；域名写操作另有 IAM 角色要求，403 就地展示、不伪装成功。</p></div>
+      <div class="nx-bcard"><h4><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span> API 语义写成界面事实</h4><p>区域创建后不可改；释放不可逆；<b>RDNS 只在 Linode 绑定时可编辑</b>；NodeBalancer / NAT Gateway 不可在 IP 页改绑；页面逐条说明并阻止误操作。</p></div>
+    </div>
+  </div>
+  <div class="nx-board-grid">
+    <div class="nx-browlabel"><b>01 · RESERVED IP</b><span class="ln"></span><span class="cnt">5 SCREENS · ACCOUNT-AGGREGATED PUBLIC IPv4</span></div>
+    <div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="01-reserved-ip-list.png" alt="Reserved IP 列表"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">01</span><span class="nx-bthumb-title">Reserved IP 列表</span><span class="nx-bthumb-tag">RESERVED IP / LIST</span></div>
+  <div class="nx-bthumb-cap">3 账号聚合 · 4 项统计 · 只读态 · 保留 / 转换入口</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="02-reserve-ip.png" alt="保留公网 IPv4"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">02</span><span class="nx-bthumb-title">保留公网 IPv4</span><span class="nx-bthumb-tag">RESERVED IP / RESERVE</span></div>
+  <div class="nx-bthumb-cap">新地址 / 转换现有双路径 · 地域锁定 · 标签与计费</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="03-reserved-ip-detail.png" alt="Reserved IP 详情"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">03</span><span class="nx-bthumb-title">Reserved IP 详情</span><span class="nx-bthumb-tag">RESERVED IP / DETAIL</span></div>
+  <div class="nx-bthumb-cap">绑定拓扑 · RDNS · 标签 · 生命周期 · 释放</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="04-assign-reserved-ip.png" alt="分配 / 改绑到 Linode"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">04</span><span class="nx-bthumb-title">分配 / 改绑到 Linode</span><span class="nx-bthumb-tag">RESERVED IP / ASSIGN</span></div>
+  <div class="nx-bthumb-cap">同区域筛选 · 即时生效提示 · NodeBalancer 边界</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="05-release-reserved-ip.png" alt="释放确认"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">05</span><span class="nx-bthumb-title">释放确认</span><span class="nx-bthumb-tag">RESERVED IP / RELEASE</span></div>
+  <div class="nx-bthumb-cap">不可撤销 · 绑定影响 · 输入地址守卫</div>
+</div><div class="nx-browlabel"><b>02 · DOMAINS &amp; DNS MANAGER</b><span class="ln"></span><span class="cnt">8 SCREENS · AUTHORITATIVE DNS + RECORDS</span></div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="06-domains-list.png" alt="域名列表"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">06</span><span class="nx-bthumb-title">域名列表</span><span class="nx-bthumb-tag">DOMAINS / LIST</span></div>
+  <div class="nx-bthumb-cap">NS 委托提示 · 主域 / 从域 · 业务记录数 · 只读态</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="07-create-domain.png" alt="新增域名"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">07</span><span class="nx-bthumb-title">新增域名</span><span class="nx-bthumb-tag">DOMAINS / CREATE</span></div>
+  <div class="nx-bthumb-cap">主域 / 从域 / AXFR 三入口 · SOA 与默认值</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="08-domain-detail-records.png" alt="解析记录"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">08</span><span class="nx-bthumb-title">解析记录</span><span class="nx-bthumb-tag">DOMAINS / RECORDS</span></div>
+  <div class="nx-bthumb-cap">类型筛选 · 9 种记录 · 系统 NS 单列 · 右侧信息</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="09-record-editor.png" alt="添加解析记录"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">09</span><span class="nx-bthumb-title">添加解析记录</span><span class="nx-bthumb-tag">DOMAINS / RECORD</span></div>
+  <div class="nx-bthumb-cap">条件字段 · FQDN 预览 · 从 Reserved IP 填入</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="10-edit-domain.png" alt="域名设置"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">10</span><span class="nx-bthumb-title">域名设置</span><span class="nx-bthumb-tag">DOMAINS / SETTINGS</span></div>
+  <div class="nx-bthumb-cap">锁定身份 · TTL / SOA diff · AXFR 白名单</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="11-import-domain.png" alt="从 AXFR 导入"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">11</span><span class="nx-bthumb-title">从 AXFR 导入</span><span class="nx-bthumb-tag">DOMAINS / IMPORT</span></div>
+  <div class="nx-bthumb-cap">远端 NS · 4 个放行来源 · 失败保留 · 手动替代</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="12-zone-file.png" alt="区域文件"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">12</span><span class="nx-bthumb-title">区域文件</span><span class="nx-bthumb-tag">DOMAINS / ZONE FILE</span></div>
+  <div class="nx-bthumb-cap">只读渲染快照 · 语法着色 · 复制 / 下载 · 延迟说明</div>
+</div><div class="nx-bthumb">
+  <div class="nx-bthumb-frame"><img src="13-delete-domain.png" alt="删除域名确认"></div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">13</span><span class="nx-bthumb-title">删除域名确认</span><span class="nx-bthumb-tag">DOMAINS / DELETE</span></div>
+  <div class="nx-bthumb-cap">级联删除 · 不可恢复 · 注册商所有权说明 · 输入守卫</div>
+</div><div class="nx-bthumb special">
+  <div class="nx-bthumb-frame">
+    <div class="bs-k"><i></i> DESIGN PRINCIPLE 01</div>
+    <div><h3>地址是资产，<br>不是附属品。</h3><p>Reserved IP 归账号所有，不随 Linode / NodeBalancer 创建或删除而消失。界面把「保留、分配、改绑、释放」拆成独立动作，每一步都能回读。</p></div>
+    <div class="bs-rule">保留 → 分配 → 资源变化 → 释放<br><b>删除 Linode 不会释放地址；未绑定也计费。</b></div>
+  </div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">P1</span><span class="nx-bthumb-title">Reserved IP 生命周期</span></div>
+  <div class="nx-bthumb-cap">绑定对象是可变属性，不是地址的身份；改绑与释放分开确认。</div>
+</div>
+<div class="nx-bthumb special">
+  <div class="nx-bthumb-frame">
+    <div class="bs-k"><i></i> DESIGN PRINCIPLE 02</div>
+    <div><h3>状态是渲染结果，<br>不是生效承诺。</h3><p>域名 <b>status=active</b> 只代表 Linode DNS Manager 正在渲染。公网是否生效还取决于注册商 NS 委托、TTL 与缓存；界面把两件事分开说。</p></div>
+    <div class="bs-rule">status=active ≠ NS 已委托<br><b>区域文件是上一次渲染快照，不是实时配置。</b></div>
+  </div>
+  <div class="nx-bthumb-meta"><span class="nx-bthumb-no">P2</span><span class="nx-bthumb-title">DNS 状态与公网生效</span></div>
+  <div class="nx-bthumb-cap">所有高风险动作（释放 / 删除 / 停用）给出不可逆后果与可替代路径。</div>
+</div>
+  </div>
+  <div class="nx-board-foot"><span><b>Reserved IP × Domain</b> · 设计说明与逐屏交互见 <b>README.md</b>；每张 PNG 旁有同名静态 HTML · mock 数据仅使用 example.com / example.org 与 RFC 5737 文档地址。</span><span class="footright"><span>POST /networking/reserved/ips</span><span>PUT /networking/ips/{address}</span><span>POST /networking/ips/assign</span><span>/domains · /domains/{id}/records</span></span></div>
+</div></body></html>

@@ -73,10 +73,10 @@ export const store = reactive({
   accounts: [],
   accountsLoaded: false,
   meta: { regions: {}, types: {}, typeSpecs: {}, regionCaps: {} },
-  res: Object.fromEntries(['overview', 'instances', 'nodebalancers', 'volumes', 'lke', 'images', 'vpcs', 'firewalls', 'placementgroups', 'events', 'maintenance', 'billing', 'transfer', 'tickets', 'credentials'].map(k => [k, emptyRes()])),
-  search: { overview: '', instances: '', nodebalancers: '', volumes: '', lke: '', images: '', vpcs: '', firewalls: '', placementgroups: '', events: '', maintenance: '', billing: '', transfer: '', tickets: '' },
+  res: Object.fromEntries(['overview', 'instances', 'nodebalancers', 'volumes', 'lke', 'images', 'vpcs', 'firewalls', 'reservedips', 'domains', 'placementgroups', 'events', 'maintenance', 'billing', 'transfer', 'tickets', 'credentials'].map(k => [k, emptyRes()])),
+  search: { overview: '', instances: '', nodebalancers: '', volumes: '', lke: '', images: '', vpcs: '', firewalls: '', reservedips: '', domains: '', placementgroups: '', events: '', maintenance: '', billing: '', transfer: '', tickets: '' },
   // detail pages inside a tab: { accountId, id, label } or null
-  details: { lke: null, vpcs: null, firewalls: null, placementgroups: null },
+  details: { lke: null, vpcs: null, firewalls: null, reservedips: null, domains: null, placementgroups: null },
   detailReload: 0, // bumped by the refresh button while a detail page is open
   eventsDays: [7, 30, 90].includes(Number(localStorage.eventsDays)) ? Number(localStorage.eventsDays) : 30,
   goto: null, // (tab, keyword) => void, set by the app shell
@@ -103,7 +103,7 @@ export const isPrivateIp = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.
 const PALETTE = ['#263d32', '#6c95af', '#ff6434', '#8a9e94', '#b6a179', '#7b8b9d'];
 export const accountColor = id => PALETTE[Math.max(0, store.accounts.findIndex(a => a.id === id)) % PALETTE.length];
 export const accountById = id => store.accounts.find(a => a.id === id);
-const SCOPE_OF = { instances: 'linodes', nodebalancers: 'nodebalancers', volumes: 'volumes', lke: 'lke', images: 'images', firewalls: 'firewall', tickets: 'account', vpc: 'vpc', vpcs: 'vpc' };
+const SCOPE_OF = { instances: 'linodes', nodebalancers: 'nodebalancers', volumes: 'volumes', lke: 'lke', images: 'images', firewalls: 'firewall', reservedips: 'ips', domains: 'domains', tickets: 'account', vpc: 'vpc', vpcs: 'vpc' };
 // scopes unknown (null) -> assume allowed; the API will tell us otherwise
 export function canWrite(accountId, resource) {
   const s = accountById(accountId)?.scopes;
@@ -131,6 +131,7 @@ export async function loadAccounts() {
 }
 export async function loadMeta() { try { store.meta = await api('/meta'); } catch {} }
 const pendingResources = new Map();
+const RESOURCE_PATH = { reservedips: '/reserved-ips' };
 export function loadResource(name, { quiet = false, force = false } = {}) {
   const pendingKey = name === 'events' ? `events:${store.eventsDays}` : name;
   if (pendingResources.has(pendingKey)) return pendingResources.get(pendingKey);
@@ -138,7 +139,7 @@ export function loadResource(name, { quiet = false, force = false } = {}) {
   const p = (async () => {
     r.loading = true;
     try {
-      const path = name === 'events' ? `/events?days=${store.eventsDays}` : '/' + name;
+      const path = name === 'events' ? `/events?days=${store.eventsDays}` : (RESOURCE_PATH[name] || '/' + name);
       const d = await api(path, { force });
       if (name === 'credentials') {
         r.items = [...(d.sshKeys || []), ...(d.certificates || [])];
@@ -240,8 +241,9 @@ export function useResourceList(opts) {
 
   const filtered = computed(() => {
     const k = keyword.value.trim().toLowerCase();
-    if (!k) return res.items;
-    return res.items.filter(i => opts.search(i).some(x => x != null && String(x).toLowerCase().includes(k)));
+    const base = opts.filter ? res.items.filter(opts.filter) : res.items;
+    if (!k) return base;
+    return base.filter(i => opts.search(i).some(x => x != null && String(x).toLowerCase().includes(k)));
   });
   const groups = computed(() => {
     // opts.expand lets one item appear in several groups (e.g. an image replicated to several regions)

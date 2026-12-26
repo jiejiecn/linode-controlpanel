@@ -83,7 +83,7 @@ export default {
             <span v-else-if="traffic.quotaGB">剩余 {{ (traffic.quotaGB - traffic.usedGB).toLocaleString('en-US', { maximumFractionDigits: 0 }) }} GB · 未产生超额费用</span></div>
         </template>
         <div v-else-if="detailLoading" class="skel" style="margin:10px 0 4px;width:60%"></div>
-        <div v-else class="dim" style="font-size:13.2px;margin-top:6px">暂无流量数据</div>
+        <div v-else class="dim" style="font-size:var(--fs-body);margin-top:6px">暂无流量数据</div>
       </div>
       <div class="kv">
         <span class="k">IPv4</span><span><div v-for="ip in d.ipv4" :key="ip" class="mono">{{ ip }} <span v-if="isPrivateIp(ip)" class="chip" style="margin-left:4px">私网</span> <span class="copy" @click="copyText(ip)"><Icon name="copy" size="xs" /></span></div></span>
@@ -101,24 +101,24 @@ export default {
         <Spark title="公网出流量" :points="stats.netv4?.out" color="#6c95af" :fmt="bps" />
         <Spark title="磁盘 IO" :points="stats.io?.io" color="#d9884f" :fmt="v => v.toFixed(1) + ' 块/秒'" />
       </template>
-      <div v-else-if="!detailLoading" class="dim" style="font-size:13.2px">暂无统计数据（新建或刚开机的主机需要等待一段时间）</div>
+      <div v-else-if="!detailLoading" class="dim" style="font-size:var(--fs-body)">暂无统计数据（新建或刚开机的主机需要等待一段时间）</div>
 
       <h4>相关操作日志<span v-if="ev.loading" class="spin-ring" style="color:var(--b1)"></span><span class="sp"></span>
         <span class="seg sm"><button v-for="n in [7, 30, 90]" :key="n" :class="{ on: ev.days === n }" @click="setEvDays(n)">{{ n }} 天</button></span></h4>
       <div v-if="ev.error" class="note o" style="margin-bottom:6px"><Icon name="alert" size="s" /><span style="flex:1">操作日志加载失败：{{ ev.error }}</span><a @click="loadEvents()">重试</a></div>
       <div v-else-if="!ev.loaded && ev.loading"><div v-for="i in 3" :key="i" class="skel" style="margin:10px 0" :style="{ width: (95 - i * 15) + '%' }"></div></div>
-      <div v-else-if="ev.loaded && !ev.items.length" class="dim" style="font-size:13.2px;padding:6px 0 2px">最近 {{ ev.days }} 天没有与该主机相关的操作记录</div>
+      <div v-else-if="ev.loaded && !ev.items.length" class="dim" style="font-size:var(--fs-body);padding:6px 0 2px">最近 {{ ev.days }} 天没有与该主机相关的操作记录</div>
       <div v-else-if="ev.items.length" class="card" style="margin-bottom:6px"><table class="elog fixed">
         <colgroup><col style="width:92px"><col><col style="width:68px"><col style="width:84px"><col style="width:54px"></colgroup>
         <thead><tr><th>时间</th><th>事件</th><th>状态</th><th>操作人</th><th style="text-align:right">耗时</th></tr></thead>
         <tbody><tr v-for="e in ev.items.slice(0, 20)" :key="e.id">
           <td class="mono" style="color:var(--text)" :title="fmtDate(e.created)">{{ shortTime(e.created) }}</td>
           <td><div style="display:flex;align-items:center;gap:8px;min-width:0"><span class="eic" :class="catOf(e.action)?.key || 'other'"><Icon :name="catOf(e.action)?.icon || 'activity'" size="xs" /></span>
-            <div style="min-width:0"><b class="ell" style="font-weight:600;display:block" :title="actionName(e.action)">{{ actionName(e.action) }}</b><div class="mono mute ell" style="font-size:11.6px">{{ e.action }}</div></div></div></td>
+            <div style="min-width:0"><b class="ell" style="font-weight:600;display:block" :title="actionName(e.action)">{{ actionName(e.action) }}</b><div class="mono mute ell" style="font-size:var(--fs-label)">{{ e.action }}</div></div></div></td>
           <td><Pill :tone="(EV_STATUS[e.status] || ['off'])[0]" :spin="e.status === 'started'">{{ (EV_STATUS[e.status] || [0, e.status])[1] }}</Pill></td>
           <td class="ell" :class="{ mute: !e.username }" :title="e.username || ''">{{ e.username || '系统' }}</td>
           <td class="mono" style="text-align:right">{{ fmtDur(e.duration) }}</td></tr></tbody></table></div>
-      <div v-if="ev.loaded && ev.items.length" style="display:flex;font-size:13.2px;color:var(--dim)"><span>最近 {{ ev.days }} 天共 {{ ev.items.length }} 条<template v-if="ev.items.length > 20">，仅显示最近 20 条</template></span><span class="sp"></span>
+      <div v-if="ev.loaded && ev.items.length" style="display:flex;font-size:var(--fs-body);color:var(--dim)"><span>最近 {{ ev.days }} 天共 {{ ev.items.length }} 条<template v-if="ev.items.length > 20">，仅显示最近 20 条</template></span><span class="sp"></span>
         <a @click="store.goto('events', d.label)">在操作日志中查看全部 ›</a></div>
 
       <div class="dacts">

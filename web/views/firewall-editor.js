@@ -275,8 +275,8 @@ export default {
             </div>
             <div class="fw-acctline"><span class="fw-acctdot">{{ selectedAccount ? accountAvatar(selectedAccount) : '—' }}</span><b>{{ selectedAccount?.name || '未选择账号' }}</b><small>{{ selectedAccount?.email || '' }}</small><span class="sp"></span><span class="fw-perm"><Icon :name="selectedCanWrite ? 'check' : 'lock'" size="xs" />{{ selectedCanWrite ? 'firewall:read_write' : '只读权限' }}</span></div>
             <div class="fw-facts">
-              <div class="fw-fact"><span>入站规则</span><b>{{ ruleCount('inbound') }} <small style="font-weight:400;color:#8ca096;font-size:9px">条</small></b></div>
-              <div class="fw-fact"><span>出站规则</span><b>{{ ruleCount('outbound') }} <small style="font-weight:400;color:#8ca096;font-size:9px">条</small></b></div>
+              <div class="fw-fact"><span>入站规则</span><b>{{ ruleCount('inbound') }} <small style="font-weight:400;color:#8ca096;font-size:var(--fs-caption)">条</small></b></div>
+              <div class="fw-fact"><span>出站规则</span><b>{{ ruleCount('outbound') }} <small style="font-weight:400;color:#8ca096;font-size:var(--fs-caption)">条</small></b></div>
               <div class="fw-fact"><span>入站默认策略</span><b><i :class="form.inbound_policy === 'DROP' ? 'deny' : 'allow'">{{ form.inbound_policy === 'DROP' ? '拒绝 DROP' : '允许 ACCEPT' }}</i></b></div>
               <div class="fw-fact"><span>出站默认策略</span><b><i :class="form.outbound_policy === 'DROP' ? 'deny' : 'allow'">{{ form.outbound_policy === 'DROP' ? '拒绝 DROP' : '允许 ACCEPT' }}</i></b></div>
             </div>
@@ -319,9 +319,9 @@ export default {
 
             <div class="fw-facts">
               <div class="fw-fact"><span>规则版本</span><b><template v-if="rulesChanged"><span class="oldv">v{{ currentVersion }}</span><span class="arrow">→</span>v{{ expectedVersion }}</template><template v-else>v{{ currentVersion }}</template></b></div>
-              <div class="fw-fact"><span>入站规则</span><b><template v-if="ruleCount('inbound') !== originalRuleCount('inbound')"><span class="oldv">{{ originalRuleCount('inbound') }}</span><span class="arrow">→</span>{{ ruleCount('inbound') }} <small style="font-weight:400;color:#8ca096;font-size:9px">条</small></template><template v-else>{{ ruleCount('inbound') }} <small style="font-weight:400;color:#8ca096;font-size:9px">条</small></template></b></div>
-              <div class="fw-fact"><span>出站规则</span><b><template v-if="ruleCount('outbound') !== originalRuleCount('outbound')"><span class="oldv">{{ originalRuleCount('outbound') }}</span><span class="arrow">→</span>{{ ruleCount('outbound') }} <small style="font-weight:400;color:#8ca096;font-size:9px">条</small></template><template v-else>{{ ruleCount('outbound') }} <small style="font-weight:400;color:#8ca096;font-size:9px">条</small></template></b></div>
-              <div class="fw-fact"><span>关联设备</span><b>{{ entities.length }} <small style="font-weight:400;color:#8ca096;font-size:9px">{{ entities.length ? '自动生效' : '仅保存规则' }}</small></b></div>
+              <div class="fw-fact"><span>入站规则</span><b><template v-if="ruleCount('inbound') !== originalRuleCount('inbound')"><span class="oldv">{{ originalRuleCount('inbound') }}</span><span class="arrow">→</span>{{ ruleCount('inbound') }} <small style="font-weight:400;color:#8ca096;font-size:var(--fs-caption)">条</small></template><template v-else>{{ ruleCount('inbound') }} <small style="font-weight:400;color:#8ca096;font-size:var(--fs-caption)">条</small></template></b></div>
+              <div class="fw-fact"><span>出站规则</span><b><template v-if="ruleCount('outbound') !== originalRuleCount('outbound')"><span class="oldv">{{ originalRuleCount('outbound') }}</span><span class="arrow">→</span>{{ ruleCount('outbound') }} <small style="font-weight:400;color:#8ca096;font-size:var(--fs-caption)">条</small></template><template v-else>{{ ruleCount('outbound') }} <small style="font-weight:400;color:#8ca096;font-size:var(--fs-caption)">条</small></template></b></div>
+              <div class="fw-fact"><span>关联设备</span><b>{{ entities.length }} <small style="font-weight:400;color:#8ca096;font-size:var(--fs-caption)">{{ entities.length ? '自动生效' : '仅保存规则' }}</small></b></div>
             </div>
 
             <div class="fw-sumbox">
@@ -450,7 +450,7 @@ export default {
         </header>
         <div class="fw-modal-body fw-riskbody">
           <div class="fw-riskhero">
-            <div class="rhtop"><span class="riskglyph"><Icon name="alert" size="xs" /></span><span>{{ riskDialog.heroLabel }}</span><span class="pill">{{ riskDialog.primaryLabel }}</span><span class="sp"></span><span class="mono" style="font-size:8.8px;color:#a38877">INBOUND{{ riskDialog.position ? ' · #' + riskDialog.position : '' }}</span></div>
+            <div class="rhtop"><span class="riskglyph"><Icon name="alert" size="xs" /></span><span>{{ riskDialog.heroLabel }}</span><span class="pill">{{ riskDialog.primaryLabel }}</span><span class="sp"></span><span class="mono" style="font-size:var(--fs-caption);color:#a38877">INBOUND{{ riskDialog.position ? ' · #' + riskDialog.position : '' }}</span></div>
             <p class="rhsentence">{{ riskDialog.sentence }}</p>
             <div class="fw-flowpills">
               <span v-for="(p, pi) in riskDialog.pills" :key="p.text + pi" class="fw-rp" :class="p.cls">{{ p.text }}</span>

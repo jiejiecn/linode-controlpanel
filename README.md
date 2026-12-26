@@ -1,6 +1,6 @@
 # Linode Console · LUMEN
 
-一个可独立运行的 **多账号 Linode 云控制面板**：统一管理云主机、负载均衡、块存储、Kubernetes、VPC、防火墙、镜像与账单，接入 Linode 官方 **支持工单** 能力，并支持可实际使用的 **开机模板 + 快速创建主机 + 后台批量开机**、**SSH 公钥 / HTTPS 证书凭据中心**、**使用平台证书创建负载均衡**、**置放群组创建与编辑**、**防火墙创建与编辑**、**LKE 集群生命周期与 Kubernetes Cluster Explorer**，以及可配置开关的 **TOTP 两步验证（2FA）**。
+一个可独立运行的 **多账号 Linode 云控制面板**：统一管理云主机、负载均衡、块存储、Kubernetes、VPC、防火墙、Reserved IP、DNS 域名与解析记录、镜像与账单，接入 Linode 官方 **支持工单** 能力，并支持可实际使用的 **开机模板 + 快速创建主机 + 后台批量开机**、**SSH 公钥 / HTTPS 证书凭据中心**、**使用平台证书创建负载均衡**、**置放群组创建与编辑**、**防火墙创建与编辑**、**LKE 集群生命周期与 Kubernetes Cluster Explorer**，以及可配置开关的 **TOTP 两步验证（2FA）**。
 
 ![开机模板 + 快速创建：LUMEN 实机界面](docs/screenshots/10-boot-quick-create.png)
 
@@ -159,7 +159,7 @@
 
 ### 7. LUMEN 主面板
 
-- 固定玻璃顶栏：**8 个一级入口** —— 概览、云主机 ▾、Kubernetes、网络 ▾、块存储、凭据、费用 ▾、日志 ▾。云主机采用拆分菜单：点击文字直接进入实例列表，点击右侧箭头展开「开机模板 / 镜像 / 置放群组」，进入任一副页时父级保持高亮；网络包含负载均衡 / VPC / 防火墙；费用包含历史账单 / 流量使用；日志（由原「运维」更名）包含操作日志 / 维护日志。支持工单从主导航移到右侧工具栏的「工单」按钮，并以橙色角标显示待处理数量。
+- 固定玻璃顶栏：**8 个一级入口** —— 概览、云主机 ▾、Kubernetes、网络 ▾、块存储、凭据、费用 ▾、日志 ▾。云主机采用拆分菜单：点击文字直接进入实例列表，点击右侧箭头展开「开机模板 / 镜像 / 置放群组」，进入任一副页时父级保持高亮；网络包含负载均衡 / VPC / 防火墙 / Reserved IP / 域名；费用包含历史账单 / 流量使用；日志（由原「运维」更名）包含操作日志 / 维护日志。支持工单从主导航移到右侧工具栏的「工单」按钮，并以橙色角标显示待处理数量。
 - 统一 LUMEN 视觉的 KPI、玻璃卡、详情抽屉、账号与 Token 弹窗、确认气泡、Toast 通知与加载状态；登录页和登录前的公共静态资源白名单也已更新。
 - 多账号 Token、账号级错误隔离、资源搜索与筛选、手动刷新、跨资源跳转入口均保留。
 
@@ -278,7 +278,69 @@
 
 - 自动化测试：`test/lke-helpers.test.js`（YAML 往返、kubeconfig 解析、ACL / 标签 / 污点校验、Secret 清洗）与 `test/lke.integration.test.js`（真实形状的 Mock Linode API + Mock Kubernetes API 上覆盖创建、preflight、升级、节点池、ACL、HA、回收、删除、Explorer BFF、资源 CRUD、RBAC 与 Secret 脱敏）已加入 `npm test` / `npm run test:integration`。
 - 真实浏览器验证（Chrome 1600×1000，CDP 驱动真实 DOM 点击 / 输入，无 console error、无未捕获异常）：**39 / 39 通过**，包括 LKE 列表 / 详情 / 创建向导 / 节点池弹窗 / 新集群创建、Explorer 概览与统计、Deployments 菜单 / 扩缩容 / 重启 / 暂停恢复 / YAML 编辑保存 / 创建、Pods 日志、Services 与 LoadBalancer 创建、Nodes、PVC、Secrets 脱敏、StatefulSets / Events 通用列表以及命名空间切换。完整结果见 [lke-ui-results.json](docs/verification/lke-ui-results.json)；本轮实机截图见上面 25–39 号图。
-- 本轮未连接真实 Linode / LKE 账号：真实集群上的 API 行为仍取决于账号权限、集群版本、network / dashboard 可用性与 Linode API 当前返回。建议上线前在测试 LKE 集群确认 kubeconfig 格式（token / 客户端证书）与节点 image 的版本标识。
+  - 本轮未连接真实 Linode / LKE 账号：真实集群上的 API 行为仍取决于账号权限、集群版本、network / dashboard 可用性与 Linode API 当前返回。建议上线前在测试 LKE 集群确认 kubeconfig 格式（token / 客户端证书）与节点 image 的版本标识。
+
+### 10. Reserved IP 与 DNS 域名 · 真实功能（按已审批设计落地）
+
+Reserved IP 与域名（Linode DNS Manager）按 [设计稿说明](mockups/reserved-ip-domain/README.md) 落地为「网络」分组下的两个完整页面。设计稿的结构、配色与交互保留；**字体与控件密度改为使用 [web/typography.css](web/typography.css) 的全局排版 token**（12 / 13 / 14px 体系，`--fs-*` / `--lh-*`），不沿用效果图中 8–11px 的静态字号；`test/typography.test.js` 同时覆盖两张新样式表。
+
+#### Reserved IP
+
+- **列表**：跨账号聚合 `/networking/reserved/ips`，按账号 / 地域分组；4 个 KPI（数量、已绑定、待分配、预计月费估算）；按绑定状态与地域筛选、顶部全局搜索、30 秒自动刷新开关；行内显示地址 / 标签 / 区域 / 绑定对象 / 网关·掩码 / RDNS / 操作。只读账号显示「只读」且不出现分配入口。
+- **保留新地址**：`POST /networking/reserved/ips` 只提交 `{region, tags?}`（API 没有名称 / 描述字段）；账号、不可变地域（`RegionPicker`）、标签、实时定价与 730h 月费估算；区域来自 `/api/reserved-ips/options`，价格来自 `/networking/reserved/ips/types`（实测 `hourly: 0.0068`、`monthly: null`，页面标为估算、以账单为准）。
+- **转换现有公网 IPv4**：懒加载 `/api/reserved-ips/convertible`（从 `/networking/ips` 过滤 `type=ipv4 && public=true && reserved!==true`）；该响应没有 tags，因此转换表单不设标签；转换后地址与绑定关系不变、开始按 Reserved IP 计费，成功进入新地址详情。
+- **详情**：绑定拓扑（Linode / NodeBalancer / NAT Gateway / 未绑定）、RDNS 独立保存、标签整组替换（`PUT /networking/reserved/ips/{address}` 保留旧标签后提交全量）、地址属性、计费、生命周期与释放区。RDNS 仅 Linode 绑定可编辑（`PUT /networking/ips/{address}`），清空并保存提交 `rdns: null` 恢复默认；未绑定 / NodeBalancer / NAT Gateway 只读并解释原因。
+- **分配 / 改绑**：只列出「同账号、同区域、非当前绑定」的 Linode；展示目标当前公网 IPv4，调用 `POST /networking/ips/assign` `{region, assignments:[{address, linode_id}]}`，同时需要 `ips:read_write` + `linodes:read_write`。目标 Linode 当前可以没有公网 IPv4；操作结束后所有涉及的 Linode 都必须至少保留 1 个公网 IPv4，API 拒绝时原样展示原因。NodeBalancer 的 Reserved IP 只在创建时选择；NAT Gateway 在其自身流程中管理地址，本模块不提供改绑。
+- **释放**：没有「解绑但继续保留」的 API，因此只提供改绑 / 释放；`DangerDialog` 要求输入完整 IP 才能启用危险按钮。已绑定 Linode / NodeBalancer 释放后转为临时 IP 仍附着资源（删除资源时回收）；未绑定立即回池；NAT Gateway 绑定地址先要求在其自身流程解除。`DELETE /networking/reserved/ips/{address}`；真实写操作验证覆盖创建 → 改标签 → 释放，并完成清理。
+- **路由与代码**：[server/reserved-ips.js](server/reserved-ips.js)、[web/views/reserved-ips.js](web/views/reserved-ips.js)、[web/reserved-ips.css](web/reserved-ips.css)。范围为 `ips`；`server/linode.js` 的 `SCOPE_KEYS` 已加入 `ips` / `domains`。
+
+#### 域名 · DNS Manager
+
+- **列表**：跨账号聚合 `/domains`；4 个 KPI（域名、渲染活跃、主域 / 从域、业务记录）；NS 委托提示条与 5 个 Linode nameserver；按账号分组、`全部 / 主域 / 从域 / 已停用` 筛选与顶部搜索。业务记录数通过 `GET /domains/{id}/records?page_size=25` + `X-Filter: {"type":{"+neq":"NS"}}` 读取 `results` 懒加载（不使用 `page_size=1`）；计数失败显示「计数失败」而不影响域名本身。
+- **详情三 Tab**：解析记录（业务记录与系统 NS 拆分，NS 单列在右侧；类型筛选、客户端分页 10 条/页、顶部搜索、`@` 根域名显示、TTL「默认」与显式值区分、编辑 / 删除）；域名设置（域名与类型锁定，SOA 邮箱 / 主服务器 IP、状态、描述、标签、TTL / Refresh / Retry / Expire、AXFR 白名单；只提交变更字段、右侧 diff、停用二次确认、未保存离开保护）；区域文件（懒加载 `/domains/{id}/zone-file`，只读深色代码块、行号、复制全部与下载 `.zone`；行数来自 API 返回字符串数组，不把设计排版当 API 行数）。
+- **记录编辑器**：9 种类型（A / AAAA / CNAME / MX / TXT / NS / SRV / CAA / PTR），按类型切换字段并清空无关字段；编辑时类型锁定（`PUT` 不发送 `type`）。`@` 仅作展示，提交前规范化为 `''`；A 记录可通过「从 Reserved IP 填入」选择同账号地址，**只填目标，不建立绑定**；支持「保存并再添加」与未保存离开确认。
+- **TTL 语义**：域名计时合法档位与 0=默认；记录 TTL 选择「跟随域名默认（Default，0）」或显式合法档位。创建 Default 记录时省略 `ttl_sec`；编辑回 Default 时提交 `ttl_sec: 0`。真实 API 验证结果：省略创建返回 `ttl_sec: 0`，`ttl_sec: 300`→300，`ttl_sec: 0` 更新被接受并返回 0；改域名默认 TTL 不重写显式 TTL 记录。
+- **创建 / 从域 / AXFR 导入工作台**：全页三 Tab（新建主域 / 创建从域 / 从 AXFR 导入）、账号卡、SOA / 主服务器 / TTL 合法档位、标签与 AXFR 高级项、右侧 NS / 摘要 / 上线检查；导入展示 4 个 Linode AXFR 来源 IP 与失败保留表单说明。克隆域名（`POST /domains/{id}/clone`）使用轻量模态；源域名已停用时弹窗会明确提示克隆保留停用状态，创建后的 warn toast 再次提示需在详情中手动启用。删除域名使用 `DangerDialog`，要求输入完整域名，说明级联删除与注册商所有权不变。
+- **权限**：`domains:read_only` 仅可读；`domains:read_write` 之外，创建域名 / 记录需要 `account_domain_creator`，更新 / 删除 / 克隆 / 导入 / 记录编辑需要 `domain_admin`。角色无法从 OAuth scope 预知，403 时保留官方 reason 并就地显示角色提示，不自动重试。
+- **路由与代码**：[server/domains.js](server/domains.js)、[web/views/domains.js](web/views/domains.js)、[web/domain-workbench.js](web/domain-workbench.js)、[web/domains.css](web/domains.css)。`status=active` 仅表示 DNS Manager 正在渲染；NS 委托仍需在注册商完成（详情中的 NS 列表在 API 尚未返回 NS 记录时回退为 `ns1`–`ns5.linode.com`）。
+
+#### 验证摘要
+
+- **自动化**：`npm test` **134 / 134 通过**；新增 [reserved-ips.test.js](test/reserved-ips.test.js)、[reserved-ips.integration.test.js](test/reserved-ips.integration.test.js)、[domains.test.js](test/domains.test.js)、[domains.integration.test.js](test/domains.integration.test.js)，全局排版守卫 [typography.test.js](test/typography.test.js)，以及覆盖紧凑交互字号、Reserve 弹窗不截断、分配需显式选目标、disabled 克隆告警的 [ui-regression.test.js](test/ui-regression.test.js)。Mock API 补齐了保留 / 转换 / 分配 / RDNS / 标签 / 释放、域名 CRUD / 记录 / 克隆 / AXFR 导入 / 区域文件、记录计数过滤与 `roips` / `rodom` / `rolin` 权限 token。
+- **浏览器实测**（Chrome headless CDP 1600×1000，本地 Mock + 面板，无 console error / 未捕获异常 / Vue errorHandler）：Reserved IP 流程 **15 / 15**、域名流程 **25 / 25** 通过；另由 UI 实现回归覆盖从域 / 导入 / 记录分页 / 空错态 / 1100–1280 宽度等 63 项。记录见 [docs/verification/reserved-ip-domain-ui-results.json](docs/verification/reserved-ip-domain-ui-results.json)。
+- **真实 API 兼容性**：使用本地运行时测试 Token 完成只读探测与临时资源验证（不打印 Token / 真实资源标识，结束后清理并复核）：保留 → 改标签 → 释放全部成功；创建临时域名 → 添加 Default A 记录（返回 0）→ 改 300 → 改回 0 → `X-Filter` 业务计数 = 1 → 区域文件 → 删除域名全部成功。清理后真实账号 domains=0、reserved=0、instances=3 与此前一致。分配 / 改绑 / RDNS / 转换的真实写入未在现有资源上执行（这些路径由 Mock 集成与浏览器流程覆盖，避免改动既有真实资源）；上线前可在测试 Linode 上补一次实际分配。
+- 实机截图见下方 [46–59](#reserved-ip-domain-screenshots)；设计基线仍保留在 [mockups/reserved-ip-domain](mockups/reserved-ip-domain/)。
+- 全量审查与修复后的复验记录见 [Reserved IP 与 Domain 全量验证及排版审计报告](docs/test-reports/2026-12-26-reserved-ip-domain-full-verification-report.md)；其中 46–59 截图是修复前的界面基线，修复后的弹窗宽度、字号与告警以报告的复验章节为准。
+
+<a id="reserved-ip-domain-screenshots"></a>
+
+![Reserved IP 列表：多账号 KPI、状态 / 地域筛选与行内绑定信息（实机）](docs/screenshots/46-reserved-ips-list.png)
+
+![保留公网 IPv4：双 Tab、账号、地域、标签与 730h 估算（实机）](docs/screenshots/47-reserve-reserved-ip.png)
+
+![分配 / 改绑到 Linode：仅同区域目标与变更摘要（实机）](docs/screenshots/48-assign-reserved-ip.png)
+
+![Reserved IP 详情：绑定拓扑、RDNS、标签与生命周期（实机）](docs/screenshots/49-reserved-ip-detail.png)
+
+![释放 Reserved IP：完整地址输入守卫与绑定语义说明（实机）](docs/screenshots/50-release-reserved-ip.png)
+
+![转换现有公网 IPv4：无标签，地址与绑定保持不变（实机）](docs/screenshots/51-convert-reserved-ip.png)
+
+![域名列表：NS 委托提示、状态筛选、业务记录数与只读账号（实机）](docs/screenshots/52-domains-list.png)
+
+![新增域名工作台：主域 / 从域 / AXFR 导入、SOA 与 NS 摘要（实机）](docs/screenshots/53-create-domain.png)
+
+![域名详情 · 解析记录：类型筛选、@ 根域名、TTL 默认与系统 NS（实机）](docs/screenshots/54-domain-detail-records.png)
+
+![添加解析记录：动态字段、TTL 跟随默认与从 Reserved IP 填入（实机）](docs/screenshots/55-record-editor.png)
+
+![域名设置：锁定域名 / 类型、变更 diff 与停用确认提示（实机）](docs/screenshots/56-domain-settings.png)
+
+![区域文件：只读快照、行号、复制与下载（实机）](docs/screenshots/57-zone-file.png)
+
+![删除域名确认：级联删除说明与完整域名输入守卫（实机）](docs/screenshots/58-delete-domain-confirm.png)
+
+![只读账号域名详情：写操作锁定与 scope 提示（实机）](docs/screenshots/59-domain-readonly.png)
 
 ## 启动
 
@@ -342,15 +404,16 @@ node server\index.js
 
 ```powershell
 npm test
-# 测试文件清单见 package.json；默认套件已包含 firewalls.integration.test.js
+# 测试文件清单见 package.json；默认套件已包含 Reserved IP / Domain / 全局排版测试
 ```
 
-- **默认 Node 测试套件 59 项全部通过**（本轮实测 59 pass / 0 fail）：新增 [firewalls.integration.test.js](test/firewalls.integration.test.js)，覆盖标签规则、端口 / IPv4 / IPv6 CIDR 校验、25 条共享总预算、风险增量判断、创建 / 仅元数据 / 仅规则 / 无改动更新、只读权限、部分失败与只重试规则；既有的 core/cache/2FA/tickets/boot/credentials/placement groups/LKE helpers/region picker 测试保持通过。`test/cert-helper.js` 是测试专用的最小 X.509 证书链生成器，不参与运行时。
+- **默认 Node 测试套件 130 项全部通过**（本轮实测 130 pass / 0 fail）：在既有 core / cache / 2FA / tickets / boot / credentials / placement groups / firewalls / LKE / VPC / Kubernetes 等测试基础上，新增 Reserved IP 与域名的单元 / HTTP 集成测试（共 20 项），并把全局 [typography.test.js](test/typography.test.js) 排版守卫加入套件。`test/cert-helper.js` 是测试专用的最小 X.509 证书链生成器，不参与运行时。
 - **此前各轮浏览器实测记录保留**（Chrome 1600×1000，真实点击与输入）：
   - 既有回归 **35 项**：支持工单、概览 Ticket、VPC / LKE / 防火墙等详情、抽屉与账号弹窗，无 console error；
   - 开机快速创建 **17 项**：模板库搜索、数量 1↔10 边界（含禁用态）、配置 / 区域切换、命名冲突 preflight 阻止创建、5 台后台批量开机、五阶段 / IP / 防火墙校验、新主机出现在「云主机」、任务深链接刷新恢复、模板使用量与本月统计更新；
   - 模板编辑与凭据 **11 项**：新建自定义模板、自动密码策略、自定义 Linode 类型配置、使用模板创建 1 台、一次性密码弹窗与查看后消失、查看后 API 不再保留可读密文。
-- **本轮防火墙浏览器实测全部通过**（Chrome headless CDP 1600×1000，本地 Mock API + 面板，无 console error / runtime warning）：创建 3 条入站规则、保存并进入新详情（v1）；从列表行尾编辑与详情页头编辑均可用；改名 + 新增标签 + 受限 TCP 9100 规则形成 3 项 diff，保存后 v2；新增公网 SSH 规则被风险确认拦截，返回修改保留 5 条草稿，仍然保存后 v3 且详情显示「SSH 对公网」；另有键盘上移 / 下移、删除后撤销、出站空态与目标地址校验、未保存离开确认。在 `MOCK_FW_REJECT_RULES_LABELS` 钩子下验证部分失败：横幅、仅剩规则待保存、重试后 v8 与列表 / API 一致。验证记录见 [firewalls-ui-results.json](docs/verification/firewalls-ui-results.json)；实机截图见 [40–45](docs/screenshots/)。
+- **防火墙浏览器实测全部通过**（Chrome headless CDP 1600×1000，本地 Mock API + 面板，无 console error / runtime warning）：创建 3 条入站规则、保存并进入新详情（v1）；从列表行尾编辑与详情页头编辑均可用；改名 + 新增标签 + 受限 TCP 9100 规则形成 3 项 diff，保存后 v2；新增公网 SSH 规则被风险确认拦截，返回修改保留 5 条草稿，仍然保存后 v3 且详情显示「SSH 对公网」；另有键盘上移 / 下移、删除后撤销、出站空态与目标地址校验、未保存离开确认。在 `MOCK_FW_REJECT_RULES_LABELS` 钩子下验证部分失败：横幅、仅剩规则待保存、重试后 v8 与列表 / API 一致。验证记录见 [firewalls-ui-results.json](docs/verification/firewalls-ui-results.json)；实机截图见 [40–45](docs/screenshots/)。
+- **本轮 Reserved IP / 域名浏览器实测全部通过**（同一 Mock + 面板与 CDP 环境）：Reserved IP 15 / 15（保留带标签、自动进入详情、分配 Linode、RDNS、标签整组替换、释放前地址守卫、转换公网 IPv4、只读行）；域名 25 / 25（筛选、建主域工作台校验、Apex `@`、Default TTL、编辑锁类型、Reserved IP 仅填入、设置 diff / 停用确认、区域文件、克隆、删除守卫、只读详情）；另有 UI 实现期 63 项回归覆盖从域、从域创建、AXFR 导入与分页等。记录见 [reserved-ip-domain-ui-results.json](docs/verification/reserved-ip-domain-ui-results.json)；截图见 [46–59](docs/screenshots/)。
 - 此前的置放群组浏览器实测 32 项、各轮功能浏览器实测记录仍保留：[placement-groups-ui-results.json](docs/verification/placement-groups-ui-results.json)、[credentials-ui-results.json](docs/verification/credentials-ui-results.json)、[既有 UI 回归结果](docs/verification/ui-test-results.json)、[快速创建浏览器测试结果](docs/verification/boot-quick-create-ui-results.json)、[编辑器与凭据浏览器测试结果](docs/verification/boot-editor-ui-results.json)。截图位于 [docs/screenshots](docs/screenshots/)。
 
 ## 目录（本版本）
@@ -374,6 +437,12 @@ web/placementgroup.js       置放群组浏览器侧共享 helper（标签 / 配
 web/placementgroups.css     置放群组工作台、列表与详情入口样式
 web/views/firewall-editor.js  防火墙新建 / 编辑工作台、规则编辑器与公网风险确认
 web/firewalls.css           防火墙工作台 / 弹窗 / 列表入口与响应式样式
+web/views/reserved-ips.js   Reserved IP 列表、保留 / 转换、详情、分配 / 改绑与释放
+web/reserved-ips.css        Reserved IP 专用样式（.rsv-*，全部使用全局排版 token）
+web/views/domains.js        域名列表、详情三 Tab、记录编辑器、设置、区域文件、克隆与删除
+web/domain-workbench.js     新建主域 / 创建从域 / AXFR 导入全页工作台
+web/domains.css             域名专用样式（.dom-*，全部使用全局排版 token）
+web/typography.css          全局字体与字号 / 行高 token（全站唯一允许字面字号的样式表）
 web/app.js                  顶栏分组导航 / 云主机拆分菜单 / 工单按钮 / 面包屑与 View 接入
 web/views/tickets.js        支持工单：列表、会话、回复、新建
 web/lumen.css, fonts/       LUMEN 样式与本地字体
@@ -382,6 +451,8 @@ server/credentials.js       SSH 公钥解析、X.509 校验、私钥 AES-256-GCM
 server/loadbalancers.js     NodeBalancer 创建 / 预检、平台证书部署与显式更新监听
 server/placementgroups.js   置放群组 options / 校验 / 创建与成员变更编排（含部分失败）
 server/firewalls.js         防火墙 options / 校验 / 创建与基本信息 + 整组规则编排（含部分失败）
+server/reserved-ips.js      Reserved IP 校验、聚合 / 定价 / 转换、分配、RDNS、标签与释放编排
+server/domains.js           域名 / 记录校验、聚合计数、CRUD、克隆、AXFR 导入与区域文件编排
 server/lke.js                LKE 校验、创建 / 升级 / 节点池 / ACL 与 HA 编排
 server/kube.js               Explorer BFF：kubeconfig 解析、Kubernetes 客户端、Secret 清洗
 server/index.js             面板 API 与服务端静态资源
@@ -390,11 +461,14 @@ test/boot.integration.test.js  开机模板 + 快速创建的 HTTP 集成测试
 test/credentials.integration.test.js  SSH / HTTPS 凭据 + 创建 LB 完整 HTTP 集成测试
 test/placementgroups.integration.test.js  置放群组 helper、HTTP 编排、权限与部分失败集成测试
 test/firewalls.integration.test.js  防火墙 helper、创建 / 编辑 / 权限 / 风险与部分失败集成测试
+test/reserved-ips.test.js / reserved-ips.integration.test.js  Reserved IP 校验、服务与 HTTP 流程 / 权限测试
+test/domains.test.js / domains.integration.test.js  域名 / 记录校验、TTL Default、@ 规范化、CRUD / 克隆 / 导入与权限测试
+test/typography.test.js     全局排版 token 与字面字号守卫
 test/lke-helpers.test.js    LKE / Kubernetes helper 单元测试
 test/lke.integration.test.js  LKE 生命周期与 Explorer BFF 集成测试
 test/mock-kube.js           Mock Kubernetes API（供本地与测试使用）
 test/cert-helper.js         测试用 ECDSA X.509 证书链生成器
-test/mock-api.js            可变演示数据与 Mock API（含 SSH 密钥 / 实例创建 / 防火墙）
+test/mock-api.js            可变演示数据与 Mock API（含 SSH 密钥 / 实例创建 / 防火墙 / Reserved IP / 域名与记录）
 test/core.test.js           原有核心逻辑测试
 test/tickets.integration.test.js  工单接口完整 HTTP 集成测试
 test/demo-accounts.json     Mock 三账号演示 Token（仅本地演示）
@@ -403,6 +477,7 @@ mockups/boot-templates/     静态设计稿（可离线打开；不是实际程�
 mockups/credentials/        凭据中心与创建 LB 的审批效果图、总览板与实现说明
 mockups/placement-groups/   置放群组创建 / 编辑的审批效果图、总览板与落地状态说明
 mockups/firewalls/          防火墙新建 / 编辑设计稿、效果图与实机截图索引（已落地）
+mockups/reserved-ip-domain/ Reserved IP × Domain 设计稿、总览板、静态 HTML 与交互说明（已落地）
 docs/screenshots/           实机截图
 docs/verification/          浏览器测试记录
 mockups/navigation-refresh/ 菜单重新整理的前后对比效果图、可编辑 HTML 与实际落地说明
@@ -417,5 +492,7 @@ mockups/navigation-refresh/ 菜单重新整理的前后对比效果图、可编�
 [置放群组效果图说明](mockups/placement-groups/README.md) 记录了创建 / 编辑工作台、列表与详情入口的视觉基线（[效果图目录](mockups/placement-groups/)）。实现沿用同一结构：只开放 Linode API 真正可改的 `label` 与成员增删，账号 / 地域 / 类型 / 策略以带锁只读呈现；严格 / 宽松策略卡、上限与部分失败的说明文案按真实 API 返回值呈现。静态效果图保留作为审批基线，实机截图见 [docs/screenshots](docs/screenshots/) 的 19–21。
 
 [防火墙新建与编辑设计稿说明](mockups/firewalls/README.md) 记录了静态设计基线（[效果图目录](mockups/firewalls/)）：列表 / 详情入口、全页新建与编辑工作台、单条规则编辑器、公网风险二次确认，以及按 Linode API 收紧的规则上限与部分失败说明。现已按稿落地：实际代码位于 [server/firewalls.js](server/firewalls.js)、[web/views/firewall-editor.js](web/views/firewall-editor.js)、[web/views/firewalls.js](web/views/firewalls.js)、[web/firewall.js](web/firewall.js) 与 [web/firewalls.css](web/firewalls.css)，实机截图见 [docs/screenshots](docs/screenshots/) 的 40–45，交互与边界记录在 [firewalls-ui-results.json](docs/verification/firewalls-ui-results.json)。
+
+[Reserved IP × Domain 设计稿说明](mockups/reserved-ip-domain/README.md) 是 13 屏效果图、总览板、静态 HTML 与交互 / API 映射基线（[效果图目录](mockups/reserved-ip-domain/)）。现已按稿落地：实际代码位于 [server/reserved-ips.js](server/reserved-ips.js)、[server/domains.js](server/domains.js)、[web/views/reserved-ips.js](web/views/reserved-ips.js)、[web/views/domains.js](web/views/domains.js)、[web/domain-workbench.js](web/domain-workbench.js)、[web/reserved-ips.css](web/reserved-ips.css) 与 [web/domains.css](web/domains.css)。实现保留设计稿结构、交互与配色，并按全站 [typography.css](web/typography.css) 的 12 / 13 / 14px 字号与行高 token 适配（不用效果图的 8–11px 静态字号）；视觉验收见 [docs/screenshots](docs/screenshots/) 的 46–59，浏览器与真实 API 兼容性记录见 [reserved-ip-domain-ui-results.json](docs/verification/reserved-ip-domain-ui-results.json)。
 
 ![LUMEN 登录页](docs/screenshots/01-login.png)

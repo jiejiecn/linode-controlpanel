@@ -202,7 +202,7 @@ export const slimEvent = e => ({
 // Current tokens' X-OAuth-Scopes headers do not advertise a `vpc` entry even though
 // VPC endpoints work (and follow the linodes permission level); parseScopes therefore
 // falls back to linodes for vpc. An explicit vpc scope, when present, still wins.
-export const SCOPE_KEYS = ['linodes', 'nodebalancers', 'volumes', 'events', 'lke', 'images', 'firewall', 'account', 'vpc'];
+export const SCOPE_KEYS = ['linodes', 'nodebalancers', 'volumes', 'events', 'lke', 'images', 'firewall', 'account', 'vpc', 'ips', 'domains'];
 const LEVEL = { read_write: 2, read_only: 1, none: 0 };
 
 // Parse the X-OAuth-Scopes header ("*" or "linodes:read_write volumes:read_only ...")

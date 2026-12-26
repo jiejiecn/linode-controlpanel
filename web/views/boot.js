@@ -123,13 +123,13 @@ export default {
     <div class="editor-grid">
       <div class="left-col">
         <section class="ed-panel ident"><div class="ident-grid">
-          <div><div class="field-label"><label>模板名称</label><span class="dim mono" style="font-size:8.3px">NAME</span></div><div class="inp name"><input v-model.trim="editForm.name" maxlength="80" placeholder="例如：Web 生产" /></div></div>
-          <div><div class="field-label"><label>一句话说明</label><span class="dim mono" style="font-size:8.3px">DESCRIPTION</span></div><div class="inp"><input v-model.trim="editForm.description" maxlength="200" placeholder="这套模板适合什么场景？" /></div></div>
-          <div><div class="field-label"><label>归属账号</label><span class="dim mono" style="font-size:8.3px">ACCOUNT</span></div><div class="inp"><select v-model="editForm.accountId" :disabled="!!editingId" @change="onEditAccountChange"><option v-for="a in store.accounts" :key="a.id" :value="a.id">{{ a.name }}</option></select></div></div>
+          <div><div class="field-label"><label>模板名称</label><span class="dim mono" style="font-size:var(--fs-caption)">NAME</span></div><div class="inp name"><input v-model.trim="editForm.name" maxlength="80" placeholder="例如：Web 生产" /></div></div>
+          <div><div class="field-label"><label>一句话说明</label><span class="dim mono" style="font-size:var(--fs-caption)">DESCRIPTION</span></div><div class="inp"><input v-model.trim="editForm.description" maxlength="200" placeholder="这套模板适合什么场景？" /></div></div>
+          <div><div class="field-label"><label>归属账号</label><span class="dim mono" style="font-size:var(--fs-caption)">ACCOUNT</span></div><div class="inp"><select v-model="editForm.accountId" :disabled="!!editingId" @change="onEditAccountChange"><option v-for="a in store.accounts" :key="a.id" :value="a.id">{{ a.name }}</option></select></div></div>
         </div></section>
 
         <section class="ed-panel">
-          <div class="sec-head"><span class="idx">01</span><h3>操作系统</h3><span class="sub">镜像决定内核、包管理器与初始化方式</span><span class="right" v-if="editOptions">{{ selectedOsLabel }} · {{ selectedOsVersion }} · <span class="mono" style="font-size:8.1px">{{ editForm.osId }}</span></span></div>
+          <div class="sec-head"><span class="idx">01</span><h3>操作系统</h3><span class="sub">镜像决定内核、包管理器与初始化方式</span><span class="right" v-if="editOptions">{{ selectedOsLabel }} · {{ selectedOsVersion }} · <span class="mono" style="font-size:var(--fs-caption)">{{ editForm.osId }}</span></span></div>
           <div class="os-picker">
             <div v-for="o in (editOptions?.os || [])" :key="o.id" class="os-opt" :class="{ on: editForm.osId === o.id }" @click="editForm.osId = o.id"><span class="os" :class="o.family">{{ letterForFamily(o.family) }}</span><div><b>{{ o.label }}</b><small>{{ o.version }} · 官方镜像</small></div><span class="selected"><Icon name="check" size="xs" /></span></div>
           </div>
@@ -359,8 +359,8 @@ export default {
           <div class="side-rows">
             <div class="srow"><span class="k">配置</span><span class="v">{{ job.configName }} <small>{{ job.config?.vcpus }} vCPU · {{ memGb(job.config?.memoryMb) }} GB · {{ job.config?.diskGb }} GB</small></span><span class="r">× {{ job.quantity }}</span></div>
             <div class="srow"><span class="k">区域</span><span class="v">{{ job.regionLabel }} <small>{{ job.regionId }}</small></span><span class="r">{{ jobActive ? 'LIVE' : (job.status === 'completed' ? 'READY' : 'CHECK') }}</span></div>
-            <div class="srow"><span class="k">命名</span><span class="v mono" style="font-size:9px">{{ job.namingPattern }}</span><span class="r">{{ job.quantity }} 台</span></div>
-            <div class="srow" v-if="job.status === 'completed'"><span class="k">公网 IP</span><span class="v mono" style="font-size:9px">{{ job.hosts.filter(h => h.publicIPv4).map(h => h.publicIPv4)[0] || '—' }}<template v-if="job.hosts.filter(h => h.publicIPv4).length > 1"> – {{ job.hosts.filter(h => h.publicIPv4).slice(-1)[0].publicIPv4 }}</template></span><span class="r">{{ job.hosts.filter(h => h.publicIPv4).length }} 个</span></div>
+            <div class="srow"><span class="k">命名</span><span class="v mono" style="font-size:var(--fs-caption)">{{ job.namingPattern }}</span><span class="r">{{ job.quantity }} 台</span></div>
+            <div class="srow" v-if="job.status === 'completed'"><span class="k">公网 IP</span><span class="v mono" style="font-size:var(--fs-caption)">{{ job.hosts.filter(h => h.publicIPv4).map(h => h.publicIPv4)[0] || '—' }}<template v-if="job.hosts.filter(h => h.publicIPv4).length > 1"> – {{ job.hosts.filter(h => h.publicIPv4).slice(-1)[0].publicIPv4 }}</template></span><span class="r">{{ job.hosts.filter(h => h.publicIPv4).length }} 个</span></div>
             <div class="srow"><span class="k">账号</span><span class="v">{{ job.accountName }} <small>· {{ job.passwordPolicy === 'disabled' ? 'SSH 密钥登录' : 'root 密码已生成' }}</small></span><span class="r">LIVE</span></div>
           </div>
           <div class="side-access">

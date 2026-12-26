@@ -3,11 +3,11 @@
   "version": "2.1.0",
   "private": true,
   "type": "module",
-  "description": "Linode 多账号云控制面板 · LUMEN 版（含开机模板快速创建、批量开机、SSH/HTTPS 凭据中心、负载均衡创建、防火墙创建与编辑、置放群组与 Customer Support 工单）",
+  "description": "Linode 多账号云控制面板 · LUMEN 版（含开机模板快速创建、批量开机、SSH/HTTPS 凭据中心、负载均衡创建、防火墙创建与编辑、Reserved IP、DNS 域名与解析记录、置放群组与 Customer Support 工单）",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test test/core.test.js test/cache.test.js test/cache-linode.test.js test/cache.integration.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js test/firewalls.integration.test.js test/lke.integration.test.js test/lke-helpers.test.js test/lke-version.test.js test/region-picker.test.js test/instance-network.test.js test/vpcs-helpers.test.js test/vpcs.integration.test.js test/kube-secret.test.js test/kube-ui.test.js",
-    "test:integration": "node --test test/cache.integration.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js test/lke.integration.test.js test/firewalls.integration.test.js test/vpcs.integration.test.js",
+    "test": "node --test test/core.test.js test/cache.test.js test/cache-linode.test.js test/cache.integration.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js test/firewalls.integration.test.js test/lke.integration.test.js test/lke-helpers.test.js test/lke-version.test.js test/region-picker.test.js test/instance-network.test.js test/vpcs-helpers.test.js test/vpcs.integration.test.js test/reserved-ips.test.js test/reserved-ips.integration.test.js test/domains.test.js test/domains.integration.test.js test/kube-secret.test.js test/kube-ui.test.js test/typography.test.js test/ui-regression.test.js",
+    "test:integration": "node --test test/cache.integration.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js test/lke.integration.test.js test/firewalls.integration.test.js test/vpcs.integration.test.js test/reserved-ips.integration.test.js test/domains.integration.test.js",
     "test:twofactor": "node --test test/twofactor.integration.test.js",
     "test:placementgroups": "node --test test/placementgroups.integration.test.js",
     "test:firewalls": "node --test test/firewalls.integration.test.js",
@@ -15,7 +15,9 @@
     "test:boot": "node --test test/boot.integration.test.js",
     "test:vpcs": "node --test test/vpcs-helpers.test.js test/vpcs.integration.test.js",
     "test:lke": "node --test test/lke-version.test.js test/lke.integration.test.js",
-    "test:kube": "node --test test/kube-secret.test.js test/kube-ui.test.js"
+    "test:kube": "node --test test/kube-secret.test.js test/kube-ui.test.js",
+    "test:reserved-ips": "node --test test/reserved-ips.test.js test/reserved-ips.integration.test.js",
+    "test:domains": "node --test test/domains.test.js test/domains.integration.test.js"
   },
   "engines": { "node": ">=18" }
 }

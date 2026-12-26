@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>释放 Reserved IP · Linode Console · LUMEN</title>
+  <meta name="theme-color" content="#eef3f0">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/lumen.css">
+  <link rel="stylesheet" href="assets/boot.css">
+  <link rel="stylesheet" href="assets/credentials.css">
+  <link rel="stylesheet" href="assets/placementgroups.css">
+  <link rel="stylesheet" href="assets/lke-console.css">
+  <link rel="stylesheet" href="assets/region-picker.css">
+  <link rel="stylesheet" href="nx.css">
+</head>
+<body class="nx-page">
+<header class="lum-topbar"><div class="lum-brand" title="回到概览"><span class="lum-logo"><svg viewbox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"></rect><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"></rect><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"></rect></svg></span><span class="lum-brand-word">Linode</span><span class="lum-brand-badge">CONSOLE</span></div><nav class="lum-nav"><button class="lum-nav-link">概览<!----><!----></button><div class="lum-nav-split"><button type="button" class="lum-nav-main">云主机<span class="lum-nav-count">28</span><!----></button><button type="button" class="lum-nav-caret" aria-label="展开云主机二级菜单" aria-haspopup="menu" aria-expanded="false"><span class="ico xs"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></button><!----></div><button class="lum-nav-link">Kubernetes<!----><!----></button><div class="lum-nav-drop"><button type="button" class="lum-nav-link lum-nav-group on" aria-haspopup="menu" aria-expanded="false">网络<span class="ico xs"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></button><!----></div><button class="lum-nav-link">块存储<!----><!----></button><button class="lum-nav-link">凭据<span class="lum-nav-count">0</span><!----></button><div class="lum-nav-drop"><button type="button" class="lum-nav-link lum-nav-group" aria-haspopup="menu" aria-expanded="false">费用<span class="ico xs"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></button><!----></div><div class="lum-nav-drop"><button type="button" class="lum-nav-link lum-nav-group" aria-haspopup="menu" aria-expanded="false">日志<span class="ico xs"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></button><!----></div></nav><span class="sp"></span><div class="lum-top-actions"><label class="search lum-search"><span class="ico s"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></span><input placeholder="搜索 IP、标签、Linode"><kbd>Ctrl K</kbd></label><button type="button" class="btn lum-ticketbtn" title="查看 Linode 支持工单"><span class="ico s"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.8H9.2L4 20V5.5z"></path><path d="M8.2 9.3h7.6M8.2 12.4h4.8"></path></svg></span>工单<!----></button><button class="btn lum-bootbtn" title="不用逐台配置，按开机模板快速创建主机"><span class="ico s"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L5 13.3h6.2L10.8 21.5 19 10.7h-6.2z"></path></svg></span>快速开机</button><button class="btn lum-addbtn"><span class="ico s"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></span>添加账号</button><div class="lum-me"><button class="lum-user-btn" title="账号菜单">A</button><!----></div></div></header>
+<main class="nx-main"><div class="nx-inner">
+  <div class="nx-head">
+    <div class="nx-headcopy">
+      <div class="nx-crumb"><i></i><span>LINODE</span><span class="slash">/</span><span class="cn">网络</span><span class="slash">/</span><span class="">Reserved IP</span><span class="slash">/</span><span class="">203.0.113.40</span></div>
+      <h1><span class="mono-title">203.0.113.40</span><span class="nx-copy" style="width:24px;height:24px"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg></span></span><span class="nx-pill ok"><i></i>已绑定 · Linode</span><span class="nx-pill outline">公网 IPv4</span></h1>
+      <p class="nx-headsub">Reserved IP <span class="sep"></span> 生产账号 <span class="sep"></span> Singapore 2 (sg-sin-2) <span class="sep"></span> 保留地址独立于资源生命周期</p>
+    </div>
+    <div class="nx-headright">
+      <div class="nx-sync"><i></i> 已同步 · 22:18:04</div>
+      <div class="nx-headactions">
+        <button class="nx-icbtn" title="刷新"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-3.2L4 9M4 5v4h4M4 13a8 8 0 0 0 14.7 3.2L20 15M20 19v-4h-4"/></svg></span></button>
+        <button class="btn d"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span> 释放</button>
+        <button class="btn p"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7.2 6H13a2.8 2.8 0 0 1 0 5.6h-2a2.8 2.8 0 0 0 0 5.6h5.8"/></svg></span> 改绑到 Linode</button>
+      </div>
+    </div>
+  </div>
+  <div class="nx-detailgrid">
+    <div class="nx-detailleft">
+      <div class="nx-card nx-card-pad">
+        <div class="nx-card-hd">
+          <div><h2 class="nx-card-title"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7.2 6H13a2.8 2.8 0 0 1 0 5.6h-2a2.8 2.8 0 0 0 0 5.6h5.8"/></svg></span> 当前绑定</h2><p class="nx-card-desc">该地址现在是 web-prod-01 的固定公网入口，可以在同区域内改绑到其他 Linode。</p></div>
+          <span class="nx-pill ok"><i></i>已绑定</span>
+        </div>
+        <div class="nx-topology">
+          <div class="nx-topo-addr"><b>203.0.113.40</b><small>RESERVED IPv4</small></div>
+          <div class="nx-topo-arrow"><i></i><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="nx-topo-target"><span class="nx-entityico"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.6"/><rect x="3" y="13" width="18" height="7" rx="1.6"/><circle cx="7" cy="7.5" r=".9" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r=".9" fill="currentColor" stroke="none"/></svg></span></span><span class="nx-entitycopy"><b>web-prod-01</b><small>Linode · #48219371 · sg-sin-2</small></span></div>
+          <div class="nx-topo-actions"><button class="btn"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></span> 查看主机</button><button class="btn p"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7.2 6H13a2.8 2.8 0 0 1 0 5.6h-2a2.8 2.8 0 0 0 0 5.6h5.8"/></svg></span> 改绑</button></div>
+        </div>
+        <div class="nx-sectionnote"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span> <span><b>改绑会立即生效：</b>web-prod-01 将失去 203.0.113.40，新 Linode 必须位于 sg-sin-2；请先对齐 DNS、防火墙白名单与健康检查。</span></div>
+      </div>
+
+      <div class="nx-card nx-card-pad">
+        <div class="nx-card-hd">
+          <div><h2 class="nx-card-title"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l2.6 2.5L16.2 9"/></svg></span> 反向 DNS (RDNS)</h2><p class="nx-card-desc">给公网 IPv4 配置 PTR 记录；与标签分开保存，互不影响。</p></div>
+          <span class="nx-pill ok"><i></i>可编辑</span>
+        </div>
+        <div class="nx-rdnsbox">
+          <div class="nx-input focus"><input value="web.example.org"><span class="caret"></span></div>
+          <button class="btn p">保存 RDNS</button>
+        </div>
+        <div class="nx-hint">保存后立即更新反向解析；清空并保存会恢复 Linode 默认 RDNS（<span class="nx-rdns none" style="display:inline;font-size:9.6px">ip.linodeusercontent.com</span>）。未绑定、NodeBalancer 或 NAT Gateway 绑定地址不可编辑 RDNS。</div>
+      </div>
+
+      <div class="nx-card nx-card-pad">
+        <div class="nx-card-hd">
+          <div><h2 class="nx-card-title"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.3V4.5h7.8l9.2 9.2-7.8 7.8-9.2-9.2z"/><circle cx="7.7" cy="8.7" r="1.2" fill="currentColor" stroke="none"/></svg></span> 标签</h2><p class="nx-card-desc">用标签标记用途、环境或负责人；标签不参与路由，只用于检索和列表分组。</p></div>
+          <button class="btn sm"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span> 保存标签</button>
+        </div>
+        <div class="nx-tagbox" style="margin-top:8px">
+          <span class="nx-tag">web <i>×</i></span><span class="nx-tag">frontend <i>×</i></span><span class="nx-tag add"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span> 添加标签</span>
+        </div>
+        <div class="nx-hint">保存时整组替换当前标签；不会影响绑定对象、区域或 RDNS。</div>
+      </div>
+
+      <div class="nx-card nx-card-pad">
+        <div class="nx-card-hd">
+          <div><h2 class="nx-card-title"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7.2 6H13a2.8 2.8 0 0 1 0 5.6h-2a2.8 2.8 0 0 0 0 5.6h5.8"/></svg></span> 生命周期</h2><p class="nx-card-desc">地址归账号所有，不跟随 Linode 的创建或删除而自动消失。</p></div>
+          <span class="nx-pill outline"><i></i>当前：已绑定</span>
+        </div>
+        <div class="nx-life">
+          <div class="nx-lifestep done"><span class="stepno"><span class="ico xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><b>保留地址</b><p>从地域公网池保留 IPv4；未绑定也按小时计费。</p></div>
+          <div class="nx-lifestep current"><span class="stepno">02</span><b>分配 / 改绑</b><p>绑定到同区域 Linode；旧主机立即失去该地址。</p></div>
+          <div class="nx-lifestep"><span class="stepno">03</span><b>资源变化</b><p>删除 Linode 不会释放地址；会回到未绑定并继续保留。</p></div>
+          <div class="nx-lifestep"><span class="stepno">04</span><b>释放</b><p>停止计费并取消保留；已绑定时转为临时 IP，未绑定时立即回池。</p></div>
+        </div>
+        <div class="nx-life-note"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span> <span>NodeBalancer 需在创建时选择 Reserved IP；NAT Gateway 在其自身地址流程中附加地址；本页只支持 Linode 的分配与改绑。当前地址绑定到 Linode，因此可改绑。</span></div>
+      </div>
+    </div>
+
+    <aside class="nx-detailrail">
+      <div class="nx-card nx-railbox">
+        <div class="nx-railtitle"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span> 地址属性</div>
+        <div class="nx-kv">
+          <div class="nx-kvrow"><span class="k">区域</span><span class="v">Singapore 2 <small>sg-sin-2</small></span></div>
+          <div class="nx-kvrow"><span class="k">网关</span><span class="v mono">203.0.113.1</span></div>
+          <div class="nx-kvrow"><span class="k">子网掩码</span><span class="v mono">255.255.255.0 <small>/24</small></span></div>
+          <div class="nx-kvrow"><span class="k">类型</span><span class="v">公网 IPv4 <small>public · reserved</small></span></div>
+          <div class="nx-kvrow"><span class="k">所属账号</span><span class="v">生产账号 <small>prod-admin@example.com</small></span></div>
+          <div class="nx-kvrow"><span class="k">当前绑定</span><span class="v">web-prod-01 <small>Linode · #48219371</small></span></div>
+          <div class="nx-kvrow"><span class="k">保留状态</span><span class="v"><span class="nx-pill ok" style="height:19px;font-size:8.6px"><i></i>Reserved</span></span></div>
+        </div>
+      </div>
+
+      <div class="nx-card nx-railbox">
+        <div class="nx-railtitle"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h.02"/></svg></span> 计费</div>
+        <div class="nx-bill"><b>$0.0068</b><span>/ 小时 · 按地址计费</span></div>
+        <div class="nx-billline"><span>估算月费（730h）</span><b>≈ $4.96</b></div>
+        <div class="nx-billline"><span>已绑定是否影响计费</span><b>否，始终计费</b></div>
+        <div class="nx-billline"><span>释放后</span><b>立即停止计费</b></div>
+      </div>
+
+      <div class="nx-card nx-railbox danger">
+        <div class="nx-railtitle"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span> 释放地址</div>
+        <p>释放后立即停止计费并取消保留。已绑定 Linode 时地址会转为临时 IP，仍保留在主机上；之后删除该主机时会被回收。</p>
+        <button class="btn d" style="width:100%;justify-content:center"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span> 释放 Reserved IP</button>
+      </div>
+    </aside>
+  </div>
+</div></main>
+<div class="nx-backdrop">
+  <div class="nx-modal nx-danger">
+    <div class="nx-modal-hd">
+      <span class="nx-modal-ic red"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span></span>
+      <div class="nx-modal-hcopy">
+        <div class="nx-modal-eyebrow"><i></i> DESTRUCTIVE ACTION / UNRESERVE</div>
+        <h2>释放 203.0.113.40？</h2>
+        <p>释放会取消保留并立即停止计费。已绑定时地址转为临时 IP；取消保留后不可撤销。</p>
+      </div>
+      <span class="nx-modal-close"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span>
+    </div>
+    <div class="nx-danger-body">
+      <div class="nx-danger-ip"><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span> 203.0.113.40 <small>当前绑定 · web-prod-01</small></div>
+      <ul class="nx-danger-list">
+        <li><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span><span><b>立即停止计费</b>，但地址不再由账号保留；释放后无法找回原来的保留地址。</span></li>
+        <li><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span><span>当前绑定 Linode <b>web-prod-01</b>：地址不会从主机上移除，而是转为 <b>临时（ephemeral）IP</b>；之后删除该 Linode 时，地址会被回收，不再保留在账号中。</span></li>
+        <li><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span><span>不会删除 Linode，也不会影响其他 Reserved IP 或 DNS 记录；<b>只释放当前这一个地址</b>。</span></li>
+      </ul>
+      <div class="nx-danger-note">如果只是想换一台主机，请改用「改绑到 Linode」——保留地址所有权，同时切换入口。</div>
+      <div class="nx-confirmfield">
+        <label class="nx-label">输入要释放的地址以确认 <b>203.0.113.40</b></label>
+        <div class="nx-input"><input placeholder="203.0.113.40"></div>
+        <div class="nx-hint">需完整匹配地址（含点号）；匹配后释放按钮才会启用。</div>
+      </div>
+    </div>
+    <div class="nx-modal-ft">
+      <div class="ftnote"><b>不可撤销。</b>释放请求成功后，该地址会从 Reserved IP 列表消失。</div>
+      <button class="btn">取消</button>
+      <button class="btn d solid" disabled><span class="ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span> 释放 Reserved IP</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

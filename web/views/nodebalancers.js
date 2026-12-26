@@ -78,18 +78,18 @@ export default {
         <div v-if="detailLoading && !d.configs"><div v-for="i in 3" :key="i" class="skel" style="margin:14px 0"></div></div>
         <div v-else-if="d.configs && !d.configs.length" class="note b"><Icon name="info" size="s" />还没有端口配置。端口配置需要在 Linode Cloud Manager 中创建。</div>
         <div v-for="c in d.configs || []" :key="c.id" class="card">
-          <div class="ch"><b style="font-size:15.4px">:{{ c.port }}</b><span class="chip b">{{ c.protocol.toUpperCase() }}</span>
+          <div class="ch"><b style="font-size:var(--fs-body)">:{{ c.port }}</b><span class="chip b">{{ c.protocol.toUpperCase() }}</span>
             <span class="health" style="margin-left:6px"><i v-for="n in c.nodes" :key="n.id" :class="{ d: n.status === 'DOWN', n: !['UP', 'DOWN'].includes(n.status) }"></i></span>
             <span class="sp"></span><button class="btn sm ghost-b" :disabled="!writable" :title="writable ? '' : READONLY_TIP" @click="openAddNode(c)"><Icon name="plus" size="s" />添加节点</button></div>
           <div class="cm"><span>算法 <b>{{ ALGO[c.algorithm] || c.algorithm }}</b></span>·<span>会话保持 <b>{{ STICKY[c.stickiness] || c.stickiness }}</b></span>·<span>健康检查 <b>{{ CHECK[c.check] || c.check }}<template v-if="c.check_path"> · {{ c.check_path }}</template></b></span></div>
           <table v-if="c.nodes.length"><thead><tr><th>节点 / 地址</th><th>权重</th><th>模式</th><th>状态</th><th></th></tr></thead>
             <tbody><tr v-for="n in c.nodes" :key="n.id">
-              <td><b style="font-weight:600">{{ n.label }}</b><div class="mono" style="font-size:12.1px;color:var(--dim)">{{ n.address }}</div></td>
+              <td><b style="font-weight:600">{{ n.label }}</b><div class="mono" style="font-size:var(--fs-label);color:var(--dim)">{{ n.address }}</div></td>
               <td><span class="mono">{{ n.weight }}</span><span class="wbar"><i :style="{ width: (n.weight / 255 * 100) + '%' }"></i></span></td>
               <td><span class="chip" :class="{ o: n.mode === 'drain', r: n.mode === 'reject', v: n.mode === 'backup' }">{{ n.mode }}</span></td>
               <td><Pill :tone="nodeSt(n.status)[0]">{{ nodeSt(n.status)[1] }}</Pill></td>
               <td><button class="btn sm icon" style="border:0" :disabled="!writable" title="移除节点" @click="removeNode(c, n, $event)"><Icon name="x" size="s" /></button></td></tr></tbody></table>
-          <div v-else class="dim" style="padding:12px 14px;font-size:13.2px">这个端口还没有后端节点，流量无法转发。</div>
+          <div v-else class="dim" style="padding:12px 14px;font-size:var(--fs-body)">这个端口还没有后端节点，流量无法转发。</div>
         </div>
         <div v-for="w in downNodes" :key="w" class="note o" style="margin-bottom:8px"><Icon name="alert" size="s" /><span v-html="w"></span></div>
       </template>
@@ -101,7 +101,7 @@ export default {
           <Spark title="入流量" :points="d.stats.traffic?.in" color="#5d8ca8" :fmt="bps" />
           <Spark title="出流量" :points="d.stats.traffic?.out" color="#6c95af" :fmt="bps" />
         </template>
-        <div v-else class="dim" style="font-size:13.2px">暂无统计数据（新建的负载均衡需要等待一段时间）</div>
+        <div v-else class="dim" style="font-size:var(--fs-body)">暂无统计数据（新建的负载均衡需要等待一段时间）</div>
       </template>
 
       <template v-else>
@@ -111,7 +111,7 @@ export default {
         <div class="field"><label>连接限速 <span class="dim" style="font-weight:400">每个客户端 IP 每秒最多新建连接数，0 表示不限</span></label>
           <div style="width:180px"><Stepper v-model="settings.throttle" :min="0" :max="20" /></div></div>
         <button class="btn p" :disabled="!writable || !settingsDirty || !labelOk || settings.saving" @click="saveSettings"><span v-if="settings.saving" class="spin-ring"></span>保存设置</button>
-        <div class="danger-zone"><div style="flex:1"><b>删除负载均衡</b><div class="dim" style="font-size:13.2px">公网 IP 会被释放，后端主机不受影响</div></div>
+        <div class="danger-zone"><div style="flex:1"><b>删除负载均衡</b><div class="dim" style="font-size:var(--fs-body)">公网 IP 会被释放，后端主机不受影响</div></div>
           <button class="btn r" :disabled="!writable" @click="askDelete(d)"><Icon name="trash" size="s" />删除</button></div>
       </template>
     </div></div>
@@ -137,7 +137,7 @@ export default {
   </div>
   <div v-if="ipOk && nodeDlg.config" class="note b" style="margin-bottom:10px"><Icon name="info" size="s" />
     <span>将添加 <b class="mono" style="color:#173c2d">{{ nodeDlg.ip }}:{{ nodeDlg.port }}</b> 到 <b>:{{ nodeDlg.config.port }}</b>，添加后约 30 秒内会显示健康检查结果。</span></div>
-  <template #footer-left><span class="dim" style="font-size:13.2px">{{ nodeDlg.mode === 'drain' ? 'drain：只保持现有会话，不接收新连接' : nodeDlg.mode === 'backup' ? 'backup：其他节点都异常时才启用' : nodeDlg.mode === 'reject' ? 'reject：拒绝所有新连接' : 'accept：正常接收流量' }}</span></template>
+  <template #footer-left><span class="dim" style="font-size:var(--fs-body)">{{ nodeDlg.mode === 'drain' ? 'drain：只保持现有会话，不接收新连接' : nodeDlg.mode === 'backup' ? 'backup：其他节点都异常时才启用' : nodeDlg.mode === 'reject' ? 'reject：拒绝所有新连接' : 'accept：正常接收流量' }}</span></template>
   <template #footer><button class="btn" @click="nodeDlg.show = false">取消</button>
     <button class="btn p" :disabled="!ipOk || !nodeDlg.config || (nodeDlg.label && !nodeLabelOk) || nodeDlg.saving" @click="addNode"><span v-if="nodeDlg.saving" class="spin-ring"></span><Icon v-else name="check" size="s" />添加节点</button></template>
 </Modal>

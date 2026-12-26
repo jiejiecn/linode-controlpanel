@@ -31,9 +31,9 @@ export default {
 <div class="bar">
   <div class="seg"><button v-for="d in [7, 30, 90]" :key="d" :class="{ on: store.eventsDays === d }" @click="setDays(d)">最近 {{ d }} 天</button></div>
   <div class="seg"><button v-for="c in CATS" :key="c.key" :class="{ on: cat === c.key }" @click="cat = c.key">{{ c.label }}</button></div>
-  <span v-if="keyword" class="dim" style="font-size:13.2px">搜索「{{ keyword }}」· 匹配 {{ filtered.length }} 条</span>
+  <span v-if="keyword" class="dim" style="font-size:var(--fs-body)">搜索「{{ keyword }}」· 匹配 {{ filtered.length }} 条</span>
   <span class="sp"></span>
-  <span v-if="res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:13.2px"><span class="spin-ring"></span>同步中</span>
+  <span v-if="res.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-body)"><span class="spin-ring"></span>同步中</span>
   <span class="switch" :class="{ on: autoRefresh }" @click="autoRefresh = !autoRefresh"><i></i>每 60 秒自动刷新</span>
 </div>
 
@@ -61,22 +61,22 @@ export default {
   <div class="gh"><span class="av" style="background:linear-gradient(135deg,#5a8da8,#263d32)"><Icon name="activity" /></span>{{ day.label }}<span class="n">{{ day.items.length }}</span><span class="e">{{ day.sub }}</span></div>
   <div class="tw"><table class="evt"><thead><tr><th style="width:110px">时间</th><th v-if="!acc">账号</th><th>事件</th><th>对象</th><th>状态</th><th>操作人</th><th style="text-align:right">耗时</th></tr></thead>
     <tbody><tr v-for="e in day.items" :key="e.accountId + ':' + e.id">
-      <td><span class="mono" style="color:var(--text)" :title="e.full">{{ e.time }}</span><div class="mute" style="font-size:12.1px">{{ e.rel }}</div></td>
+      <td><span class="mono" style="color:var(--text)" :title="e.full">{{ e.time }}</span><div class="mute" style="font-size:var(--fs-label)">{{ e.rel }}</div></td>
       <td v-if="!acc"><a class="accl" @click="setAcc(e.accountId)"><i :style="{ background: accountColor(e.accountId) }"></i>{{ e.accountName }}</a></td>
       <td><div class="evn"><span class="eic" :class="e.cat?.key || 'other'"><Icon :name="e.cat?.icon || 'activity'" size="xs" /></span>
-        <div><b v-html="hl(e.name, keyword)"></b><div class="mono mute" style="font-size:12.1px">{{ e.action }}</div></div></div></td>
+        <div><b v-html="hl(e.name, keyword)"></b><div class="mono mute" style="font-size:var(--fs-label)">{{ e.action }}</div></div></div></td>
       <td><template v-if="e.entity"><span class="chip">{{ ENTITY[e.entity.type] || e.entity.type }}</span>
         <a v-if="e.link" style="margin-left:6px;font-weight:500" title="在资源列表中查看" @click="go(e)" v-html="hl(e.entity.label, keyword)"></a>
         <span v-else style="margin-left:6px" v-html="hl(e.entity.label || ('#' + e.entity.id), keyword)"></span>
-        <span v-if="e.gone" class="mute" style="font-size:12.1px;margin-left:4px">已不存在</span>
-        <div v-if="e.secondary" class="mute" style="font-size:12.1px">→ {{ ENTITY[e.secondary.type] || e.secondary.type }} {{ e.secondary.label }}</div></template>
+        <span v-if="e.gone" class="mute" style="font-size:var(--fs-label);margin-left:4px">已不存在</span>
+        <div v-if="e.secondary" class="mute" style="font-size:var(--fs-label)">→ {{ ENTITY[e.secondary.type] || e.secondary.type }} {{ e.secondary.label }}</div></template>
         <span v-else class="mute">-</span></td>
       <td><Pill :tone="(STATUS[e.status] || ['off'])[0]" :spin="e.status === 'started'">{{ (STATUS[e.status] || [0, e.status])[1] }}</Pill></td>
       <td><span v-html="hl(e.username || '系统', keyword)" :class="{ mute: !e.username }"></span></td>
       <td class="mono" style="text-align:right">{{ dur(e.duration) }}</td>
     </tr></tbody></table></div>
 </div>
-<div v-if="res.loaded && truncatedNote" class="dim" style="font-size:13.2px;text-align:center;margin-top:6px">{{ truncatedNote }}</div>`,
+<div v-if="res.loaded && truncatedNote" class="dim" style="font-size:var(--fs-body);text-align:center;margin-top:6px">{{ truncatedNote }}</div>`,
   setup(props) {
     const res = store.res.events;
     const acc = ref(localStorage.eventsAccount || null);

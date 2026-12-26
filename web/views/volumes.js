@@ -42,7 +42,7 @@ export default {
       <td><span class="mono" style="font-weight:600;color:var(--text)">{{ row.size }} GB</span></td>
       <td :class="{ dim: list.groupMode.value === 'region' }">{{ list.groupMode.value === 'region' ? row.accountName : regionName(row.region) }}</td>
       <td v-if="list.groupMode.value !== 'attach'"><span v-if="row.linode_id" v-html="hl(hostName(row), list.keyword.value)"></span><span v-else class="mute">未挂载</span></td>
-      <td><span class="mono" style="font-size:12.1px" :title="row.filesystem_path">…/{{ (row.filesystem_path || '').split('/').pop() }}</span> <span class="copy" title="复制设备路径" @click.stop="copyText(row.filesystem_path)"><Icon name="copy" size="xs" /></span></td>
+      <td><span class="mono" style="font-size:var(--fs-label)" :title="row.filesystem_path">…/{{ (row.filesystem_path || '').split('/').pop() }}</span> <span class="copy" title="复制设备路径" @click.stop="copyText(row.filesystem_path)"><Icon name="copy" size="xs" /></span></td>
       <td @click.stop><div style="display:flex;gap:6px">
         <button v-if="row.linode_id" class="btn sm" :disabled="busy(row)" :title="canWrite(row.accountId, 'volumes') ? '' : READONLY_TIP" @click="detach(row, $event)"><Icon name="unlink" size="s" />卸载</button>
         <button v-else class="btn sm ghost-b" :disabled="busy(row)" :title="canWrite(row.accountId, 'volumes') ? '' : READONLY_TIP" @click="openAttach(row)"><Icon name="link" size="s" />挂载</button>
@@ -61,7 +61,7 @@ export default {
       <h2>{{ d.label }}</h2><div class="m">{{ d.accountName }} · {{ regionName(d.region) }}</div>
       <div class="specs">
         <div><div class="l">容量</div><div class="v">{{ d.size }} GB</div></div>
-        <div><div class="l">挂载主机</div><div class="v" style="font-size:14.3px">{{ d.linode_id ? hostName(d) : '未挂载' }}</div></div>
+        <div><div class="l">挂载主机</div><div class="v" style="font-size:var(--fs-body)">{{ d.linode_id ? hostName(d) : '未挂载' }}</div></div>
         <div><div class="l">加密</div><div class="v">{{ d.encryption === 'enabled' ? '已启用' : '未启用' }}</div></div>
         <div><div class="l">硬件</div><div class="v">{{ (d.hardware_type || '-').toUpperCase() }}</div></div>
       </div>
@@ -94,20 +94,20 @@ echo "{{ d.filesystem_path }} /mnt/{{ d.label }} ext4 defaults,noatime,nofail 0 
 <Modal :show="attachDlg.show" title="挂载块存储" icon="link" :width="560" :sub="'选择要挂载 ' + (attachDlg.row?.label || '') + ' 的主机'" @close="attachDlg.show = false">
   <template v-if="attachDlg.row">
     <div class="subject"><span class="ico si" v-html="diskIcon"></span>
-      <div><b>{{ attachDlg.row.label }}</b><div class="dim" style="font-size:13.2px">{{ attachDlg.row.size }} GB · {{ regionName(attachDlg.row.region) }} · {{ attachDlg.row.accountName }}</div></div>
+      <div><b>{{ attachDlg.row.label }}</b><div class="dim" style="font-size:var(--fs-body)">{{ attachDlg.row.size }} GB · {{ regionName(attachDlg.row.region) }} · {{ attachDlg.row.accountName }}</div></div>
       <span class="sp"></span><Pill tone="off">未挂载</Pill></div>
     <div class="field"><label>目标主机 <span class="dim" style="font-weight:400">· {{ attachDlg.row.accountName }} / {{ regionName(attachDlg.row.region) }}</span></label>
       <div v-if="!candidates.length" class="note o"><Icon name="alert" size="s" />这个地域下没有同账号的主机，卷只能挂载到同账号、同地域的主机。</div>
       <div class="radio-cards">
         <div v-for="h in candidates" :key="h.id" class="rc" :class="{ on: attachDlg.linodeId === h.id, dis: !hostSelectable(h) }" @click="hostSelectable(h) && (attachDlg.linodeId = h.id)">
           <span class="r"></span>
-          <div style="min-width:0"><b style="font-weight:600">{{ h.label }}</b><div class="dim" style="font-size:13.2px">{{ hostSelectable(h) ? typeName(h.type) + ' · ' + (h.ipv4?.[0] || '') + ' · ' + volCount(h) : '主机状态正在变化，请稍后再试' }}</div></div>
+          <div style="min-width:0"><b style="font-weight:600">{{ h.label }}</b><div class="dim" style="font-size:var(--fs-body)">{{ hostSelectable(h) ? typeName(h.type) + ' · ' + (h.ipv4?.[0] || '') + ' · ' + volCount(h) : '主机状态正在变化，请稍后再试' }}</div></div>
           <span class="sp"></span><Pill :tone="(INST_STATUS[h.status] || ['off'])[0]" :spin="!hostSelectable(h)">{{ (INST_STATUS[h.status] || [0, h.status])[1] }}</Pill>
         </div>
       </div></div>
-    <div class="note o" style="margin-bottom:10px"><Icon name="info" size="s" /><span>挂载完成后，还需要在主机内执行 <b class="mono" style="color:#97502c">mount</b>。首次使用请先格式化（会清空数据）。设备路径：<span class="mono" style="color:#97502c;font-size:12.1px">{{ attachDlg.row.filesystem_path }}</span></span></div>
+    <div class="note o" style="margin-bottom:10px"><Icon name="info" size="s" /><span>挂载完成后，还需要在主机内执行 <b class="mono" style="color:#97502c">mount</b>。首次使用请先格式化（会清空数据）。设备路径：<span class="mono" style="color:#97502c;font-size:var(--fs-label)">{{ attachDlg.row.filesystem_path }}</span></span></div>
   </template>
-  <template #footer-left><span class="dim" style="font-size:13.2px;display:inline-flex;gap:5px;align-items:center"><Icon name="refresh" size="xs" />提交后自动查询进度，直到挂载完成</span></template>
+  <template #footer-left><span class="dim" style="font-size:var(--fs-body);display:inline-flex;gap:5px;align-items:center"><Icon name="refresh" size="xs" />提交后自动查询进度，直到挂载完成</span></template>
   <template #footer><button class="btn" @click="attachDlg.show = false">取消</button>
     <button class="btn p" :disabled="!attachDlg.linodeId" @click="doAttach"><Icon name="link" size="s" />{{ attachDlg.linodeId ? '挂载到 ' + linodeLabel(attachDlg.row.accountId, attachDlg.linodeId) : '挂载' }}</button></template>
 </Modal>

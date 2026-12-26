@@ -12,6 +12,8 @@ import LkeView from './views/lke.js';
 import ImagesView from './views/images.js';
 import VpcsView from './views/vpcs.js';
 import FirewallsView from './views/firewalls.js';
+import ReservedIpsView from './views/reserved-ips.js';
+import DomainsView from './views/domains.js';
 import PlacementGroupsView from './views/placementgroups.js';
 import MaintenanceView from './views/maintenance.js';
 import BillingView from './views/billing.js';
@@ -33,6 +35,8 @@ const TABS = [
   { name: 'credentials', label: '凭据', icon: 'key', section: '安全', noSearch: true, view: 'CredentialsView' },
   { name: 'vpcs', label: 'VPC', icon: 'network', section: '网络', placeholder: '搜索 VPC、子网、网段', view: 'VpcsView', detail: true },
   { name: 'firewalls', label: '防火墙', icon: 'shield', section: '网络', placeholder: '搜索防火墙、端口、IP、设备', view: 'FirewallsView', detail: true },
+  { name: 'reservedips', label: 'Reserved IP', icon: 'globe', section: '网络', placeholder: '搜索 IP、标签、Linode、域名', view: 'ReservedIpsView', detail: true },
+  { name: 'domains', label: '域名', icon: 'file', section: '网络', placeholder: '搜索域名、SOA 邮箱、标签', view: 'DomainsView', detail: true },
   { name: 'placementgroups', label: '置放群组', icon: 'grid', section: '计算', placeholder: '搜索置放群组、主机', view: 'PlacementGroupsView', detail: true },
   { name: 'events', label: '操作日志', icon: 'activity', section: '日志', placeholder: '搜索事件、对象、操作人', view: 'EventsView' },
   { name: 'maintenance', label: '维护日志', icon: 'wrench', section: '日志', placeholder: '搜索主机、类型、说明', view: 'MaintenanceView' },
@@ -51,6 +55,8 @@ const SUBS = {
   credentials: '集中管理 SSH 公钥与 HTTPS 证书，创建主机和负载均衡时直接引用',
   vpcs: '跨地域虚拟私有网络与子网',
   firewalls: '统一管理云端防火墙规则与设备绑定',
+  reservedips: '管理独立的公网 IPv4 入口，与 Linode / NodeBalancer 生命周期解耦',
+  domains: '管理 Linode DNS Manager 权威域名、解析记录与区域文件',
   placementgroups: '通过亲和 / 反亲和策略控制实例的宿主机分布',
   events: '回看跨账号的每一次电源、网络与存储操作',
   maintenance: '查看平台维护计划与主机影响范围',
@@ -69,6 +75,8 @@ const TAB_DEPS = {
   images: ['images', 'instances'],
   vpcs: ['vpcs', 'instances', 'nodebalancers'],
   firewalls: ['firewalls', 'instances', 'nodebalancers'],
+  reservedips: ['reservedips', 'instances'],
+  domains: ['domains'],
   placementgroups: ['placementgroups', 'instances'],
   events: ['events'],
   maintenance: ['maintenance', 'instances'],
@@ -84,7 +92,7 @@ const NAV = [
   { type: 'tab', name: 'overview' },
   { type: 'split', key: 'compute', name: 'instances', label: '云主机', en: 'COMPUTE', items: ['boot', 'images', 'placementgroups'] },
   { type: 'tab', name: 'lke' },
-  { type: 'group', key: 'network', label: '网络', en: 'NETWORK', items: ['nodebalancers', 'vpcs', 'firewalls'] },
+  { type: 'group', key: 'network', label: '网络', en: 'NETWORK', items: ['nodebalancers', 'vpcs', 'firewalls', 'reservedips', 'domains'] },
   { type: 'tab', name: 'volumes' },
   { type: 'tab', name: 'credentials' },
   { type: 'group', key: 'cost', label: '费用', en: 'COST', items: ['billing', 'transfer'] },
@@ -93,7 +101,7 @@ const NAV = [
 const HEALTH_TIP = { ok: '正常', warn: '部分权限或部分资源加载失败', err: 'Token 已失效', idle: '尚未加载' };
 
 const App = {
-  components: { Icon, Toasts, PopConfirm, AccountsDialog, PasswordDialog, OverviewView, InstancesView, BootView, NodeBalancersView, VolumesView, EventsView, LkeView, ImagesView, VpcsView, FirewallsView, PlacementGroupsView, MaintenanceView, BillingView, TransferView, TicketsView, CredentialsView, CredentialDialog },
+  components: { Icon, Toasts, PopConfirm, AccountsDialog, PasswordDialog, OverviewView, InstancesView, BootView, NodeBalancersView, VolumesView, EventsView, LkeView, ImagesView, VpcsView, FirewallsView, ReservedIpsView, DomainsView, PlacementGroupsView, MaintenanceView, BillingView, TransferView, TicketsView, CredentialsView, CredentialDialog },
   template: `
 <header class="lum-topbar">
   <div class="lum-brand" @click="go('overview')" title="回到概览">
