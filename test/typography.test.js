@@ -43,3 +43,10 @@ test('no literal font sizes remain outside the central typography stylesheet', (
   }
   assert.deepEqual(violations, [], `发现未使用排版 Token 的字号：${violations.slice(0, 20).join(', ')}`);
 });
+
+test('body copy, table cells and primary form controls use the compact 12px base', () => {
+  const tokens = fs.readFileSync(path.join(web, tokenFile), 'utf8');
+  assert.match(tokens, /--fs-body:\s*0\.75rem;/);
+  assert.match(tokens, /--lh-body:\s*1\.5;/);
+  assert.match(tokens, /--fs-control:\s*var\(--fs-body\);/);
+});

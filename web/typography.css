@@ -16,9 +16,9 @@
   --lh-label: 1.5385;
   --fs-code: var(--fs-label);
   --lh-code: 1.6154;
-  /* 14px — body copy, table cells and primary form controls */
-  --fs-body: 0.875rem;
-  --lh-body: 1.5714;
+  /* 12px — compact base for body copy, table cells and primary form controls */
+  --fs-body: 0.75rem;
+  --lh-body: 1.5;
   --fs-control: var(--fs-body);
   --lh-control: var(--lh-body);
   /* 16–30px — headings, dialogs and data display */
