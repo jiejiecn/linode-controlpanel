@@ -57,3 +57,10 @@ test('cloning a disabled domain warns before and after the clone request', () =>
   assert.ok(source.includes("const cloneDisabled = made.status === 'disabled'"));
   assert.ok(source.includes("cloneDisabled ? 'warn' : 'success'"));
 });
+
+test('top module navigation uses short Host and LKE labels without changing page titles', () => {
+  const source = read('app.js');
+  assert.ok(source.includes("{ name: 'lke', label: 'Kubernetes', navLabel: 'LKE'"), 'LKE 顶部导航应使用独立短标签');
+  assert.ok(source.includes("{ type: 'split', key: 'compute', name: 'instances', label: '主机'"), '主机顶部入口应使用短标签');
+  assert.ok(source.includes('label: t.navLabel || t.label'), '导航渲染应优先使用 navLabel');
+});

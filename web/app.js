@@ -30,7 +30,7 @@ const TABS = [
   { name: 'boot', label: '开机模板', icon: 'bolt', section: '计算', noSearch: true, noCount: true, view: 'BootView' },
   { name: 'nodebalancers', label: '负载均衡', icon: 'lb', section: '网络', view: 'NodeBalancersView' },
   { name: 'volumes', label: '块存储', icon: 'disk', section: '存储', view: 'VolumesView' },
-  { name: 'lke', label: 'Kubernetes', icon: 'k8s', section: '计算', placeholder: '搜索集群、版本、节点池', view: 'LkeView', detail: true },
+  { name: 'lke', label: 'Kubernetes', navLabel: 'LKE', icon: 'k8s', section: '计算', placeholder: '搜索集群、版本、节点池', view: 'LkeView', detail: true },
   { name: 'images', label: '镜像', icon: 'image', section: '计算', placeholder: '搜索镜像名称、ID、描述', view: 'ImagesView' },
   { name: 'credentials', label: '凭据', icon: 'key', section: '安全', noSearch: true, view: 'CredentialsView' },
   { name: 'vpcs', label: 'VPC', icon: 'network', section: '网络', placeholder: '搜索 VPC、子网、网段', view: 'VpcsView', detail: true },
@@ -87,10 +87,10 @@ const TAB_DEPS = {
   boot: ['firewalls'],
 };
 // Topbar navigation: eight first-level entries; related pages live in four submenus.
-// `split` keeps 云主机 as a direct link while its caret opens the other compute pages.
+// `split` keeps 主机 as a direct link while its caret opens the other compute pages.
 const NAV = [
   { type: 'tab', name: 'overview' },
-  { type: 'split', key: 'compute', name: 'instances', label: '云主机', en: 'COMPUTE', items: ['boot', 'images', 'placementgroups'] },
+  { type: 'split', key: 'compute', name: 'instances', label: '主机', en: 'COMPUTE', items: ['boot', 'images', 'placementgroups'] },
   { type: 'tab', name: 'lke' },
   { type: 'group', key: 'network', label: '网络', en: 'NETWORK', items: ['nodebalancers', 'vpcs', 'firewalls', 'reservedips', 'domains'] },
   { type: 'tab', name: 'volumes' },
@@ -200,7 +200,7 @@ const App = {
     const navOrder = NAV.map(item => {
       if (item.type === 'tab') {
         const t = TABS.find(x => x.name === item.name);
-        return { ...item, label: t.label, noCount: !!t.noCount };
+        return { ...item, label: t.navLabel || t.label, noCount: !!t.noCount };
       }
       return { ...item, children: item.items.map(name => TABS.find(t => t.name === name)) };
     });
