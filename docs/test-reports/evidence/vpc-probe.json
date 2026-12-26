@@ -1,0 +1,131 @@
+{
+  "projectCapabilityProbe": [
+    {
+      "method": "POST",
+      "path": "/api/vpcs",
+      "status": 404,
+      "error": "Not found"
+    },
+    {
+      "method": "POST",
+      "path": "/api/accounts/1fcc21b2-054f-4f09-bf80-cce3e62770ef/vpcs",
+      "status": 404,
+      "error": "Not found"
+    },
+    {
+      "method": "GET",
+      "path": "/api/vpc-options?accountId=1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+      "status": 404,
+      "error": "Not found"
+    }
+  ],
+  "upstreamVpc": {
+    "id": 961245,
+    "label": "lumen-e2e-1226-vpc",
+    "description": "LUMEN E2E 1226 real integration fixtures",
+    "region": "sg-sin-2",
+    "ipv4": [
+      {
+        "range": "10.0.0.0/8"
+      },
+      {
+        "range": "172.16.0.0/12"
+      },
+      {
+        "range": "192.168.0.0/17"
+      }
+    ],
+    "subnets": [
+      {
+        "id": 1313274,
+        "label": "lumen-e2e-1226-net",
+        "ipv4": "10.42.0.0/24",
+        "linodes": [],
+        "databases": [],
+        "nodebalancers": [],
+        "created": "2026-12-26T07:04:08",
+        "updated": "2026-12-26T07:04:08"
+      }
+    ],
+    "created": "2026-12-26T07:04:08",
+    "updated": "2026-12-26T07:04:08"
+  },
+  "panelVpcList": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 961245,
+        "label": "lumen-e2e-1226-vpc",
+        "description": "LUMEN E2E 1226 real integration fixtures",
+        "region": "sg-sin-2",
+        "ipv4": [
+          {
+            "range": "10.0.0.0/8"
+          },
+          {
+            "range": "172.16.0.0/12"
+          },
+          {
+            "range": "192.168.0.0/17"
+          }
+        ],
+        "subnets": [
+          {
+            "id": 1313274,
+            "label": "lumen-e2e-1226-net",
+            "ipv4": "10.42.0.0/24",
+            "linodes": [],
+            "databases": [],
+            "nodebalancers": [],
+            "created": "2026-12-26T07:04:08",
+            "updated": "2026-12-26T07:04:08"
+          }
+        ],
+        "created": "2026-12-26T07:04:08",
+        "updated": "2026-12-26T07:04:08",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ]
+  },
+  "panelVpcDetail": {
+    "id": 961245,
+    "label": "lumen-e2e-1226-vpc",
+    "description": "LUMEN E2E 1226 real integration fixtures",
+    "region": "sg-sin-2",
+    "ipv4": [
+      {
+        "range": "10.0.0.0/8"
+      },
+      {
+        "range": "172.16.0.0/12"
+      },
+      {
+        "range": "192.168.0.0/17"
+      }
+    ],
+    "subnets": [
+      {
+        "id": 1313274,
+        "label": "lumen-e2e-1226-net",
+        "ipv4": "10.42.0.0/24",
+        "linodes": [],
+        "databases": [],
+        "nodebalancers": [],
+        "created": "2026-12-26T07:04:08",
+        "updated": "2026-12-26T07:04:08"
+      }
+    ],
+    "created": "2026-12-26T07:04:08",
+    "updated": "2026-12-26T07:04:08",
+    "ips": [],
+    "ipsError": null,
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "accountName": "Lumen E2E 1226"
+  }
+}

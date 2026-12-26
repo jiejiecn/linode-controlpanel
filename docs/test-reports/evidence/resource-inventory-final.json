@@ -1,0 +1,532 @@
+{
+  "generatedAt": "2026-12-26T07:28:00.102Z",
+  "instances": [
+    {
+      "id": 114853786,
+      "label": "lke791334-1124289-gvnfs",
+      "status": "running",
+      "type": "g6-standard-2",
+      "region": "sg-sin-2",
+      "ipv4": [
+        "172.237.71.134",
+        "192.168.132.188"
+      ],
+      "ipv6": "2600:3c15::2000:53ff:fe3a:d66b/128",
+      "tags": [],
+      "image": "linode/debian13-kube-v1.37.1",
+      "specs": {
+        "disk": 81920,
+        "memory": 4096,
+        "vcpus": 2,
+        "gpus": 0,
+        "transfer": 4000,
+        "accelerated_devices": 0
+      }
+    },
+    {
+      "id": 114853875,
+      "label": "lumen-e2e-1226-rp",
+      "status": "running",
+      "type": "g6-nanode-1",
+      "region": "sg-sin-2",
+      "ipv4": [
+        "172.236.143.26"
+      ],
+      "ipv6": "2600:3c15::2000:9fff:fe4c:df3f/128",
+      "tags": [
+        "e2e:lumen-1226",
+        "managed:lumen",
+        "role:reverse-proxy"
+      ],
+      "image": "linode/debian12",
+      "specs": {
+        "disk": 25600,
+        "memory": 1024,
+        "vcpus": 1,
+        "gpus": 0,
+        "transfer": 1000,
+        "accelerated_devices": 0
+      }
+    },
+    {
+      "id": 114854109,
+      "label": "lke791334-1124289-7mffj",
+      "status": "running",
+      "type": "g6-standard-2",
+      "region": "sg-sin-2",
+      "ipv4": [
+        "172.237.80.121",
+        "192.168.137.168"
+      ],
+      "ipv6": "2600:3c15::2000:dfff:feed:aa6a/128",
+      "tags": [],
+      "image": "linode/debian13-kube-v1.37.1",
+      "specs": {
+        "disk": 81920,
+        "memory": 4096,
+        "vcpus": 2,
+        "gpus": 0,
+        "transfer": 4000,
+        "accelerated_devices": 0
+      }
+    }
+  ],
+  "volumes": [
+    {
+      "id": 20032700,
+      "status": "active",
+      "label": "pvc-c77e1754651f42b2",
+      "created": "2026-12-26T07:14:21",
+      "updated": "2026-12-26T07:15:01",
+      "filesystem_path": "/dev/disk/by-id/scsi-0Linode_Volume_pvc-c77e1754651f42b2",
+      "size": 10,
+      "linode_id": 114854109,
+      "linode_label": "lke791334-1124289-7mffj",
+      "io_ready": true,
+      "region": "sg-sin-2",
+      "tags": [],
+      "hardware_type": "nvme",
+      "encryption": "disabled"
+    }
+  ],
+  "vpcs": [
+    {
+      "id": 961245,
+      "label": "lumen-e2e-1226-vpc",
+      "description": "LUMEN E2E 1226 real integration fixtures",
+      "region": "sg-sin-2",
+      "ipv4": [
+        {
+          "range": "10.0.0.0/8"
+        },
+        {
+          "range": "172.16.0.0/12"
+        },
+        {
+          "range": "192.168.0.0/17"
+        }
+      ],
+      "subnets": [
+        {
+          "id": 1313274,
+          "label": "lumen-e2e-1226-net",
+          "ipv4": "10.42.0.0/24",
+          "linodes": [
+            {
+              "id": 114853875,
+              "interfaces": [
+                {
+                  "id": 17227434,
+                  "config_id": 117879237,
+                  "active": true
+                }
+              ]
+            }
+          ],
+          "databases": [],
+          "nodebalancers": [
+            {
+              "id": 2808518,
+              "ipv4_range": "10.42.0.240/30"
+            }
+          ],
+          "created": "2026-12-26T07:04:08",
+          "updated": "2026-12-26T07:04:08"
+        }
+      ],
+      "created": "2026-12-26T07:04:08",
+      "updated": "2026-12-26T07:04:08"
+    }
+  ],
+  "firewalls": [
+    {
+      "id": 234414771,
+      "label": "lumen-e2e-1226-fw-edge",
+      "created": "2026-12-26T07:05:05",
+      "updated": "2026-12-26T07:05:31",
+      "status": "enabled",
+      "rules": {
+        "inbound": [
+          {
+            "protocol": "TCP",
+            "addresses": {
+              "ipv4": [
+                "203.0.113.82/32"
+              ]
+            },
+            "action": "ACCEPT",
+            "label": "ssh-tester-only",
+            "ports": "22",
+            "description": "Allow SSH only from E2E tester IP /32"
+          },
+          {
+            "protocol": "TCP",
+            "addresses": {
+              "ipv4": [
+                "0.0.0.0/0"
+              ]
+            },
+            "action": "ACCEPT",
+            "label": "http-public",
+            "ports": "80",
+            "description": "Allow public HTTP 80 for reverse proxy"
+          },
+          {
+            "protocol": "TCP",
+            "addresses": {
+              "ipv4": [
+                "0.0.0.0/0"
+              ]
+            },
+            "action": "ACCEPT",
+            "label": "https-public",
+            "ports": "443",
+            "description": "Allow public HTTPS 443 for reverse proxy"
+          }
+        ],
+        "inbound_policy": "DROP",
+        "outbound": [
+          {
+            "protocol": "TCP",
+            "addresses": {
+              "ipv4": [
+                "10.42.0.0/24"
+              ]
+            },
+            "action": "ACCEPT",
+            "label": "e2e-outbound-https",
+            "ports": "443",
+            "description": "Allow HTTPS to E2E subnet"
+          }
+        ],
+        "outbound_policy": "ACCEPT",
+        "version": 2,
+        "fingerprint": "7c55c5f1",
+        "effective_rule_count": 4
+      },
+      "tags": [
+        "e2e:lumen-1226",
+        "edge:e2e"
+      ],
+      "entities": [
+        {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp",
+          "url": "/v4/linode/instances/114853875",
+          "parent_entity": null
+        }
+      ]
+    }
+  ],
+  "nodebalancers": [
+    {
+      "id": 2808518,
+      "label": "lumen-e2e-1226-nb-edge",
+      "hostname": "172-236-138-206.ip.linodeusercontent.com",
+      "ipv4": "172.236.138.206",
+      "ipv6": "2600:3c15:1::acec:8ace",
+      "region": "sg-sin-2",
+      "type": "common",
+      "tags": [
+        "e2e:lumen-1226",
+        "owner:lumen-e2e",
+        "role:reverse-proxy"
+      ],
+      "created": "2026-12-26T07:11:26",
+      "updated": "2026-12-26T07:13:05",
+      "client_conn_throttle": 7,
+      "configs": [
+        {
+          "id": 4272788,
+          "port": 443,
+          "protocol": "https",
+          "ssl_commonname": "*.sslip.io",
+          "ssl_fingerprint": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+          "check": "http",
+          "check_path": "/healthz",
+          "nodes_status": {
+            "up": 1,
+            "down": 0
+          },
+          "nodes": [
+            {
+              "label": "rp-https",
+              "address": "10.42.0.2:80",
+              "status": "UP",
+              "mode": "accept",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": 4272789,
+          "port": 80,
+          "protocol": "http",
+          "ssl_commonname": "",
+          "ssl_fingerprint": "",
+          "check": "http",
+          "check_path": "/healthz",
+          "nodes_status": {
+            "up": 1,
+            "down": 0
+          },
+          "nodes": [
+            {
+              "label": "rp-http",
+              "address": "10.42.0.2:80",
+              "status": "UP",
+              "mode": "accept",
+              "weight": 100
+            }
+          ]
+        }
+      ],
+      "vpcs": [
+        {
+          "id": 228077,
+          "nodebalancer_id": 2808518,
+          "vpc_id": 961245,
+          "subnet_id": 1313274,
+          "ipv4_range": "10.42.0.240/30",
+          "purpose": "backend"
+        }
+      ]
+    },
+    {
+      "id": 2808530,
+      "label": "lke791334-bc58b9b5cf28",
+      "hostname": "172-237-88-186.ip.linodeusercontent.com",
+      "ipv4": "172.237.88.186",
+      "ipv6": "2600:3c15:1::aced:58ba",
+      "region": "sg-sin-2",
+      "type": "common",
+      "tags": [
+        "kubernetes"
+      ],
+      "created": "2026-12-26T07:14:01",
+      "updated": "2026-12-26T07:15:36",
+      "client_conn_throttle": 0,
+      "configs": [
+        {
+          "id": 4272806,
+          "port": 80,
+          "protocol": "http",
+          "ssl_commonname": "",
+          "ssl_fingerprint": "",
+          "check": "connection",
+          "check_path": "",
+          "nodes_status": {
+            "up": 2,
+            "down": 0
+          },
+          "nodes": [
+            {
+              "label": "lke791334-1124289-7mffj",
+              "address": "192.168.137.168:30238",
+              "status": "UP",
+              "mode": "accept",
+              "weight": 100
+            },
+            {
+              "label": "lke791334-1124289-gvnfs",
+              "address": "192.168.132.188:30238",
+              "status": "UP",
+              "mode": "accept",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": 4272816,
+          "port": 443,
+          "protocol": "https",
+          "ssl_commonname": "*.sslip.io",
+          "ssl_fingerprint": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+          "check": "connection",
+          "check_path": "",
+          "nodes_status": {
+            "up": 2,
+            "down": 0
+          },
+          "nodes": [
+            {
+              "label": "lke791334-1124289-gvnfs",
+              "address": "192.168.132.188:30264",
+              "status": "UP",
+              "mode": "accept",
+              "weight": 100
+            },
+            {
+              "label": "lke791334-1124289-7mffj",
+              "address": "192.168.137.168:30264",
+              "status": "UP",
+              "mode": "accept",
+              "weight": 100
+            }
+          ]
+        }
+      ],
+      "vpcs": []
+    }
+  ],
+  "lke": {
+    "clusters": [
+      {
+        "id": 791334,
+        "status": "ready",
+        "created": "2026-12-26T07:06:07",
+        "updated": "2026-12-26T07:06:07",
+        "label": "lumen-e2e-1226-lke",
+        "region": "sg-sin-2",
+        "k8s_version": "1.37",
+        "control_plane": {
+          "high_availability": false
+        },
+        "apl_enabled": false,
+        "tags": [
+          "e2e:lumen-1226",
+          "stage:tested",
+          "team:lumen"
+        ]
+      }
+    ],
+    "pools": [
+      {
+        "id": 1124289,
+        "type": "g6-standard-2",
+        "label": "",
+        "count": 2,
+        "nodes": [
+          {
+            "id": "1124289-7mffj",
+            "status": "ready",
+            "pool_id": 1124289,
+            "instance_id": 114854109
+          },
+          {
+            "id": "1124289-gvnfs",
+            "status": "ready",
+            "pool_id": 1124289,
+            "instance_id": 114853786
+          }
+        ],
+        "disks": [],
+        "autoscaler": {
+          "enabled": false,
+          "min": 1,
+          "max": 1
+        },
+        "labels": {},
+        "taints": [],
+        "tags": [],
+        "disk_encryption": "disabled"
+      }
+    ]
+  },
+  "k8s": {
+    "deployments": [
+      {
+        "name": "lumen-e2e-data-user",
+        "replicas": 1,
+        "ready": 1,
+        "available": 1,
+        "image": "nginx:1.27-alpine"
+      },
+      {
+        "name": "lumen-e2e-web",
+        "replicas": 1,
+        "ready": 1,
+        "available": 1,
+        "image": "nginx:1.27-alpine"
+      }
+    ],
+    "services": [
+      {
+        "name": "lumen-e2e-web-svc",
+        "type": "LoadBalancer",
+        "ports": [
+          {
+            "name": "http",
+            "protocol": "TCP",
+            "port": 80,
+            "targetPort": 80,
+            "nodePort": 30238
+          },
+          {
+            "name": "https",
+            "protocol": "TCP",
+            "port": 443,
+            "targetPort": 80,
+            "nodePort": 30264
+          }
+        ],
+        "external": [
+          {
+            "ip": "172.237.88.186",
+            "hostname": "172-237-88-186.ip.linodeusercontent.com",
+            "ipMode": "VIP"
+          }
+        ],
+        "annotations": {
+          "lumen.e2e/test": "lumen-e2e-1226",
+          "service.beta.kubernetes.io/linode-loadbalancer-default-protocol": "http",
+          "service.beta.kubernetes.io/linode-loadbalancer-port-443": "{\"protocol\":\"https\",\"tls-secret-name\":\"lumen-e2e-tls\"}"
+        }
+      }
+    ],
+    "pvc": [
+      {
+        "name": "lumen-e2e-data",
+        "phase": "Bound",
+        "capacity": {
+          "storage": "10Gi"
+        },
+        "volumeName": "pvc-c77e1754651f42b2",
+        "storageClassName": "linode-block-storage-retain",
+        "accessModes": [
+          "ReadWriteOnce"
+        ]
+      }
+    ],
+    "pv": [
+      {
+        "name": "pvc-c77e1754651f42b2",
+        "phase": "Bound",
+        "reclaim": "Retain",
+        "volumeHandle": "20032700-pvc-c77e1754651f42b2"
+      }
+    ]
+  },
+  "account": {
+    "balance": 0,
+    "balance_uninvoiced": 0.15,
+    "active_since": "2025-12-23T08:48:18"
+  },
+  "sshKeys": 0,
+  "invoiceCount": 6,
+  "typesUsed": [
+    {
+      "id": "g6-nanode-1",
+      "label": "Nanode 1GB",
+      "price": {
+        "hourly": 0.0075,
+        "monthly": 5
+      },
+      "vcpus": 1,
+      "memory": 1024,
+      "disk": 25600
+    },
+    {
+      "id": "g6-standard-2",
+      "label": "Linode 4GB",
+      "price": {
+        "hourly": 0.036,
+        "monthly": 24
+      },
+      "vcpus": 2,
+      "memory": 4096,
+      "disk": 81920
+    }
+  ]
+}

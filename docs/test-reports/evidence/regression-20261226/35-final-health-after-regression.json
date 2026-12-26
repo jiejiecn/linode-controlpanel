@@ -1,0 +1,76 @@
+{
+  "at": "2026-12-26T08:41:09.744Z",
+  "instances": [
+    {
+      "id": 114853786,
+      "label": "lke791334-1124289-gvnfs",
+      "status": "running"
+    },
+    {
+      "id": 114853875,
+      "label": "lumen-e2e-1226-rp",
+      "status": "running"
+    },
+    {
+      "id": 114854109,
+      "label": "lke791334-1124289-7mffj",
+      "status": "running"
+    }
+  ],
+  "nodebalancers": [
+    {
+      "id": 2808518,
+      "label": "lumen-e2e-1226-nb-edge",
+      "up": 2,
+      "down": 0,
+      "httpsFp": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8"
+    },
+    {
+      "id": 2808530,
+      "label": "lke791334-bc58b9b5cf28",
+      "up": 4,
+      "down": 0,
+      "httpsFp": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8"
+    },
+    {
+      "id": 2808745,
+      "label": "lumen-e2e-1226-nb-project",
+      "up": 2,
+      "down": 0,
+      "httpsFp": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8"
+    }
+  ],
+  "volumes": [
+    {
+      "id": 20032700,
+      "status": "active",
+      "linode_id": 114854109,
+      "size": 10
+    }
+  ],
+  "lke": {
+    "id": 791334,
+    "status": "ready",
+    "k8s_version": "1.37"
+  },
+  "k8s": {
+    "nodesReady": 2,
+    "nodesTotal": 2,
+    "webDeployment": 1,
+    "dataDeployment": 1
+  },
+  "account": {
+    "balance_uninvoiced": 0.3,
+    "balance": 0
+  },
+  "events": {
+    "count": 76,
+    "ticketSupportActions": 0
+  },
+  "tickets": {
+    "count": 8,
+    "statuses": [
+      "closed"
+    ]
+  }
+}

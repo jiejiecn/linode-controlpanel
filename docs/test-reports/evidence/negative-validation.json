@@ -1,0 +1,29 @@
+{
+  "duplicateFirewall": {
+    "status": 400,
+    "error": "该账号下已存在同名防火墙「lumen-e2e-1226-fw-edge」，请换一个名称"
+  },
+  "invalidFirewall": {
+    "status": 400,
+    "error": "入站规则第 1 条：端口必须在 1–65535 之间"
+  },
+  "duplicateLke": {
+    "status": 409,
+    "error": "该账号下已存在同名集群「lumen-e2e-1226-lke」，请更换名称"
+  },
+  "badLkePreflight": {
+    "status": 200,
+    "ok": false,
+    "errors": [
+      "请选择支持 Kubernetes 的可用地域",
+      "所选 Kubernetes 版本当前不可用",
+      "至少需要添加 1 个节点池"
+    ]
+  },
+  "counts": {
+    "firewalls": 1,
+    "clusters": 1,
+    "instances": 3,
+    "nodebalancers": 2
+  }
+}

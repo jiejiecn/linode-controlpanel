@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-26T07:30:01.431Z",
+  "expected": {
+    "file": "pki/leaf1.pem",
+    "subject": "C=SG, O=Lumen E2E Test, CN=*.sslip.io",
+    "sha1Fingerprint": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+    "serial": "313708FF0D89848B6E713328EE789293130DF277"
+  },
+  "hostNodeBalancer": {
+    "id": 2808518,
+    "ip": "172.236.138.206",
+    "hostname": "172-236-138-206.sslip.io",
+    "tlsVerify": "Verification: OK",
+    "tlsVersion": "TLSv1.3",
+    "servedFingerprint": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+    "servedSerial": "313708FF0D89848B6E713328EE789293130DF277"
+  },
+  "lkeServiceNodeBalancer": {
+    "id": 2808530,
+    "ip": "172.237.88.186",
+    "hostname": "172-237-88-186.sslip.io",
+    "tlsVerify": "Verification: OK",
+    "tlsVersion": "TLSv1.3",
+    "servedFingerprint": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+    "servedSerial": "313708FF0D89848B6E713328EE789293130DF277"
+  },
+  "conclusion": "Both NodeBalancers correctly served the uploaded leaf certificate and valid chain; HTTP/HTTPS traffic verified."
+}

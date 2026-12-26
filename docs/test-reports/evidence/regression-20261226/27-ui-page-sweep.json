@@ -1,0 +1,149 @@
+{
+  "at": "2026-12-26T08:37:36.523Z",
+  "pages": [
+    {
+      "name": "overview",
+      "ok": true,
+      "err": null,
+      "bodyLen": 886,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n资源\n/\n概览\n概览\n\n跨账号云资源总览、待付费用与支持工单状态\n\n更新于 00:26:12\n刷新\n账号\n1\n全部正常\nLumen E2E 1226\n云主机\n3 台\n3 运行中\n运行中 3\n其他 0",
+      "expected": "跨账号云资源总览",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "instances",
+      "ok": true,
+      "err": null,
+      "bodyLen": 629,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\nCtrl K\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n计算\n/\n云主机\n云主机\n\n管理 3 个账号下的云主机实例；查看规格、IP、流量与监控\n\n更新于 00:26:12\n刷新\n云主机\n3\nLumen E2E 1226 3\n运行中\n3\n10",
+      "expected": "管理 3 个账号下的云主机实例",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "lke-list",
+      "ok": true,
+      "err": null,
+      "bodyLen": 599,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\nCtrl K\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n计算\n/\nKUBERNETES\n/\nLKE CLUSTERS\nKubernetes 集群\n\n创建与管理 Linode Kubernetes Engine 集群；节点池、升级与控制平面访",
+      "expected": "Kubernetes 集群",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "lb-list",
+      "ok": true,
+      "err": null,
+      "bodyLen": 569,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\nCtrl K\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n网络\n/\n负载均衡\n负载均衡\n\n管理公网入口、监听端口与后端节点健康状态\n\n更新于 00:26:12\n刷新\n创建负载均衡\n负载均衡\n3\n普通 3\n高级 0\n后端节点健康\n6/8\n2 个",
+      "expected": "管理公网入口",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "vpc-list",
+      "ok": true,
+      "err": null,
+      "bodyLen": 743,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\nCtrl K\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n网络\n/\nVPC\nVPC\n\n跨地域虚拟私有网络与子网\n\n更新于 00:26:12\n刷新\n新建 VPC\nVPC\n2\n1 个地域\nLumen E2E 1226 2\n子网\n2\n1 个子网未接",
+      "expected": "跨地域虚拟私有网络与子网",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "firewall-list",
+      "ok": true,
+      "err": null,
+      "bodyLen": 456,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\nCtrl K\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n网络\n/\n防火墙\n防火墙\n\n统一管理云端防火墙规则与设备绑定\n\n更新于 00:26:12\n刷新\n新建防火墙\n防火墙\n1\n已启用 1\n已停用 0\n关联设备\n2\n云主机 2\n规则总数\n4\n",
+      "expected": "统一管理云端防火墙规则",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "volumes",
+      "ok": true,
+      "err": null,
+      "bodyLen": 429,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\nCtrl K\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n存储\n/\n块存储\n块存储\n\n管理块存储卷、挂载关系与容量\n\n更新于 00:26:12\n刷新\n卷总数\n1\nLumen E2E 1226 1\n已挂载\n1\n100%\n已挂载 1\n未挂载 0\n",
+      "expected": "块存储",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "credentials",
+      "ok": true,
+      "err": null,
+      "bodyLen": 930,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\n工单\n快速开机\n添加账号\nA\nSECURITY\n/\n凭据\n/\nCREDENTIAL CENTER\n凭据中心\n\n集中管理 SSH 公钥与 HTTPS 证书。创建云主机或负载均衡时直接引用，不再重复上传。\n\n私钥 AES-256-GCM 加密 · 不",
+      "expected": "凭据中心",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "billing-invoices",
+      "ok": true,
+      "err": null,
+      "bodyLen": 838,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n费用\n/\n历史账单\n历史账单\n\n按月查看各账号的账单金额、费用构成与环比变化\n\n更新于 00:26:12\n刷新\n近 12 个月合计\n$6,800\n2026-01 ~ 2026-12 账单\nLumen",
+      "expected": "历史账单",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "billing-transfer",
+      "ok": true,
+      "err": null,
+      "bodyLen": 538,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n费用\n/\n流量使用\n流量使用\n\n追踪各账号流量池使用、趋势与月底预测\n\n更新于 00:26:12\n刷新\n本月出站流量\n1 GB\n配额 1.91 TB · < 0.1%\n月底预计\n1 GB\n按本月日均",
+      "expected": "流量使用",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "events",
+      "ok": true,
+      "err": null,
+      "bodyLen": 8304,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\nCtrl K\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n日志\n/\n操作日志\n操作日志\n\n回看跨账号的每一次电源、网络与存储操作\n\n更新于 00:26:12\n刷新\n事件总数\n65\n最近 30 天\nLumen E2E 1226 65\n电源操作\n",
+      "expected": "操作日志",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    },
+    {
+      "name": "maintenance",
+      "ok": true,
+      "err": null,
+      "bodyLen": 293,
+      "head": "Linode\nCONSOLE\n概览\n云主机\n3\nKubernetes\n1\n网络\n块存储\n1\n凭据\n2\n费用\n日志\nCtrl K\n工单\n快速开机\n添加账号\nA\nLINODE\n/\n日志\n/\n维护日志\n维护日志\n\n查看平台维护计划与主机影响范围\n\n更新于 00:26:12\n刷新\n进行中\n0\n当前没有维护\n待执行\n0\n暂无计划\n已排期 0\n待安排 0\n已完成\n0\n已",
+      "expected": "维护日志",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "requestFailures": []
+    }
+  ]
+}

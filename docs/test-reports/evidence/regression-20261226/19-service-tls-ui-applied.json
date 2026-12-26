@@ -1,0 +1,173 @@
+{
+  "service": {
+    "kind": "Service",
+    "apiVersion": "v1",
+    "metadata": {
+      "name": "lumen-e2e-web-svc",
+      "namespace": "default",
+      "uid": "3ff51c3a-9657-42f2-8f6c-0006aa38e1c7",
+      "resourceVersion": "4588",
+      "creationTimestamp": "2026-12-26T07:14:00Z",
+      "labels": {
+        "app": "lumen-e2e-web"
+      },
+      "annotations": {
+        "lumen.e2e/test": "lumen-e2e-1226",
+        "service.beta.kubernetes.io/linode-loadbalancer-default-protocol": "http",
+        "service.beta.kubernetes.io/linode-loadbalancer-port-443": "{\"protocol\":\"https\",\"tls-secret-name\":\"lumen-e2e-tls-v2\"}"
+      },
+      "finalizers": [
+        "service.kubernetes.io/load-balancer-cleanup"
+      ],
+      "managedFields": [
+        {
+          "manager": "linode-cloud-controller-manager",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:14:01Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:metadata": {
+              "f:finalizers": {
+                ".": {},
+                "v:\"service.kubernetes.io/load-balancer-cleanup\"": {}
+              }
+            },
+            "f:status": {
+              "f:loadBalancer": {
+                "f:ingress": {}
+              }
+            }
+          },
+          "subresource": "status"
+        },
+        {
+          "manager": "unknown",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T08:31:32Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:metadata": {
+              "f:annotations": {
+                ".": {},
+                "f:lumen.e2e/test": {},
+                "f:service.beta.kubernetes.io/linode-loadbalancer-default-protocol": {},
+                "f:service.beta.kubernetes.io/linode-loadbalancer-port-443": {}
+              },
+              "f:labels": {
+                ".": {},
+                "f:app": {}
+              }
+            },
+            "f:spec": {
+              "f:allocateLoadBalancerNodePorts": {},
+              "f:externalTrafficPolicy": {},
+              "f:internalTrafficPolicy": {},
+              "f:ports": {
+                ".": {},
+                "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                  ".": {},
+                  "f:name": {},
+                  "f:port": {},
+                  "f:protocol": {},
+                  "f:targetPort": {}
+                },
+                "k:{\"port\":443,\"protocol\":\"TCP\"}": {
+                  ".": {},
+                  "f:name": {},
+                  "f:port": {},
+                  "f:protocol": {},
+                  "f:targetPort": {}
+                }
+              },
+              "f:selector": {},
+              "f:sessionAffinity": {},
+              "f:type": {}
+            }
+          }
+        }
+      ]
+    },
+    "spec": {
+      "ports": [
+        {
+          "name": "http",
+          "protocol": "TCP",
+          "port": 80,
+          "targetPort": 80,
+          "nodePort": 30238
+        },
+        {
+          "name": "https",
+          "protocol": "TCP",
+          "port": 443,
+          "targetPort": 80,
+          "nodePort": 30264
+        }
+      ],
+      "selector": {
+        "app": "lumen-e2e-web"
+      },
+      "clusterIP": "10.128.128.226",
+      "clusterIPs": [
+        "10.128.128.226"
+      ],
+      "type": "LoadBalancer",
+      "sessionAffinity": "None",
+      "externalTrafficPolicy": "Cluster",
+      "ipFamilies": [
+        "IPv4"
+      ],
+      "ipFamilyPolicy": "SingleStack",
+      "allocateLoadBalancerNodePorts": true,
+      "internalTrafficPolicy": "Cluster"
+    },
+    "status": {
+      "loadBalancer": {
+        "ingress": [
+          {
+            "ip": "172.237.88.186",
+            "hostname": "172-237-88-186.ip.linodeusercontent.com",
+            "ipMode": "VIP"
+          }
+        ]
+      }
+    }
+  },
+  "secret": {
+    "resource": {
+      "kind": "Secret",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "lumen-e2e-tls-v2",
+        "namespace": "default",
+        "uid": "6144ab55-bb3a-4757-829f-20e8dee19215",
+        "resourceVersion": "4587",
+        "creationTimestamp": "2026-12-26T08:31:31Z",
+        "managedFields": [
+          {
+            "manager": "unknown",
+            "operation": "Update",
+            "apiVersion": "v1",
+            "time": "2026-12-26T08:31:31Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {
+                ".": {},
+                "f:tls.crt": {},
+                "f:tls.key": {}
+              },
+              "f:type": {}
+            }
+          }
+        ]
+      },
+      "type": "kubernetes.io/tls",
+      "dataKeys": [
+        "tls.crt",
+        "tls.key"
+      ]
+    }
+  }
+}

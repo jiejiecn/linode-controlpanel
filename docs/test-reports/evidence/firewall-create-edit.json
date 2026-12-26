@@ -1,0 +1,117 @@
+{
+  "firewall": {
+    "id": 234414771,
+    "label": "lumen-e2e-1226-fw",
+    "created": "2026-12-26T07:05:05",
+    "updated": "2026-12-26T07:05:06",
+    "status": "enabled",
+    "rules": {
+      "inbound": [
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "203.0.113.82/32"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "ssh-tester-only",
+          "ports": "22",
+          "description": "Allow SSH only from E2E tester IP /32"
+        },
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "0.0.0.0/0"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "http-public",
+          "ports": "80",
+          "description": "Allow public HTTP 80 for reverse proxy"
+        },
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "0.0.0.0/0"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "https-public",
+          "ports": "443",
+          "description": "Allow public HTTPS 443 for reverse proxy"
+        }
+      ],
+      "inbound_policy": "DROP",
+      "outbound": [],
+      "outbound_policy": "ACCEPT",
+      "version": 1,
+      "fingerprint": "2addeafe",
+      "effective_rule_count": 3
+    },
+    "tags": [
+      "e2e:lumen-1226"
+    ],
+    "entities": []
+  },
+  "afterMetadataEdit": {
+    "id": 234414771,
+    "label": "lumen-e2e-1226-fw-edge",
+    "created": "2026-12-26T07:05:05",
+    "updated": "2026-12-26T07:05:22",
+    "status": "enabled",
+    "rules": {
+      "inbound": [
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "203.0.113.82/32"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "ssh-tester-only",
+          "ports": "22",
+          "description": "Allow SSH only from E2E tester IP /32"
+        },
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "0.0.0.0/0"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "http-public",
+          "ports": "80",
+          "description": "Allow public HTTP 80 for reverse proxy"
+        },
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "0.0.0.0/0"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "https-public",
+          "ports": "443",
+          "description": "Allow public HTTPS 443 for reverse proxy"
+        }
+      ],
+      "inbound_policy": "DROP",
+      "outbound": [],
+      "outbound_policy": "ACCEPT",
+      "version": 1,
+      "fingerprint": "2addeafe",
+      "effective_rule_count": 3
+    },
+    "tags": [
+      "e2e:lumen-1226",
+      "edge:e2e"
+    ],
+    "entities": []
+  }
+}

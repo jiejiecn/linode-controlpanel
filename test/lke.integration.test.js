@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'linode-lke-test-'));
-const MOCK_PORT = 19241, PORT = 18241;
+const MOCK_PORT = 19271, PORT = 18271;
 const base = `http://127.0.0.1:${PORT}`, mockBase = `http://127.0.0.1:${MOCK_PORT}`;
 const children = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -225,4 +225,31 @@ test('LKE lifecycle and Explorer BFF against real-shaped mock APIs', async t => 
   const events = await get('/kube/prod-account/312451/events');
   assert.ok(events.items.some(e => e.reason === 'FailedScheduling'));
   await request('PUT', '/kube/prod-account/312451/nodes/lke312451-501-4df617', { metadata: { name: 'lke312451-501-4df617' } }, 405);
+
+  // D-05/D-06: PVC creation through the BFF and deletion (previously 405) reach Kubernetes.
+  const smokePvc = {
+    apiVersion: 'v1', kind: 'PersistentVolumeClaim', metadata: { name: 'smoke-pvc', namespace: 'default' },
+    spec: { accessModes: ['ReadWriteOnce'], storageClassName: 'linode-block-storage-retain', resources: { requests: { storage: '5Gi' } } },
+  };
+  const madePvc = await request('POST', '/kube/prod-account/312451/pvc?namespace=default', smokePvc, 201);
+  assert.equal(madePvc.resource.metadata.name, 'smoke-pvc');
+  assert.equal(madePvc.resource.spec.storageClassName, 'linode-block-storage-retain');
+  const pvcAfterCreate = await get('/kube/prod-account/312451/pvc');
+  assert.ok(pvcAfterCreate.items.some(x => x.metadata.name === 'smoke-pvc'));
+  await request('DELETE', '/kube/prod-account/312451/pvc/default/smoke-pvc');
+  await request('GET', '/kube/prod-account/312451/pvc/default/smoke-pvc', undefined, 404);
+  const pvcAfterDelete = await get('/kube/prod-account/312451/pvc');
+  assert.equal(pvcAfterDelete.items.some(x => x.metadata.name === 'smoke-pvc'), false);
+
+  // A malformed TLS Secret request fails cleanly at the credential boundary and
+  // never writes a Secret or leaks key material.
+  const badTls = await fetch(base + '/api/kube/prod-account/312451/tls-secrets?namespace=default', {
+    method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'bad-tls', certificateId: 'does-not-exist' }),
+  });
+  assert.equal(badTls.status, 400);
+  const badTlsJson = await badTls.json();
+  assert.match(badTlsJson.error, /证书/);
+  const secretsAfter = await get('/kube/prod-account/312451/secrets');
+  assert.equal(secretsAfter.items.some(s => s.metadata.name === 'bad-tls'), false);
+  assert.equal(JSON.stringify(secretsAfter).includes('PRIVATE KEY'), false);
 });

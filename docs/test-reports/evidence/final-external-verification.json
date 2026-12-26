@@ -1,0 +1,86 @@
+{
+  "at": "2026-12-26T07:28:14.313Z",
+  "ssh": {
+    "ok": true,
+    "output": "SSH_OK\nroot\n1\n1\ncloud_init_exit=0\nactive\nactive\nssh_exit=0"
+  },
+  "authKeyLinePrefix": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlgcifd1EEWZffkm0h1//WdCC369f9Y7CLX0/nljFA3 lumen-e2e-1226",
+  "https": {
+    "ok": true,
+    "status": "200",
+    "headers": [
+      "server: nginx/1.22.1",
+      "content-type: application/json",
+      "content-length: 353",
+      "x-e2e-backend: lumen-e2e-echo",
+      "cache-control: no-store"
+    ],
+    "body": {
+      "backend": "host-echo",
+      "host": "172-236-138-206.sslip.io",
+      "marker": "lumen-e2e-1226",
+      "method": "GET",
+      "path": "/api/echo?phase=final",
+      "pid": 547,
+      "time": 1798270094,
+      "user_agent": "curl/8.13.0",
+      "x_e2e_marker": "final-https",
+      "x_request_id": "final-req-https",
+      "xff": "203.0.113.82, 10.42.0.240",
+      "xfh": "172-236-138-206.sslip.io",
+      "xfp": "https"
+    }
+  },
+  "http": {
+    "ok": true,
+    "status": "200",
+    "headers": [
+      "server: nginx/1.22.1",
+      "content-type: application/json",
+      "content-length: 320",
+      "x-e2e-backend: lumen-e2e-echo",
+      "cache-control: no-store"
+    ],
+    "body": {
+      "backend": "host-echo",
+      "host": "172.236.138.206",
+      "marker": "lumen-e2e-1226",
+      "method": "GET",
+      "path": "/api/echo?phase=final",
+      "pid": 547,
+      "time": 1798270094,
+      "user_agent": "curl/8.13.0",
+      "x_e2e_marker": "final-http",
+      "x_request_id": null,
+      "xff": "203.0.113.82, 10.42.0.240",
+      "xfh": "172.236.138.206",
+      "xfp": "http"
+    }
+  },
+  "lke": {
+    "http": "status=200 time=0.298288",
+    "https": "status=200 time=0.817713"
+  },
+  "tlsSummary": {
+    "nb": [
+      "openssl.exe : CONNECTION ESTABLISHED",
+      "+ CategoryInfo          : NotSpecified: (CONNECTION ESTABLISHED:String) [], RemoteException",
+      "Protocol version: TLSv1.3",
+      "Ciphersuite: TLS_AES_256_GCM_SHA384",
+      "Peer certificate: C=SG, O=Lumen E2E Test, CN=*.sslip.io",
+      "Verification: OK",
+      "DONE"
+    ],
+    "lke": [
+      "openssl.exe : CONNECTION ESTABLISHED",
+      "+ CategoryInfo          : NotSpecified: (CONNECTION ESTABLISHED:String) [], RemoteException",
+      "Protocol version: TLSv1.3",
+      "Ciphersuite: TLS_AES_256_GCM_SHA384",
+      "Peer certificate: C=SG, O=Lumen E2E Test, CN=*.sslip.io",
+      "Verification: OK",
+      "DONE"
+    ],
+    "nbOk": true,
+    "lkeOk": true
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "detailBefore": {
+    "id": 2808518,
+    "label": "lumen-e2e-1226-nb",
+    "region": "sg-sin-2",
+    "type": "common",
+    "backend_connectivity": "vpc",
+    "hostname": "172-236-138-206.ip.linodeusercontent.com",
+    "ipv4": "172.236.138.206",
+    "ipv6": "2600:3c15:1::acec:8ace",
+    "backend_ipv6_prefix": "2600:3c15:0:10:2a:dac6::/96",
+    "frontend_address_type": "public",
+    "frontend_vpc_subnet_id": null,
+    "created": "2026-12-26T07:11:26",
+    "updated": "2026-12-26T07:12:20",
+    "client_conn_throttle": 0,
+    "client_udp_sess_throttle": 0,
+    "lke_cluster": null,
+    "tags": [
+      "e2e:lumen-1226",
+      "owner:lumen-e2e",
+      "role:reverse-proxy"
+    ],
+    "transfer": {
+      "in": null,
+      "out": null,
+      "total": null
+    },
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "accountName": "Lumen E2E 1226",
+    "configs": [
+      {
+        "id": 4272788,
+        "port": 443,
+        "protocol": "https",
+        "algorithm": "roundrobin",
+        "stickiness": "none",
+        "check": "http",
+        "check_interval": 5,
+        "check_timeout": 3,
+        "check_attempts": 3,
+        "check_path": "/healthz",
+        "check_body": "",
+        "check_passive": true,
+        "proxy_protocol": "none",
+        "cipher_suite": "recommended",
+        "nodebalancer_id": 2808518,
+        "ssl_commonname": "*.sslip.io",
+        "ssl_fingerprint": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+        "ssl_cert": "<REDACTED>",
+        "ssl_key": "<REDACTED>",
+        "nodes_status": {
+          "up": 1,
+          "down": 0
+        },
+        "udp_check_port": 80,
+        "udp_session_timeout": 2,
+        "nodes": [
+          {
+            "id": 2185443562,
+            "address": "10.42.0.2:80",
+            "label": "rp-https",
+            "status": "UP",
+            "weight": 100,
+            "mode": "accept",
+            "config_id": 4272788,
+            "nodebalancer_id": 2808518,
+            "vpc_config_id": 228077
+          }
+        ]
+      },
+      {
+        "id": 4272789,
+        "port": 80,
+        "protocol": "http",
+        "algorithm": "roundrobin",
+        "stickiness": "none",
+        "check": "http",
+        "check_interval": 5,
+        "check_timeout": 3,
+        "check_attempts": 3,
+        "check_path": "/healthz",
+        "check_body": "",
+        "check_passive": true,
+        "proxy_protocol": "none",
+        "cipher_suite": "recommended",
+        "nodebalancer_id": 2808518,
+        "ssl_commonname": "",
+        "ssl_fingerprint": "",
+        "ssl_cert": null,
+        "ssl_key": null,
+        "nodes_status": {
+          "up": 1,
+          "down": 0
+        },
+        "udp_check_port": 80,
+        "udp_session_timeout": 2,
+        "nodes": [
+          {
+            "id": 2185443563,
+            "address": "10.42.0.2:80",
+            "label": "rp-http",
+            "status": "UP",
+            "weight": 100,
+            "mode": "accept",
+            "config_id": 4272789,
+            "nodebalancer_id": 2808518,
+            "vpc_config_id": 228077
+          }
+        ]
+      }
+    ],
+    "stats": null
+  },
+  "updateResponse": {
+    "id": 2808518,
+    "label": "lumen-e2e-1226-nb-edge",
+    "region": "sg-sin-2",
+    "type": "common",
+    "backend_connectivity": "vpc",
+    "hostname": "172-236-138-206.ip.linodeusercontent.com",
+    "ipv4": "172.236.138.206",
+    "ipv6": "2600:3c15:1::acec:8ace",
+    "backend_ipv6_prefix": "2600:3c15:0:10:2a:dac6::/96",
+    "frontend_address_type": "public",
+    "frontend_vpc_subnet_id": null,
+    "created": "2026-12-26T07:11:26",
+    "updated": "2026-12-26T07:12:20",
+    "client_conn_throttle": 7,
+    "client_udp_sess_throttle": 0,
+    "lke_cluster": null,
+    "tags": [
+      "e2e:lumen-1226",
+      "owner:lumen-e2e",
+      "role:reverse-proxy"
+    ],
+    "transfer": {
+      "in": null,
+      "out": null,
+      "total": null
+    }
+  },
+  "listAfter": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 2808518,
+        "label": "lumen-e2e-1226-nb-edge",
+        "region": "sg-sin-2",
+        "type": "common",
+        "backend_connectivity": "vpc",
+        "hostname": "172-236-138-206.ip.linodeusercontent.com",
+        "ipv4": "172.236.138.206",
+        "ipv6": "2600:3c15:1::acec:8ace",
+        "backend_ipv6_prefix": "2600:3c15:0:10:2a:dac6::/96",
+        "frontend_address_type": "public",
+        "frontend_vpc_subnet_id": null,
+        "created": "2026-12-26T07:11:26",
+        "updated": "2026-12-26T07:13:05",
+        "client_conn_throttle": 7,
+        "client_udp_sess_throttle": 0,
+        "lke_cluster": null,
+        "tags": [
+          "e2e:lumen-1226",
+          "owner:lumen-e2e",
+          "role:reverse-proxy"
+        ],
+        "transfer": {
+          "in": null,
+          "out": null,
+          "total": null
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226",
+        "ports": [
+          {
+            "id": 4272788,
+            "port": 443,
+            "protocol": "https",
+            "up": 1,
+            "down": 0
+          },
+          {
+            "id": 4272789,
+            "port": 80,
+            "protocol": "http",
+            "up": 1,
+            "down": 0
+          }
+        ]
+      }
+    ]
+  },
+  "upstreamAfter": {
+    "id": 2808518,
+    "label": "lumen-e2e-1226-nb-edge",
+    "region": "sg-sin-2",
+    "type": "common",
+    "backend_connectivity": "vpc",
+    "hostname": "172-236-138-206.ip.linodeusercontent.com",
+    "ipv4": "172.236.138.206",
+    "ipv6": "2600:3c15:1::acec:8ace",
+    "backend_ipv6_prefix": "2600:3c15:0:10:2a:dac6::/96",
+    "frontend_address_type": "public",
+    "frontend_vpc_subnet_id": null,
+    "created": "2026-12-26T07:11:26",
+    "updated": "2026-12-26T07:13:05",
+    "client_conn_throttle": 7,
+    "client_udp_sess_throttle": 0,
+    "lke_cluster": null,
+    "tags": [
+      "e2e:lumen-1226",
+      "owner:lumen-e2e",
+      "role:reverse-proxy"
+    ],
+    "transfer": {
+      "in": null,
+      "out": null,
+      "total": null
+    }
+  }
+}

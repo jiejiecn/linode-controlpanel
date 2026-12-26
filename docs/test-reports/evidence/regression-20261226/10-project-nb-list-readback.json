@@ -1,0 +1,42 @@
+{
+  "id": 2808745,
+  "label": "lumen-e2e-1226-nb-project",
+  "region": "sg-sin-2",
+  "type": "common",
+  "backend_connectivity": "vpc",
+  "hostname": "104-64-223-107.ip.linodeusercontent.com",
+  "ipv4": "104.64.223.107",
+  "ipv6": "2600:3c15:1::6840:df6b",
+  "backend_ipv6_prefix": "2600:3c15:0:10:2a:dba9::/96",
+  "frontend_address_type": "public",
+  "frontend_vpc_subnet_id": null,
+  "created": "2026-12-26T08:26:37",
+  "updated": "2026-12-26T08:26:37",
+  "client_conn_throttle": 0,
+  "client_udp_sess_throttle": 0,
+  "lke_cluster": null,
+  "tags": [],
+  "transfer": {
+    "in": null,
+    "out": null,
+    "total": null
+  },
+  "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+  "accountName": "Lumen E2E 1226",
+  "ports": [
+    {
+      "id": 4273143,
+      "port": 443,
+      "protocol": "https",
+      "up": 0,
+      "down": 1
+    },
+    {
+      "id": 4273144,
+      "port": 80,
+      "protocol": "http",
+      "up": 0,
+      "down": 1
+    }
+  ]
+}

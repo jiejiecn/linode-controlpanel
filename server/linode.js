@@ -197,9 +197,10 @@ export const slimEvent = e => ({
 });
 
 // ---------- OAuth scopes ----------
-// Keys we care about, as named in Linode OAuth scopes ("events" only needs read_only)
-// (VPCs and placement groups have no scope of their own in X-OAuth-Scopes, so they are not listed)
-export const SCOPE_KEYS = ['linodes', 'nodebalancers', 'volumes', 'events', 'lke', 'images', 'firewall', 'account'];
+// Keys we care about, as named in Linode OAuth scopes ("events" only needs read_only).
+// VPC has its own vpc:read_only / vpc:read_write scopes in the current API.
+// Placement groups still have no scope of their own in X-OAuth-Scopes.
+export const SCOPE_KEYS = ['linodes', 'nodebalancers', 'volumes', 'events', 'lke', 'images', 'firewall', 'account', 'vpc'];
 const LEVEL = { read_write: 2, read_only: 1, none: 0 };
 
 // Parse the X-OAuth-Scopes header ("*" or "linodes:read_write volumes:read_only ...")
@@ -304,4 +305,89 @@ export function summarizePools(pools = [], typeSpecs = {}) {
 export function nodeMatchesIps(address, ips = []) {
   const ip = String(address || '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '');
   return ips.some(x => String(x).split('/')[0] === ip);
+}
+
+// Normalize the response of GET /linode/instances/{id}/ips across API generations.
+// Current API (2026-12, v4.215.0) returns an object with public/private/vpc buckets;
+// older responses and existing fixtures used a flat array.  VPC addresses are the
+// private addresses used by NodeBalancer backends, so callers need them explicitly.
+export function normalizeInstanceIps(payload) {
+  const bare = value => String(value || '').split('/')[0] || null;
+  const out = { publicIPv4: null, vpcIPv4: null, legacyPrivateIPv4: null, vpcId: null, subnetId: null, ipv6: null };
+  if (Array.isArray(payload)) {
+    for (const ip of payload) {
+      if (!ip || ip.type !== 'ipv4') continue;
+      const address = bare(ip.address);
+      if (ip.public === true && !out.publicIPv4) out.publicIPv4 = address;
+      else if (ip.public === false && !out.legacyPrivateIPv4) out.legacyPrivateIPv4 = address;
+      // Some older fixtures included vpc metadata on flat entries.
+      if (ip.vpc_id != null && !out.vpcIPv4) { out.vpcIPv4 = address; out.vpcId = ip.vpc_id; out.subnetId = ip.subnet_id ?? null; }
+    }
+    return out;
+  }
+  if (!payload || typeof payload !== 'object') return out;
+  const v4 = payload.ipv4 || {};
+  out.publicIPv4 = bare(v4.public?.[0]?.address);
+  out.legacyPrivateIPv4 = bare(v4.private?.[0]?.address);
+  const vpcList = Array.isArray(v4.vpc) ? v4.vpc : [];
+  const vpc = vpcList.find(x => x && x.active) || vpcList[0] || null;
+  out.vpcIPv4 = bare(vpc?.address);
+  out.vpcId = vpc?.vpc_id ?? null;
+  out.subnetId = vpc?.subnet_id ?? null;
+  out.ipv6 = payload.ipv6?.slaac?.address || payload.ipv6?.global?.[0]?.address || null;
+  return out;
+}
+
+// IPv4 CIDR helpers for allocating NodeBalancer's free /30 inside a VPC subnet.
+export function ipv4ToInt(value) {
+  const parts = String(value || '').trim().split('.');
+  if (parts.length !== 4 || parts.some(p => !/^\d+$/.test(p) || Number(p) > 255)) return null;
+  return parts.reduce((n, p) => ((n << 8) + Number(p)) >>> 0, 0);
+}
+function intToIpv4(n) {
+  return [24, 16, 8, 0].map(shift => (Math.floor(n / 2 ** shift) % 256)).join('.');
+}
+export function parseIpv4Cidr(cidr) {
+  const m = String(cidr || '').trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);
+  if (!m) return null;
+  const prefix = Number(m[2]);
+  if (prefix < 0 || prefix > 32) return null;
+  const raw = ipv4ToInt(m[1]);
+  if (raw == null) return null;
+  const size = 2 ** (32 - prefix);
+  const base = Math.floor(raw / size) * size;
+  return { base, end: base + size - 1, prefix, size };
+}
+function cidrOverlaps(a, b) { return a.base <= b.end && b.base <= a.end; }
+
+// Pick an unused, 4-byte aligned /30 inside subnetCidr.  Skip the subnet's
+// network/broadcast blocks and every used range/address (hosts, gateways,
+// existing NodeBalancer backend ranges).  Returns "a.b.c.d/30" or null.
+export function findFreeSlash30(subnetCidr, usedRanges = [], usedAddresses = []) {
+  const subnet = parseIpv4Cidr(subnetCidr);
+  if (!subnet || subnet.size < 8) return null;
+  const blocked = [];
+  for (const r of usedRanges) {
+    const p = parseIpv4Cidr(r);
+    if (p) blocked.push(p);
+  }
+  for (const address of usedAddresses) {
+    const n = ipv4ToInt(String(address || '').replace(/\/\d+$/, ''));
+    if (n != null) blocked.push({ base: n, end: n });
+  }
+  const first = Math.ceil(subnet.base / 4) * 4;
+  const last = subnet.end - 3;
+  const total = Math.floor((last - first) / 4) + 1;
+  // The top of a large subnet is usually enough; fall back to the bottom for
+  // subnets that are heavily occupied near the end. Bound the scan on huge ranges.
+  const ordered = [];
+  for (let i = 0; i < Math.min(total, 4096); i++) ordered.push(last - i * 4);
+  if (total > 4096) for (let i = 0; i < Math.min(total, 1024); i++) ordered.push(first + i * 4);
+  for (const start of ordered) {
+    if (start <= subnet.base || start + 3 >= subnet.end) continue; // don't consume network/broadcast
+    const candidate = { base: start, end: start + 3 };
+    if (blocked.some(x => cidrOverlaps(candidate, x))) continue;
+    return `${intToIpv4(start)}/30`;
+  }
+  return null;
 }

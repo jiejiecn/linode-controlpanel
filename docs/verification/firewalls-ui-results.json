@@ -1,0 +1,48 @@
+{
+  "testedAt": "2026-12-26T06:21:44.000Z",
+  "viewport": "1600x1000",
+  "runner": "Chrome headless (CDP), local mock API + panel",
+  "mainFlowChecks": [
+    { "name": "login and firewall list load with the header create action", "passed": true },
+    { "name": "create CTA opens the firewall editor", "passed": true },
+    { "name": "name and two tags are accepted; rule modal adds 3 inbound rules (TCP 443 any, TCP 22 restricted, ICMP any)", "passed": true },
+    { "name": "rule editor shows protocol/ports/address chips and live preview", "passed": true },
+    { "name": "create summary reflects 3 inbound / 0 outbound / 0 rules risk", "passed": true },
+    { "name": "create succeeds and opens the new firewall detail with rule version v1", "passed": true, "detail": "checkout-edge #176000101; v1; hash 9fbd5c3b; 3 inbound rules" },
+    { "name": "edit from detail header prefills label, tags, status, policies and 4 directional rules", "passed": true },
+    { "name": "rename + new tag edge + new restricted TCP 9100 rule yields 3 pending changes", "passed": true, "detail": "name, tags, inbound rule" },
+    { "name": "edit save increments rule version once and refreshes detail to v2", "passed": true },
+    { "name": "adding public SSH rule opens the risk confirmation instead of saving immediately", "passed": true, "detail": "title: 确认开放公网 SSH？" },
+    { "name": "risk modal explains the SSH exposure and defaults focus/primary action to 返回修改", "passed": true },
+    { "name": "返回修改 closes the risk dialog and keeps all 5 rule rows in the draft", "passed": true },
+    { "name": "仍然保存 confirms the risk, saves v3 and the detail shows the SSH 对公网 risk chip", "passed": true, "detail": "5 inbound rules; final API version=3; tags=[prod,web,edge]" }
+  ],
+  "interactionChecks": [
+    { "name": "row pencil opens web-public editor", "passed": true },
+    { "name": "no-change editor disables save and shows 没有未保存的更改", "passed": true },
+    { "name": "ArrowDown on focused grip moves https below http and adds 入站规则顺序 to the diff", "passed": true },
+    { "name": "ArrowUp restores the original order and disables save again", "passed": true },
+    { "name": "deleting an existing rule marks it 保存后删除 and keeps the row until save", "passed": true },
+    { "name": "撤销 restores the pending-deleted rule", "passed": true },
+    { "name": "outbound tab shows its empty state, labels the modal 目标地址 and validates missing addresses inline", "passed": true },
+    { "name": "dirty back opens 放弃未保存的更改？; 继续编辑 keeps the draft; 放弃更改 closes the editor", "passed": true }
+  ],
+  "partialFlowChecks": [
+    { "name": "first save: metadata succeeds while the mocked rule hook rejects the rule write", "passed": true },
+    { "name": "partial banner: 基本信息已保存，但更新规则未保存", "passed": true },
+    { "name": "editor stays open with 5 draft rows and the CTA changes to 重试规则更新", "passed": true },
+    { "name": "after partial response the diff lists only the rule as pending (metadata no longer pending)", "passed": true },
+    { "name": "retry sends only the failed part and succeeds; list refreshes", "passed": true },
+    { "name": "final API record after retry is web-public-prod, version 8, 5 inbound rules, tags [web,prod]", "passed": true }
+  ],
+  "readonlyChecks": [
+    { "name": "with only a firewall:read_only account, the header create action is disabled with a reason", "passed": true, "detail": "没有具备防火墙（Firewalls）读写权限的账号，暂时无法新建防火墙" },
+    { "name": "every list row edit action is disabled with the read-only tooltip and does not open the editor", "passed": true },
+    { "name": "detail edit action is disabled with the read-only tooltip", "passed": true }
+  ],
+  "automatedTests": [
+    { "name": "test/firewalls.integration.test.js (helpers + HTTP integration + partial retry)", "passed": true, "detail": "2 tests; 0 failures" },
+    { "name": "default npm test suite including the new firewall test", "passed": true, "detail": "59 tests; 59 passed; 0 failed" }
+  ],
+  "consoleProblems": []
+}

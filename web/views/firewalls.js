@@ -1,17 +1,21 @@
-import { computed } from 'vue';
-import { store, fmtDate, rowKey, hl, useResourceList, accountColor, findItem, openDetail, closeDetail, isPrivateIp } from '../common.js';
+import { computed, reactive } from 'vue';
+import { store, fmtDate, rowKey, hl, useResourceList, accountColor, findItem, openDetail, closeDetail, isPrivateIp, canWrite, loadResource, toast } from '../common.js';
 import { Icon, Pill, Kpi, GRADS, GroupList } from '../ui.js';
 import { fwSummary, FW_STATUS, deviceKind, isAnyAddr, DEVICE_KIND } from '../firewall.js';
 import { STATUS } from './instances.js';
+import FirewallEditor from './firewall-editor.js';
 
 const BIND_LABEL = { __none__: '未绑定设备', __mixed__: '多种设备' };
 const pol = p => (p === 'DROP' ? ['DROP', '拒绝', 'x'] : ['ACCEPT', '允许', 'check']);
 
 export default {
   props: ['active'],
-  components: { Icon, Pill, Kpi, GroupList },
+  components: { Icon, Pill, Kpi, GroupList, FirewallEditor },
   template: `
 <template v-if="!store.details.firewalls">
+  <Teleport to="#page-head-actions">
+    <button type="button" class="btn p fw-createbtn" :disabled="!canCreate" :title="canCreate ? '' : '没有具备防火墙（Firewalls）读写权限的账号，暂时无法新建防火墙'" @click="openCreate"><Icon name="plus" size="xs" />新建防火墙</button>
+  </Teleport>
   <div class="kpis">
     <Kpi icon="shield" label="防火墙" :value="items.length" :small="disabled ? disabled + ' 个已停用' : ''" small-tone="o" :grad="GRADS.blue"
       :parts="[{ label: '已启用', value: items.length - disabled, color: '#1c946b' }, { label: '已停用', value: disabled, color: '#9eb2a7' }]" />
@@ -24,7 +28,7 @@ export default {
   <GroupList :list="list" :modes="modes" unit="个" resource="firewalls">
     <template #group-sub="{ group }"><span v-if="list.groupMode.value === 'account'" class="e">{{ accountEmail(group.key) }}</span></template>
     <template #default="{ group }">
-      <table v-if="group.items.length" class="fixed"><colgroup><col style="width:220px"><col style="width:100px"><col style="width:200px"><col style="width:200px"><col><col style="width:140px"><col style="width:40px"></colgroup>
+      <table v-if="group.items.length" class="fixed"><colgroup><col style="width:220px"><col style="width:100px"><col style="width:200px"><col style="width:200px"><col><col style="width:140px"><col style="width:74px"></colgroup>
       <thead><tr><th>防火墙</th><th>状态</th><th>规则</th><th>默认策略</th><th>关联设备</th><th>最近修改</th><th></th></tr></thead>
       <tbody><tr v-for="f in group.items" :key="rowKey(f)" class="click" @click="openDetail('firewalls', f)">
         <td><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="ico rico" :class="f.status === 'enabled' ? 'blue' : 'gray'" v-html="icons.shield"></span>
@@ -38,7 +42,7 @@ export default {
         <td class="ell"><template v-if="sum(f).devices.length"><span v-for="dv in sum(f).devices.slice(0, 4)" :key="dv.type + dv.id" class="chip" style="margin-right:4px" :style="{ color: deviceKind(dv.type)[2], background: deviceKind(dv.type)[3] }"><Icon :name="deviceKind(dv.type)[0]" size="xs" /><span v-html="hl(devLabel(dv), list.keyword.value)"></span></span>
           <span v-if="sum(f).devices.length > 4" class="dim" style="font-size:13.2px">+{{ sum(f).devices.length - 4 }}</span></template><span v-else class="mute">未绑定任何设备</span></td>
         <td class="dim">{{ fmtDate(f.updated).slice(0, -3) }}</td>
-        <td><span class="dim chev-r"><Icon name="chev" size="s" /></span></td></tr></tbody></table>
+        <td><div class="fw-rowend"><button type="button" class="btn icon fw-rowedit" :disabled="!canEditFirewall(f)" :title="editTitle(f)" :aria-label="'编辑防火墙 ' + f.label" @click.stop="openEdit(f)"><Icon name="edit" size="xs" /></button><span class="dim chev-r"><Icon name="chev" size="s" /></span></div></td></tr></tbody></table>
       <table v-else><tbody><tr><td class="empty">{{ group.error ? '该账号的防火墙暂时无法显示' : '没有防火墙' }}</td></tr></tbody></table>
     </template>
   </GroupList>
@@ -50,6 +54,9 @@ export default {
   <div v-else-if="!d" class="grp empty-state" style="padding:50px 20px"><div class="ei" style="width:52px;height:52px"><Icon name="alert" size="l" /></div><h3>防火墙已不存在</h3><div>它可能已被删除，或者该账号暂时无法加载</div>
     <div style="margin-top:14px"><button class="btn" @click="closeDetail('firewalls')">返回列表</button></div></div>
   <template v-else>
+    <Teleport to="#page-head-actions">
+      <button type="button" class="btn p fw-editbtn" :disabled="!canEditFirewall(d)" :title="editTitle(d)" @click="openEdit(d)"><Icon name="edit" size="xs" />编辑防火墙</button>
+    </Teleport>
     <div class="panel khead">
       <span class="ico hi" :class="{ gray: d.status !== 'enabled' }" v-html="icons.shield"></span>
       <div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:20.9px">{{ d.label }}</b>
@@ -106,7 +113,8 @@ export default {
       </div>
     </div>
   </template>
-</template>`,
+</template>
+<FirewallEditor v-if="editor.open" :mode="editor.mode" :firewall="editor.firewall" @close="editor.open = false" @saved="onEditorSaved" />`,
   setup(props) {
     const cache = new WeakMap();
     const sum = f => { let r = cache.get(f); if (!r) { r = fwSummary(f); cache.set(f, r); } return r; };
@@ -155,9 +163,52 @@ export default {
     };
     const devStatus = dv => { const i = devInst(dv); return i ? (STATUS[i.status] || ['off', i.status]) : null; };
 
+    // ----- create / edit workbench -----
+    const editor = reactive({ open: false, mode: 'create', firewall: null });
+    const canCreate = computed(() => store.accounts.some(a => canWrite(a.id, 'firewalls')));
+    const canEditFirewall = f => !!f && canWrite(f.accountId, 'firewalls');
+    const editTitle = f => canEditFirewall(f) ? '编辑防火墙' : '该账号的 Token 只有防火墙只读权限';
+    function openCreate() {
+      if (!canCreate.value) return;
+      editor.mode = 'create'; editor.firewall = null; editor.open = true;
+    }
+    function openEdit(f) {
+      if (!f || !canEditFirewall(f)) return;
+      editor.mode = 'edit'; editor.firewall = { accountId: f.accountId, id: f.id, label: f.label }; editor.open = true;
+    }
+    async function onEditorSaved(payload) {
+      const mode = payload?.mode;
+      const result = payload?.result || {};
+      // A partial edit stays in the workbench: the editor keeps the unsaved rule draft
+      // and retries only the failed endpoint. Refresh the background list for the parts
+      // that were actually saved, without closing the editor.
+      if (mode === 'edit' && !result.ok) { await loadResource('firewalls', { quiet: true }); return; }
+      editor.open = false;
+      await loadResource('firewalls', { quiet: true });
+      const fw = result.firewall;
+      const live = fw ? findItem('firewalls', fw.accountId, fw.id) : null;
+      if (mode === 'create') {
+        toast.push({
+          type: 'success', title: '防火墙已创建',
+          desc: `${fw?.label || '已创建'} · 规则版本 v${fw?.rules?.version ?? 1}`,
+          ...(live ? { action: { label: '查看防火墙', fn: () => openDetail('firewalls', live) } } : {}),
+        });
+        if (live) openDetail('firewalls', live);
+      } else {
+        const sel = store.details.firewalls;
+        const atDetail = !!sel && !!fw && String(sel.accountId) === String(fw.accountId) && String(sel.id) === String(fw.id);
+        toast.push({
+          type: 'success', title: '防火墙已更新',
+          desc: `${fw?.label || '变更已保存'} · 规则版本 v${fw?.rules?.version ?? '—'}`,
+          ...(!atDetail && live ? { action: { label: '查看防火墙', fn: () => openDetail('firewalls', live) } } : {}),
+        });
+      }
+    }
+
     const icons = { shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg>' };
     return { list, modes, store, items, sum, disabled, tot, deviceParts, risky, riskParts, accountEmail, GRADS, FW_STATUS, DEVICE_KIND, icons,
       d, s, addrs, linkTab, devTarget, devIp, devStatus, devLabel, deviceKind, isAnyAddr, pol,
-      openDetail, closeDetail, hl, rowKey, fmtDate };
+      openDetail, closeDetail, hl, rowKey, fmtDate,
+      editor, canCreate, canEditFirewall, editTitle, openCreate, openEdit, onEditorSaved };
   },
 };

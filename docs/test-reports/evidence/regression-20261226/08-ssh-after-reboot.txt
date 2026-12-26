@@ -1,0 +1,6 @@
+SSH_AFTER_REBOOT_OK
+authorized_keys_lines=1
+nginx=active
+cloud_init=status: done
+eth1 10.42.0.3/24
+note=after power-off -> boot -> reboot lifecycle; SSH was accepted after the instance/sshd became ready

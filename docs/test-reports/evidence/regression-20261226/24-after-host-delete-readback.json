@@ -1,0 +1,102 @@
+{
+  "instanceStatus": 404,
+  "firewallDevices": [
+    {
+      "id": 17582705,
+      "created": "2026-12-26T07:08:14",
+      "updated": "2026-12-26T07:08:14",
+      "entity": {
+        "id": 114853875,
+        "type": "linode",
+        "label": "lumen-e2e-1226-rp",
+        "url": "/v4/linode/instances/114853875",
+        "parent_entity": null
+      }
+    }
+  ],
+  "credentials": [
+    {
+      "name": "lumen-e2e-1226-ed25519",
+      "usage": {
+        "hosts": 1,
+        "templates": 1,
+        "activeJobs": 0,
+        "total": 2,
+        "lastUsedAt": "2026-12-26T07:09:07.105Z"
+      }
+    }
+  ],
+  "certUsage": [
+    {
+      "refs": [
+        {
+          "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+          "accountName": "Lumen E2E 1226",
+          "nodebalancerId": 2808745,
+          "label": "lumen-e2e-1226-nb-project",
+          "region": "sg-sin-2",
+          "regionLabel": null,
+          "port": 443,
+          "protocol": "https",
+          "role": "主证书",
+          "certificateVersion": 2,
+          "versionMatch": true,
+          "createdAt": "2026-12-26T08:26:35.670Z"
+        },
+        {
+          "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+          "accountName": "Lumen E2E 1226",
+          "nodebalancerId": 2808518,
+          "label": "lumen-e2e-1226-nb-edge",
+          "region": "sg-sin-2",
+          "regionLabel": null,
+          "port": 443,
+          "protocol": "https",
+          "role": "外部/CCM HTTPS 监听",
+          "external": true,
+          "sslFingerprint": "6DDE6117B9010604A812F29D03118834850CCD25",
+          "certificateVersion": 1,
+          "versionMatch": false,
+          "createdAt": "2026-12-26T07:11:26"
+        },
+        {
+          "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+          "accountName": "Lumen E2E 1226",
+          "nodebalancerId": 2808530,
+          "label": "lke791334-bc58b9b5cf28",
+          "region": "sg-sin-2",
+          "regionLabel": null,
+          "port": 443,
+          "protocol": "https",
+          "role": "外部/CCM HTTPS 监听",
+          "external": true,
+          "sslFingerprint": "AE8A29E563ECDD6872DC89D222341D7AFFE5FCE8",
+          "certificateVersion": 2,
+          "versionMatch": true,
+          "createdAt": "2026-12-26T07:14:01"
+        }
+      ],
+      "total": 3
+    }
+  ],
+  "stats": {
+    "ssh": {
+      "total": 1,
+      "active": 1,
+      "disabled": 0,
+      "hosts": 1,
+      "templates": 1
+    },
+    "tls": {
+      "total": 1,
+      "valid": 1,
+      "expiring": 0,
+      "expired": 0,
+      "disabled": 0,
+      "lbRefs": 3
+    },
+    "total": 2,
+    "resourceRefs": 5,
+    "attention": 0
+  }
+}

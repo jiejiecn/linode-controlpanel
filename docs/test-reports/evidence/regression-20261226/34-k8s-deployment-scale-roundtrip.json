@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-26T08:40:58.444Z",
+  "scaleUp": {
+    "replicas": 2,
+    "ready": 2,
+    "available": 2
+  },
+  "scaleDown": {
+    "replicas": 1,
+    "ready": 1,
+    "available": 1
+  }
+}

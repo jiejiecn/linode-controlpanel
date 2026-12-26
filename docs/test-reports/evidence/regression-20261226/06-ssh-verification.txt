@@ -1,0 +1,9 @@
+SSH_OK
+hostname=localhost
+authorized_keys_lines=1
+authorized_key_comment=lumen-e2e-1226,
+nginx=active
+cloud_init=status: done
+eth0 172.237.95.230/24
+eth1 10.42.0.3/24
+note=verified over real SSH using only the local private key; platform-injected public key is the only authorized key

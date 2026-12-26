@@ -1,0 +1,33 @@
+{
+  "id": 961403,
+  "label": "lumen-e2e-1226-vpc-ui",
+  "description": "Regression D-03: VPC created through the LUMEN UI",
+  "region": "sg-sin-2",
+  "ipv4": [
+    {
+      "range": "10.0.0.0/8"
+    },
+    {
+      "range": "172.16.0.0/12"
+    },
+    {
+      "range": "192.168.0.0/17"
+    }
+  ],
+  "subnets": [
+    {
+      "id": 1313444,
+      "label": "lumen-e2e-1226-net-ui",
+      "ipv4": "10.43.0.0/24",
+      "linodes": [],
+      "databases": [],
+      "nodebalancers": [],
+      "created": "2026-12-26T08:20:26",
+      "updated": "2026-12-26T08:20:26"
+    }
+  ],
+  "created": "2026-12-26T08:20:26",
+  "updated": "2026-12-26T08:20:26",
+  "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+  "accountName": "Lumen E2E 1226"
+}

@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-26T08:28:40.538Z",
+  "url": "http://104-64-223-107.sslip.io/api/nb-project-v1?via=project-nb-http",
+  "status": 200,
+  "headers": {
+    "x-e2e-backend": "lumen-e2e-echo"
+  },
+  "echo": {
+    "backend": "host-echo",
+    "host": "104-64-223-107.sslip.io",
+    "marker": "lumen-e2e-1226",
+    "method": "GET",
+    "path": "/api/nb-project-v1?via=project-nb-http",
+    "pid": 547,
+    "time": 1798273722,
+    "user_agent": null,
+    "x_e2e_marker": "lumen-fix-v1-http",
+    "x_request_id": "fix-v1-http",
+    "xff": "203.0.113.82, 10.42.0.248",
+    "xfh": "104-64-223-107.sslip.io",
+    "xfp": "http"
+  }
+}

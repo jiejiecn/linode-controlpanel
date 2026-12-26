@@ -60,4 +60,6 @@ export const ICONS = {
   cert: s('<circle cx="12" cy="9" r="5"/><path d="M8.7 13.1L7 21.2l5-2.8 5 2.8-1.7-8.1"/><path d="M9.8 9l1.5 1.5 3-3"/>', 1.8),
   upload: s('<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>', 1.9),
   file: s('<path d="M6 2.8h8l4.2 4.2V21H6z"/><path d="M14 2.8V7h4.2"/>', 1.8),
+  filter: s('<path d="M4 5h16M7 10.2h10M10 15.4h4M12 19.2v.01"/>', 1.9),
+  grip: '<svg viewBox="0 0 8 16" fill="currentColor"><circle cx="2" cy="3" r="1.1"/><circle cx="6" cy="3" r="1.1"/><circle cx="2" cy="8" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="2" cy="13" r="1.1"/><circle cx="6" cy="13" r="1.1"/></svg>',
 };

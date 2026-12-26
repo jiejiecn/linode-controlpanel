@@ -103,7 +103,7 @@ export const isPrivateIp = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.
 const PALETTE = ['#263d32', '#6c95af', '#ff6434', '#8a9e94', '#b6a179', '#7b8b9d'];
 export const accountColor = id => PALETTE[Math.max(0, store.accounts.findIndex(a => a.id === id)) % PALETTE.length];
 export const accountById = id => store.accounts.find(a => a.id === id);
-const SCOPE_OF = { instances: 'linodes', nodebalancers: 'nodebalancers', volumes: 'volumes', lke: 'lke', images: 'images', firewalls: 'firewall', tickets: 'account' };
+const SCOPE_OF = { instances: 'linodes', nodebalancers: 'nodebalancers', volumes: 'volumes', lke: 'lke', images: 'images', firewalls: 'firewall', tickets: 'account', vpc: 'vpc', vpcs: 'vpc' };
 // scopes unknown (null) -> assume allowed; the API will tell us otherwise
 export function canWrite(accountId, resource) {
   const s = accountById(accountId)?.scopes;
@@ -118,7 +118,7 @@ export function accountHealth(id) {
   const errs = RESOURCES.map(n => store.res[n].accounts.find(a => a.id === id)).filter(Boolean);
   if (errs.some(a => a.errorKind === 'auth')) return 'err';
   const s = accountById(id)?.scopes;
-  if (errs.some(a => a.error) || (s && ['linodes', 'nodebalancers', 'volumes', 'lke', 'images', 'firewall'].some(k => k in s && s[k] !== 'read_write'))) return 'warn';
+  if (errs.some(a => a.error) || (s && ['linodes', 'nodebalancers', 'volumes', 'lke', 'images', 'firewall', 'vpc'].some(k => k in s && s[k] !== 'read_write'))) return 'warn';
   return Object.values(store.res).some(r => r.loaded) ? 'ok' : 'idle';
 }
 

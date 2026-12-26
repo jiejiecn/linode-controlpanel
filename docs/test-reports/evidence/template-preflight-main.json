@@ -1,0 +1,121 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": [
+    {
+      "id": "quota",
+      "label": "配额",
+      "detail": "提交时由 Linode 校验配额",
+      "state": "info"
+    },
+    {
+      "id": "region",
+      "label": "区域与规格",
+      "detail": "Singapore 2, SG · 自定义 · Nanode 1GB",
+      "state": "ok"
+    },
+    {
+      "id": "naming",
+      "label": "名称唯一",
+      "detail": "1 个名称无冲突",
+      "state": "ok"
+    }
+  ],
+  "availableRegions": [
+    "sg-sin-2"
+  ],
+  "resolved": {
+    "account": {
+      "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+      "name": "Lumen E2E 1226",
+      "email": "e2e-account@example.invalid"
+    },
+    "template": {
+      "id": "tpl_46dc6797-afac-4987-bf09-00e4753de849",
+      "name": "Lumen E2E Reverse Proxy 1226",
+      "version": 1,
+      "origin": "custom",
+      "slug": "lumen-e2e-reverse-proxy-12",
+      "description": "E2E: platform SSH key + VPC + firewall + nginx-ready, used by real reverse proxy host"
+    },
+    "os": {
+      "id": "linode/debian12",
+      "family": "debian",
+      "label": "Debian 12",
+      "version": "bookworm",
+      "architecture": "x86_64"
+    },
+    "config": {
+      "id": "custom:g6-nanode-1",
+      "name": "自定义 · Nanode 1GB",
+      "typeId": "g6-nanode-1",
+      "badge": "",
+      "description": "自定义 Linode 规格",
+      "transferTb": null,
+      "vcpus": 1,
+      "memoryMb": 1024,
+      "diskMb": 25600,
+      "diskGb": 25,
+      "priceMonthly": 5,
+      "isCustom": true
+    },
+    "region": {
+      "id": "sg-sin-2",
+      "label": "Singapore 2, SG",
+      "short": "2",
+      "preferred": 99,
+      "preferredRegion": false
+    },
+    "quantity": 1,
+    "namingPattern": "lumen-e2e-1226-rp",
+    "names": [
+      "lumen-e2e-1226-rp"
+    ],
+    "sshKeys": [
+      {
+        "id": "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f",
+        "label": "lumen-e2e-1226-ed25519",
+        "source": "platform"
+      }
+    ],
+    "sshKeyIds": [],
+    "credentialKeyIds": [
+      "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f"
+    ],
+    "credentialKeys": [
+      {
+        "id": "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f",
+        "label": "lumen-e2e-1226-ed25519",
+        "keyType": "ssh-ed25519",
+        "fingerprint": "SHA256:Ud4x1NujWZUUdDhBcysrzg/1igcDHwiLZK+HM1rmCd4"
+      }
+    ],
+    "firewall": {
+      "id": "234414771",
+      "label": "lumen-e2e-1226-fw-edge",
+      "status": "enabled",
+      "summary": "3 入站 · 1 出站 · 入站默认拒绝"
+    },
+    "network": {
+      "vpcId": "961245",
+      "vpcLabel": "lumen-e2e-1226-vpc",
+      "vpcRegion": "sg-sin-2",
+      "subnetId": "1313274",
+      "subnetLabel": "lumen-e2e-1226-net",
+      "subnetIpv4": "10.42.0.0/24"
+    },
+    "passwordPolicy": "disabled",
+    "bootstrap": {
+      "id": "nginx-ready",
+      "label": "nginx-ready",
+      "description": "cloud-init · 安装并启动 Nginx，写入 /healthz",
+      "body": "package_update: true\npackages:\n  - nginx\nruncmd:\n  - [ systemctl, enable, --now, nginx ]\n  - [ sh, -c, \"printf ok > /var/www/html/healthz\" ]\n"
+    },
+    "tags": [
+      "e2e:lumen-1226",
+      "role:reverse-proxy",
+      "managed:lumen"
+    ],
+    "estimatedMonthly": 5
+  }
+}

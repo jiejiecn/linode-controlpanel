@@ -1,0 +1,75 @@
+{
+  "detail": {
+    "id": 791334,
+    "status": "ready",
+    "created": "2026-12-26T07:06:07",
+    "updated": "2026-12-26T07:06:07",
+    "label": "lumen-e2e-1226-lke",
+    "region": "sg-sin-2",
+    "k8s_version": "1.37",
+    "control_plane": {
+      "high_availability": false,
+      "acl": {
+        "enabled": false,
+        "addresses": {
+          "ipv4": [],
+          "ipv6": []
+        }
+      }
+    },
+    "apl_enabled": false,
+    "tags": [
+      "e2e:lumen-1226",
+      "team:lumen"
+    ],
+    "pools": [
+      {
+        "id": 1124289,
+        "type": "g6-standard-2",
+        "typeLabel": "Linode 4GB",
+        "class": "standard",
+        "count": 1,
+        "ready": 1,
+        "vcpus": 2,
+        "memory": 4096,
+        "vcpuTotal": 2,
+        "memoryTotal": 4096,
+        "autoscaler": null,
+        "tags": [],
+        "labels": {},
+        "taints": [],
+        "nodes": [
+          {
+            "id": "1124289-gvnfs",
+            "instance_id": 114853786,
+            "status": "ready",
+            "label": "lke791334-1124289-gvnfs",
+            "ipv4": [
+              "172.237.71.134",
+              "192.168.132.188"
+            ],
+            "instanceStatus": "running",
+            "image": "linode/debian13-kube-v1.37.1"
+          }
+        ],
+        "k8sVersion": "1.37.1"
+      }
+    ],
+    "nodes": 1,
+    "ready": 1,
+    "vcpu": 2,
+    "memory": 4096,
+    "upgradeTo": null,
+    "ha": false,
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "accountName": "Lumen E2E 1226",
+    "endpoints": [
+      "https://5b4f2cd9-79a0-4f0b-bbaf-afea9d9beead.sg-sin-2-1-gw.linodelke.net:443",
+      "https://5b4f2cd9-79a0-4f0b-bbaf-afea9d9beead.sg-sin-2-1-gw.linodelke.net:6443"
+    ],
+    "versions": [
+      "1.37",
+      "1.36"
+    ]
+  }
+}

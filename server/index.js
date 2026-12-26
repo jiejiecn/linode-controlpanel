@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   linodeFetch, fetchAll, listAll, validateResize, parseScopes, scopeAllows, classifyError, nodeMatchesIps, LinodeError,
-  EVENT_DAYS, eventsFilter, eventsFilterForEntity, slimEvent, summarizePools, upgradeTarget, slimMaintenance,
+  EVENT_DAYS, eventsFilter, eventsFilterForEntity, slimEvent, summarizePools, upgradeTarget, slimMaintenance, normalizeInstanceIps,
   slimInvoice, slimInvoiceItem, GIB, parseTransferPrices, buildTransferPools, transferMonths, isTransferItem, peekCached,
 } from './linode.js';
 import { configureApiCache, getApiCache, runWithCacheContext } from './cache.js';
@@ -20,6 +20,8 @@ import { createBootService } from './boot.js';
 import { createCredentialService } from './credentials.js';
 import { createLoadBalancerService } from './loadbalancers.js';
 import { createPlacementGroupService } from './placementgroups.js';
+import { createFirewallService } from './firewalls.js';
+import { createVpcService } from './vpcs.js';
 import { createLkeService } from './lke.js';
 import { createKubeService, KUBE_KINDS } from './kube.js';
 
@@ -32,7 +34,7 @@ const COLLECTIONS = {
   volumes: ['/volumes', 'volumes'],
   lke: ['/lke/clusters', 'lke'],
   images: ['/images', 'images', { 'X-Filter': JSON.stringify({ is_public: false }) }],
-  vpcs: ['/vpcs'],
+  vpcs: ['/vpcs', 'vpc'],
   firewalls: ['/networking/firewalls', 'firewall'],
   placementgroups: ['/placement/groups'],
 };
@@ -52,13 +54,47 @@ const throttle = createThrottle();
 const throttle2fa = createThrottle({ max: 5, lockMs: 5 * 60_000 });
 const DATA_DIR = path.dirname(DATA_FILE);
 configureApiCache({ dir: path.join(DATA_DIR, 'cache') });
-let boot, creds, lbs, pgs, lkeSvc, kubeSvc;
+let boot, creds, lbs, pgs, fws, vpcSvc, lkeSvc, kubeSvc;
 boot = createBootService({ loadAccounts, getMeta, dataDir: DATA_DIR, getCredentialService: () => creds });
 creds = createCredentialService({ loadAccounts, dataDir: DATA_DIR, getBootService: () => boot, getLbService: () => lbs });
 lbs = createLoadBalancerService({ loadAccounts, getMeta, getCredentialService: () => creds, dataDir: DATA_DIR });
 pgs = createPlacementGroupService({ loadAccounts, getMeta });
+fws = createFirewallService({ loadAccounts });
+vpcSvc = createVpcService({ loadAccounts });
 lkeSvc = createLkeService({ loadAccounts });
 kubeSvc = createKubeService({ loadAccounts });
+
+// The credential view records listeners created by this panel.  CCM-created or
+// externally managed NodeBalancers are invisible to that bookkeeping, so match
+// their live HTTPS configs by leaf-certificate SHA-1 before returning the view.
+async function enrichCertificateUsage(view) {
+  let added = 0;
+  for (const cert of view?.certificates || []) {
+    let fps = [];
+    try { fps = creds.certificateSslFingerprints(cert.id); } catch {}
+    if (!fps.length) continue;
+    const normFp = value => String(value || '').replace(/[^0-9a-f]/gi, '').toUpperCase();
+    const versionByFp = new Map(fps.map(x => [normFp(x.fingerprint), x.version]));
+    let ext = [];
+    try { ext = await lbs.externalCertificateRefs([...versionByFp.keys()]); } catch {}
+    if (!cert.usage) cert.usage = { refs: [], total: 0 };
+    const refs = cert.usage.refs || (cert.usage.refs = []);
+    const seen = new Set(refs.map(r => `${r.accountId}:${r.nodebalancerId}:${r.port}`));
+    for (const r of ext) {
+      const key = `${r.accountId}:${r.nodebalancerId}:${r.port}`;
+      if (seen.has(key)) continue;
+      const ver = versionByFp.get(r.sslFingerprint) ?? null;
+      refs.push({ ...r, certificateVersion: ver, versionMatch: ver != null && Number(ver) === Number(cert.version) });
+      seen.add(key); added++;
+    }
+    cert.usage.total = refs.length;
+  }
+  if (added && view?.stats?.tls) {
+    view.stats.tls.lbRefs = (view.stats.tls.lbRefs || 0) + added;
+    view.stats.resourceRefs = (view.stats.resourceRefs || 0) + added;
+  }
+  return view;
+}
 
 // ---------- token store ----------
 function loadAccounts() {
@@ -492,7 +528,11 @@ async function handleApi(req, res, url) {
     const rest = parts.slice(1);
     const param = s => { try { return decodeURIComponent(s); } catch { return s; } };
     if (!rest.length && m === 'GET') {
-      return send(res, 200, creds.list({ accountId: url.searchParams.get('accountId') || undefined, usableFor: url.searchParams.get('usableFor') || undefined }));
+      // BootJobs are historical; reconcile host usage with live instances before
+      // showing credential usage (a destroyed host must not keep a key "in use").
+      try { await boot.refreshCredentialUsage(); } catch {}
+      const view = await enrichCertificateUsage(creds.list({ accountId: url.searchParams.get('accountId') || undefined, usableFor: url.searchParams.get('usableFor') || undefined }));
+      return send(res, 200, view);
     }
     if (rest[0] === 'ssh-keys') {
       if (rest.length === 2 && rest[1] === 'preview' && m === 'POST') {
@@ -501,7 +541,10 @@ async function handleApi(req, res, url) {
       }
       if (rest.length === 1 && m === 'POST') return send(res, 201, { key: creds.createSshKey(await readBody(req, 64 * 1024)) });
       if (rest.length === 2 && m === 'PUT') return send(res, 200, { key: creds.updateSshKey(param(rest[1]), await readBody(req, 64 * 1024)) });
-      if (rest.length === 2 && m === 'DELETE') return send(res, 200, creds.deleteSshKey(param(rest[1])));
+      if (rest.length === 2 && m === 'DELETE') {
+        try { await boot.refreshCredentialUsage(); } catch {}
+        return send(res, 200, creds.deleteSshKey(param(rest[1])));
+      }
       if (rest.length === 3 && rest[2] === 'status' && (m === 'POST' || m === 'PATCH')) {
         const body = await readBody(req, 8 * 1024);
         return send(res, 200, { key: creds.setSshKeyStatus(param(rest[1]), String(body.status || '')) });
@@ -511,12 +554,21 @@ async function handleApi(req, res, url) {
       if (rest.length === 2 && rest[1] === 'preview' && m === 'POST') return send(res, 200, creds.previewCertificate(await readBody(req, 2_000_000)));
       if (rest.length === 1 && m === 'POST') return send(res, 201, { certificate: creds.createCertificate(await readBody(req, 2_000_000)) });
       if (rest.length === 2 && m === 'GET') {
-        const c = creds.list().certificates.find(x => x.id === param(rest[1]));
+        const view = await enrichCertificateUsage(creds.list());
+        const c = view.certificates.find(x => x.id === param(rest[1]));
         if (!c) return send(res, 404, { error: 'HTTPS 证书不存在' });
         return send(res, 200, { certificate: c });
       }
       if (rest.length === 2 && m === 'PUT') return send(res, 200, { certificate: creds.updateCertificate(param(rest[1]), await readBody(req, 64 * 1024)) });
-      if (rest.length === 2 && m === 'DELETE') return send(res, 200, creds.deleteCertificate(param(rest[1])));
+      if (rest.length === 2 && m === 'DELETE') {
+        let usage = null;
+        try { usage = (await enrichCertificateUsage(creds.list())).certificates.find(x => x.id === param(rest[1]))?.usage || null; } catch {}
+        if (usage && usage.total > 0) {
+          const names = (usage.refs || []).map(r => r.label).filter(Boolean);
+          return send(res, 409, { error: `该证书仍被 ${usage.total} 个监听引用${names.length ? '（' + [...new Set(names)].join('、') + '）' : ''}，不能删除；可以先停用，或先解除引用。` });
+        }
+        return send(res, 200, creds.deleteCertificate(param(rest[1])));
+      }
       if (rest.length === 3 && rest[2] === 'status' && (m === 'POST' || m === 'PATCH')) {
         const body = await readBody(req, 8 * 1024);
         return send(res, 200, { certificate: creds.setCertificateStatus(param(rest[1]), String(body.status || '')) });
@@ -524,6 +576,18 @@ async function handleApi(req, res, url) {
       if (rest.length === 3 && rest[2] === 'replace' && m === 'POST') return send(res, 200, { certificate: creds.replaceCertificate(param(rest[1]), await readBody(req, 2_000_000)) });
     }
     return send(res, 404, { error: 'Not found' });
+  }
+
+  // ----- VPC creation (list/detail remain in the collection + account routes) -----
+  if (parts[0] === 'vpc-options' && parts.length === 1 && m === 'GET') {
+    const accounts = loadAccounts().map(a => ({ id: a.id, name: a.name, canWrite: scopeAllows(a.scopes, 'vpc', 'read_write') }));
+    const meta = await getMeta();
+    const regions = Object.keys(meta.regions || {}).filter(id => (meta.regionCaps?.[id] || []).includes('VPCs'))
+      .map(id => ({ id, label: meta.regions[id] || id }));
+    return send(res, 200, { accounts, regions });
+  }
+  if (parts[0] === 'vpcs' && parts.length === 1 && m === 'POST') {
+    return send(res, 201, await vpcSvc.create(await readBody(req, 256 * 1024)));
   }
 
   // ----- LKE cluster creation / preflight (account id is in the body) -----
@@ -562,6 +626,20 @@ async function handleApi(req, res, url) {
     try { accountId = decodeURIComponent(parts[1]); groupId = decodeURIComponent(parts[2]); }
     catch { return send(res, 400, { error: '置放群组路径无效' }); }
     return send(res, 200, await pgs.update(accountId, groupId, await readBody(req)));
+  }
+
+  // ----- firewalls (create / edit metadata + full rule set) -----
+  if (parts[0] === 'firewall-options' && parts.length === 1 && m === 'GET') {
+    return send(res, 200, await fws.options(url.searchParams.get('accountId') || '', url.searchParams.get('firewallId') || ''));
+  }
+  if (parts[0] === 'firewalls' && parts.length === 1 && m === 'POST') {
+    return send(res, 201, await fws.create(await readBody(req, 256 * 1024)));
+  }
+  if (parts[0] === 'firewalls' && parts.length === 3 && m === 'PUT') {
+    let accountId, firewallId;
+    try { accountId = decodeURIComponent(parts[1]); firewallId = decodeURIComponent(parts[2]); }
+    catch { return send(res, 400, { error: '防火墙路径无效' }); }
+    return send(res, 200, await fws.update(accountId, firewallId, await readBody(req, 256 * 1024)));
   }
 
   // ----- accounts -----
@@ -847,15 +925,19 @@ async function handleApi(req, res, url) {
     const a = findAccount(parts[1]);
     const id = encodeURIComponent(parts[3]);
     if (parts.length === 4 && m === 'GET') {
-      const [inst, stats, transfer] = await Promise.all([
+      const [inst, stats, transfer, ipPayload] = await Promise.all([
         linodeFetch(a.token, `/linode/instances/${id}`),
         linodeFetch(a.token, `/linode/instances/${id}/stats`).catch(() => null),
         // this month's transfer: used is in BYTES, quota / billable in GB
         linodeFetch(a.token, `/linode/instances/${id}/transfer`).catch(() => null),
+        linodeFetch(a.token, `/linode/instances/${id}/ips`).catch(() => null),
       ]);
+      const network = normalizeInstanceIps(ipPayload);
+      const allIpv4 = [...new Set([...(inst.ipv4 || []), network.publicIPv4, network.vpcIPv4, network.legacyPrivateIPv4].filter(Boolean))];
       return send(res, 200, {
-        ...inst, accountId: a.id, accountName: a.name, stats: stats?.data || null,
+        ...inst, ipv4: allIpv4, accountId: a.id, accountName: a.name, stats: stats?.data || null,
         transfer: transfer ? { used: transfer.used ?? 0, quota: transfer.quota ?? 0, billable: transfer.billable ?? 0 } : null,
+        network: { publicIPv4: network.publicIPv4, vpcIPv4: network.vpcIPv4, vpcId: network.vpcId, subnetId: network.subnetId },
       });
     }
     // Lightweight status poll for power actions: one upstream GET instead of the full
@@ -883,6 +965,9 @@ async function handleApi(req, res, url) {
     // what a destroy would affect: disks, backups, IPs, attached volumes, NodeBalancer nodes pointing at it
     if (parts.length === 5 && parts[4] === 'impact' && m === 'GET') {
       const inst = await linodeFetch(a.token, `/linode/instances/${id}`);
+      const ipPayload = await linodeFetch(a.token, `/linode/instances/${id}/ips`).catch(() => null);
+      const network = normalizeInstanceIps(ipPayload);
+      const matchIps = [...new Set([...(inst.ipv4 || []).map(x => String(x).split('/')[0]), network.publicIPv4, network.vpcIPv4, network.legacyPrivateIPv4].filter(Boolean))];
       const [volumes, backups, nbNodes] = await Promise.all([
         scopeAllows(a.scopes, 'volumes') ? fetchAll(a.token, `/linode/instances/${id}/volumes`).catch(() => []) : [],
         linodeFetch(a.token, `/linode/instances/${id}/backups`).catch(() => null),
@@ -894,7 +979,7 @@ async function handleApi(req, res, url) {
             const cfgs = await fetchAll(a.token, `/nodebalancers/${nb.id}/configs`).catch(() => []);
             for (const c of cfgs) {
               const nodes = await fetchAll(a.token, `/nodebalancers/${nb.id}/configs/${c.id}/nodes`).catch(() => []);
-              for (const n of nodes) if (nodeMatchesIps(n.address, inst.ipv4)) found.push({ nodebalancer: nb.label, port: c.port, node: n.label, address: n.address });
+              for (const n of nodes) if (nodeMatchesIps(n.address, matchIps)) found.push({ nodebalancer: nb.label, port: c.port, node: n.label, address: n.address });
             }
           });
           return found;
@@ -903,7 +988,9 @@ async function handleApi(req, res, url) {
       const auto = backups?.automatic || [];
       return send(res, 200, {
         disk: inst.specs?.disk || 0,
-        ipv4: inst.ipv4 || [], ipv6: inst.ipv6 || null,
+        ipv4: [...new Set([...(inst.ipv4 || []), ...(network.vpcIPv4 ? [network.vpcIPv4] : [])])],
+        ipv6: inst.ipv6 || null,
+        network: { publicIPv4: network.publicIPv4, vpcIPv4: network.vpcIPv4, vpcId: network.vpcId, subnetId: network.subnetId },
         backups: { enabled: !!inst.backups?.enabled, count: auto.length + (backups?.snapshot?.current ? 1 : 0), last: inst.backups?.last_successful || null },
         volumes: volumes.map(v => ({ id: v.id, label: v.label, size: v.size })),
         nbNodes,
@@ -978,6 +1065,20 @@ async function handleApi(req, res, url) {
   }
 
   // ----- LKE Explorer BFF: resources are read through the cluster's kubeconfig on the server -----
+  // Create/update a Kubernetes TLS Secret from a platform certificate.  This is
+  // deliberately a narrow endpoint (not a generic Secret writer): the private key
+  // is decrypted on the server, sent only to the cluster API, and never returned.
+  if (parts[0] === 'kube' && parts.length === 4 && parts[3] === 'tls-secrets' && m === 'POST') {
+    const accountId = parts[1], clusterId = decodeURIComponent(parts[2]);
+    const body = await readBody(req, 64 * 1024);
+    const ns = url.searchParams.get('namespace') || String(body.namespace || '');
+    const name = String(body.name || '').trim();
+    const certificateId = String(body.certificateId || '');
+    const certRes = creds.resolveCertificateForDeployment(accountId, certificateId);
+    if (!certRes.ok) throw new LinodeError(400, certRes.errors.join('；') || '所选证书不可用于部署');
+    const out = await kubeSvc.upsertTlsSecret(accountId, clusterId, ns, name, certRes.chainPem, certRes.privateKeyPem);
+    return send(res, out.created ? 201 : 200, out);
+  }
   if (parts[0] === 'kube' && parts.length >= 4) {
     const accountId = parts[1], clusterId = decodeURIComponent(parts[2]), kind = parts[3];
     const rest = parts.slice(4).map(x => { try { return decodeURIComponent(x); } catch { return x; } });

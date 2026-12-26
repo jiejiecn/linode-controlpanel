@@ -18,7 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 test('parseScopes handles *, explicit levels and missing header', () => {
-  const all = { linodes: 'read_write', nodebalancers: 'read_write', volumes: 'read_write', events: 'read_write', lke: 'read_write', images: 'read_write', firewall: 'read_write', account: 'read_write' };
+  const all = { linodes: 'read_write', nodebalancers: 'read_write', volumes: 'read_write', events: 'read_write', lke: 'read_write', images: 'read_write', firewall: 'read_write', account: 'read_write', vpc: 'read_write' };
   const none = Object.fromEntries(Object.keys(all).map(k => [k, 'none']));
   assert.deepEqual(parseScopes('*'), all);
   assert.deepEqual(parseScopes('linodes:read_write volumes:read_only events:read_only account:read_only'), { ...none, linodes: 'read_write', volumes: 'read_only', events: 'read_only', account: 'read_only' });
@@ -28,6 +28,10 @@ test('parseScopes handles *, explicit levels and missing header', () => {
   assert.equal(parseScopes(''), null);
   // firewall scope is singular in X-OAuth-Scopes
   assert.equal(parseScopes('firewall:read_only').firewall, 'read_only');
+  // VPC has its own OAuth scope
+  assert.equal(parseScopes('vpc:read_write').vpc, 'read_write');
+  assert.equal(scopeAllows(parseScopes('vpc:read_only'), 'vpc', 'read_write'), false);
+  assert.equal(scopeAllows(parseScopes('vpc:read_write'), 'vpc', 'read_write'), true);
   // scopes recorded before a key existed count as unknown -> allowed
   assert.equal(scopeAllows({ linodes: 'read_only' }, 'events'), true);
   assert.equal(parseScopes(null), null);

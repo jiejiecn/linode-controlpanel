@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-26T08:37:42.325Z",
+  "host": "172-236-138-206.sslip.io",
+  "status": 200,
+  "sha1": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8",
+  "match": true,
+  "serial": "313708FF0D89848B6E713328EE789293130DF278",
+  "protocol": "TLSv1.3",
+  "echo": {
+    "backend": "host-echo",
+    "host": "172-236-138-206.sslip.io",
+    "marker": "lumen-e2e-1226",
+    "method": "GET",
+    "path": "/api/fallback-v2?via=fallback",
+    "pid": 547,
+    "time": 1798274264,
+    "user_agent": null,
+    "x_e2e_marker": "fallback-v2",
+    "x_request_id": null,
+    "xff": "203.0.113.82, 10.42.0.240",
+    "xfh": "172-236-138-206.sslip.io",
+    "xfp": "https"
+  }
+}

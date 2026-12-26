@@ -1,0 +1,95 @@
+{
+  "method": "official-api-fallback",
+  "reason": "Panel NodeBalancer preflight blocked: VPC IP missing from instance.ipv4 /ips shape unsupported",
+  "request": {
+    "label": "lumen-e2e-1226-nb",
+    "region": "sg-sin-2",
+    "type": "common",
+    "tags": [
+      "e2e:lumen-1226",
+      "role:reverse-proxy",
+      "owner:lumen-e2e"
+    ],
+    "vpcs": [
+      {
+        "subnet_id": 1313274,
+        "ipv4_range": "10.42.0.240/30"
+      }
+    ],
+    "configs": [
+      {
+        "protocol": "https",
+        "port": 443,
+        "algorithm": "roundrobin",
+        "stickiness": "none",
+        "check": "http",
+        "check_path": "/healthz",
+        "check_interval": 5,
+        "check_timeout": 3,
+        "check_attempts": 3,
+        "cipher_suite": "recommended",
+        "ssl_cert": "<redacted>",
+        "ssl_key": "<redacted>",
+        "nodes": [
+          {
+            "label": "rp-https",
+            "address": "10.42.0.2:80",
+            "weight": 100,
+            "mode": "accept",
+            "subnet_id": 1313274
+          }
+        ]
+      },
+      {
+        "protocol": "http",
+        "port": 80,
+        "algorithm": "roundrobin",
+        "stickiness": "none",
+        "check": "http",
+        "check_path": "/healthz",
+        "check_interval": 5,
+        "check_timeout": 3,
+        "check_attempts": 3,
+        "nodes": [
+          {
+            "label": "rp-http",
+            "address": "10.42.0.2:80",
+            "weight": 100,
+            "mode": "accept",
+            "subnet_id": 1313274
+          }
+        ],
+        "ssl_cert": "<redacted>",
+        "ssl_key": "<redacted>"
+      }
+    ]
+  },
+  "response": {
+    "id": 2808518,
+    "label": "lumen-e2e-1226-nb",
+    "region": "sg-sin-2",
+    "type": "common",
+    "backend_connectivity": "vpc",
+    "hostname": "172-236-138-206.ip.linodeusercontent.com",
+    "ipv4": "172.236.138.206",
+    "ipv6": "2600:3c15:1::acec:8ace",
+    "backend_ipv6_prefix": "2600:3c15:0:10:2a:dac6::/96",
+    "frontend_address_type": "public",
+    "frontend_vpc_subnet_id": null,
+    "created": "2026-12-26T07:11:25",
+    "updated": "2026-12-26T07:11:25",
+    "client_conn_throttle": 0,
+    "client_udp_sess_throttle": 0,
+    "lke_cluster": null,
+    "tags": [
+      "e2e:lumen-1226",
+      "owner:lumen-e2e",
+      "role:reverse-proxy"
+    ],
+    "transfer": {
+      "in": null,
+      "out": null,
+      "total": null
+    }
+  }
+}

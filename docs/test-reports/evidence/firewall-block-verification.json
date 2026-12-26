@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-26T07:30:01.430Z",
+  "method": "SSH to host: temporary python3 -m http.server 8099 --bind 0.0.0.0; curl locally inside host; curl from tester; curl allowed port 80; then stop listener",
+  "results": {
+    "insideHost8099": {
+      "status": 200
+    },
+    "fromInternet8099": {
+      "curlExit": 28,
+      "httpCode": "000",
+      "interpretation": "timed out due to DROP, public port not reachable"
+    },
+    "allowedPort80Healthz": {
+      "status": 200
+    },
+    "listenerAfterTest": "stopped; pgrep found none"
+  },
+  "conclusion": "Firewall default DROP + explicit allow 22(tester /32),80,443 works; unapproved public port blocked while approved port reachable."
+}

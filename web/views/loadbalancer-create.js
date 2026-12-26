@@ -64,7 +64,12 @@ export default {
       finally { if (seq === preflightSeq) preflightLoading.value = false; }
     }
     function autoPickNodes() {
-      const picks = regionInstances.value.filter(i => i.privateIPv4 && i.status === 'running').slice(0, 2).map(i => String(i.id));
+      // D-01 follow-up: VPC addresses are now resolved from /instances/{id}/ips.
+      // Prefer same-subnet VPC hosts; legacy private-IP hosts (e.g. LKE workers) must
+      // not be auto-selected together with a VPC host, which makes preflight fail.
+      const eligible = regionInstances.value.filter(i => i.privateIPv4 && i.status === 'running');
+      const vpc = eligible.filter(i => i.vpcId != null && i.subnetId != null);
+      const picks = (vpc.length ? vpc : eligible).slice(0, 2).map(i => String(i.id));
       form.nodes = picks;
     }
     async function loadCerts(selectId = null) {

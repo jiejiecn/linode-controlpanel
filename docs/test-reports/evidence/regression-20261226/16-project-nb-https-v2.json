@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-26T08:29:51.183Z",
+  "url": "https://104-64-223-107.sslip.io/api/nb-project-v2?via=project-nb",
+  "status": 200,
+  "note": "config fingerprint changed immediately; TLS data plane served v2 after ~38s propagation",
+  "cert": {
+    "subject": {
+      "C": "SG",
+      "O": "Lumen E2E Test",
+      "CN": "*.sslip.io"
+    },
+    "issuer": {
+      "C": "SG",
+      "O": "Lumen E2E Test",
+      "CN": "Lumen E2E Intermediate CA 1226"
+    },
+    "valid_to": "Jun 24 07:03:12 2027 GMT",
+    "serial": "313708FF0D89848B6E713328EE789293130DF278",
+    "sha1": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8",
+    "expectedSha1": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8",
+    "match": true,
+    "protocol": "TLSv1.3"
+  },
+  "echo": {
+    "backend": "host-echo",
+    "host": "104-64-223-107.sslip.io",
+    "marker": "lumen-e2e-1226",
+    "method": "GET",
+    "path": "/api/nb-project-v2?via=project-nb",
+    "pid": 547,
+    "time": 1798273793,
+    "user_agent": null,
+    "x_e2e_marker": "lumen-fix-v2",
+    "x_request_id": null,
+    "xff": "203.0.113.82, 10.42.0.248",
+    "xfh": "104-64-223-107.sslip.io",
+    "xfp": "https"
+  }
+}

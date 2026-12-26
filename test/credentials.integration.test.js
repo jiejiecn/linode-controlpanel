@@ -229,7 +229,11 @@ test('SSH keys and HTTPS certificates: upload, validation, lifecycle, guards and
   assert.equal(nbOpts.json.can.nodebalancersWrite, true);
   assert.equal(nbOpts.json.sniSupported, false);
   const n1 = nbOpts.json.instances.find(i => i.label === 'web-prod-01'), n2 = nbOpts.json.instances.find(i => i.label === 'web-prod-02');
-  assert.equal(n1.privateIPv4, '192.168.130.11');
+  // The mock mirrors the current API: VPC addresses are only in /instances/{id}/ips,
+  // so NodeBalancer options/preflight must resolve web-prod-01's VPC IPv4.
+  assert.equal(n1.privateIPv4, '10.0.1.2');
+  assert.equal(n1.vpcId, 850703);
+  assert.equal(n1.subnetId, 1203577);
   const lbBody = { accountId: 'prod-account', label: 'lb-cred-test', region: 'ap-northeast', type: 'common', nodes: [String(n1.id), String(n2.id)],
     backendPort: 8443, httpEnabled: true, httpPort: 80, httpBackendPort: 80, healthPath: '/healthz', certificateId: cert.id };
   let lbPre = await api('/nodebalancers/preflight', { method: 'POST', body: lbBody });
@@ -237,6 +241,11 @@ test('SSH keys and HTTPS certificates: upload, validation, lifecycle, guards and
   assert.equal(lbPre.json.ok, true, JSON.stringify(lbPre.json.errors));
   assert.equal(lbPre.json.resolved.nodes.length, 2);
   assert.equal(lbPre.json.resolved.certificate.id, cert.id);
+  // D-01/D-02: resolve VPC address + subnet, reserve a free /30 and expose it.
+  assert.equal(lbPre.json.resolved.vpc.vpcId, 850703);
+  assert.equal(lbPre.json.resolved.vpc.subnetId, 1203577);
+  assert.equal(lbPre.json.resolved.vpc.ipv4Range, '10.0.1.244/30');
+  assert.ok(lbPre.json.resolved.nodes.every(n => n.privateIPv4.startsWith('10.0.1.') && n.subnetId === 1203577));
   assert.equal((await api('/nodebalancers/preflight', { method: 'POST', body: { ...lbBody, certificateId: '' } })).json.ok, false);
   assert.equal((await api('/nodebalancers/preflight', { method: 'POST', body: { ...lbBody, nodes: [String(nbOpts.json.instances.find(i => i.label === 'staging-api')?.id || 201)] } })).json.ok, false);
 
@@ -246,6 +255,9 @@ test('SSH keys and HTTPS certificates: upload, validation, lifecycle, guards and
   assert.ok(nbId >= 600);
   assert.equal(created.json.record.certificateId, cert.id);
   assert.equal(created.json.nodebalancer.label, 'lb-cred-test');
+  assert.equal(created.json.record.vpc.subnetId, 1203577);
+  assert.equal(created.json.record.vpc.ipv4Range, '10.0.1.244/30');
+  assert.equal(created.json.record.listeners.length, 2);
   const again = await api('/nodebalancers', { method: 'POST', body: { ...lbBody, idempotencyKey: 'lb-cred-idem-1' } });
   assert.equal(again.status, 201);
   assert.equal(again.json.id, nbId, 'idempotency key must not create a second LB');
@@ -259,15 +271,50 @@ test('SSH keys and HTTPS certificates: upload, validation, lifecycle, guards and
   assert.equal(httpsCfg.cipher_suite, 'recommended');
   assert.equal(httpsCfg.nodes.length, 2);
   assert.ok(httpsCfg.nodes.every(n => n.address.endsWith(':8443')));
+  assert.ok(httpsCfg.nodes.every(n => n.address.startsWith('10.0.1.') && n.subnet_id === 1203577));
   assert.ok(!JSON.stringify(detail.json).includes('BEGIN PRIVATE KEY'));
   const httpCfg = detail.json.configs.find(c => c.protocol === 'http');
   assert.equal(httpCfg.port, 80);
   assert.ok(httpCfg.nodes.every(n => n.address.endsWith(':80')));
 
+  // D-01 regression: instance detail and destroy-impact must also see the VPC IP
+  // (inst.ipv4 from the list no longer contains it), and impact must include LB nodes.
+  const instDetail = await api(`/accounts/prod-account/instances/${n1.id}`);
+  assert.ok(instDetail.json.ipv4.includes('10.0.1.2'));
+  assert.equal(instDetail.json.network.vpcIPv4, '10.0.1.2');
+  assert.equal(instDetail.json.network.subnetId, 1203577);
+  const impact = await api(`/accounts/prod-account/instances/${n1.id}/impact`);
+  assert.equal(impact.status, 200, JSON.stringify(impact.json));
+  assert.ok(impact.json.ipv4.includes('10.0.1.2'));
+  assert.ok(impact.json.nbNodes.some(x => x.nodebalancer === 'lb-cred-test' && x.address.startsWith('10.0.1.2:')), JSON.stringify(impact.json.nbNodes));
+
   let after = (await api('/credentials')).json.certificates.find(c => c.id === cert.id);
   assert.equal(after.usage.total, 1);
   assert.equal(after.usage.refs[0].label, 'lb-cred-test');
   assert.equal(after.usage.refs[0].versionMatch, true);
+
+  // D-07: an HTTPS listener created outside the platform (CCM / external) with
+  // the same leaf certificate must be reconciled into the usage list, even though
+  // it has no lb-records entry, and it must block deletion.
+  const extCreate = await fetch(mockBase + '/v4/nodebalancers', {
+    method: 'POST', headers: { Authorization: 'Bearer cred-prod-token', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ label: 'external-cred-lb', region: 'ap-northeast', type: 'common', configs: [
+      { protocol: 'https', port: 443, algorithm: 'roundrobin', check: 'connection', nodes: [{ label: 'web-prod-01', address: '10.0.1.2:8443', weight: 100, mode: 'accept' }],
+        ssl_cert: certA.certificateChain, ssl_key: certA.privateKey },
+    ] }),
+  });
+  assert.equal(extCreate.status, 200);
+  const extNb = await extCreate.json();
+  after = (await api('/credentials')).json.certificates.find(c => c.id === cert.id);
+  assert.equal(after.usage.total, 2, JSON.stringify(after.usage));
+  const extRef = after.usage.refs.find(r => r.label === 'external-cred-lb');
+  assert.ok(extRef, 'external HTTPS listener should be recognized');
+  assert.equal(extRef.external, true);
+  assert.equal(extRef.versionMatch, true);
+  assert.equal((await api(`/credentials/certificates/${cert.id}`, { method: 'DELETE' })).status, 409, 'externally referenced certificate must not be deleted');
+  assert.equal((await fetch(mockBase + `/v4/nodebalancers/${extNb.id}`, { method: 'DELETE', headers: { Authorization: 'Bearer cred-prod-token' } })).status, 200);
+  after = (await api('/credentials')).json.certificates.find(c => c.id === cert.id);
+  assert.equal(after.usage.total, 1);
   assert.equal((await api(`/credentials/certificates/${cert.id}`, { method: 'DELETE' })).status, 409, 'referenced certificate must not be deleted');
 
   // disable a referenced certificate: existing LB record remains, new preflight is refused
@@ -311,9 +358,18 @@ test('SSH keys and HTTPS certificates: upload, validation, lifecycle, guards and
   assert.equal(sshKey.usage.hosts, 1);
   assert.equal((await api(`/credentials/ssh-keys/${sshKey.id}`, { method: 'DELETE' })).status, 409);
 
+  // D-07: after the host is destroyed, refresh live usage; the BootJob remains
+  // historical but it must no longer inflate key usage or block deletion.
+  assert.equal((await api(`/accounts/prod-account/instances/${newHost.id}`, { method: 'DELETE' })).status, 200);
+  view = await api('/credentials');
+  sshKey = view.json.sshKeys.find(k => k.id === sshKey.id);
+  assert.equal(sshKey.usage.hosts, 0, 'destroyed host must not keep using the SSH key');
+  assert.equal(sshKey.usage.total, 0);
+  assert.equal((await api(`/credentials/ssh-keys/${sshKey.id}`, { method: 'DELETE' })).status, 200);
+
   // final summary is still internally consistent
   view = await api('/credentials');
-  assert.equal(view.json.stats.ssh.total, 1);
+  assert.equal(view.json.stats.ssh.total, 0);
   assert.equal(view.json.stats.tls.total, 0);
-  assert.equal(view.json.stats.resourceRefs, 1);
+  assert.equal(view.json.stats.resourceRefs, 0);
 });

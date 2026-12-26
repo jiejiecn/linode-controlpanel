@@ -1,0 +1,398 @@
+{
+  "run": {
+    "startedAt": "2026-12-26T06:54:00Z",
+    "coreWindow": "2026-12-26T07:04:00Z..2026-12-26T07:31:00Z",
+    "generatedAt": "2026-12-26T07:31:51.846Z",
+    "baseUrl": "http://127.0.0.1:18090",
+    "region": "sg-sin-2",
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef"
+  },
+  "summary": {
+    "total": 52,
+    "byStatus": {
+      "PASS": 34,
+      "PASS*": 12,
+      "FAIL": 5,
+      "BLOCKED": 1
+    },
+    "byPriority": {
+      "P0": {
+        "PASS": 22,
+        "PASS*": 10,
+        "FAIL": 4
+      },
+      "P1": {
+        "PASS": 12,
+        "PASS*": 2,
+        "FAIL": 1,
+        "BLOCKED": 1
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "BASE-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "默认 Node 套件 59/59 通过；LKE integration 1/1 通过；无源码改动。",
+      "evidence": "baseline-tests-default.txt; baseline-tests-lke.txt"
+    },
+    {
+      "id": "ENV-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "真实管理员登录成功；通过面板 API 添加真实 Token（仅末 4 位 374e 回显）；scope 解析为全读 wrote；/api/meta 返回 33 个区域、75 个类型。",
+      "evidence": "initial-state.json; panel-requests.jsonl"
+    },
+    {
+      "id": "ENV-02",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "未登录 /api/instances 返回 401 auth:true；登录后初始实例/NB/VPC/防火墙/LKE/卷均为 0，与官方一致。",
+      "evidence": "initial-state.json"
+    },
+    {
+      "id": "ENV-03",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "真实数据下逐页巡检 15 个主页面（不含工单页），无 console error / pageerror / 失败 API；无 Secret 泄漏。",
+      "evidence": "ui-page-sweep.json"
+    },
+    {
+      "id": "CRED-SSH-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "生成 Ed25519 密钥；上传平台公钥成功；SHA-256 指纹与 ssh-keygen 一致；仅绑定 E2E 账号；未上传私钥。",
+      "evidence": "credentials-v1.json"
+    },
+    {
+      "id": "CRED-SSH-02",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "更新 SSH 公钥备注成功并回读；提交私钥文本被 400 拒绝（只能上传 SSH 公钥，不能上传私钥）。",
+      "evidence": "credential-negative-and-update.json"
+    },
+    {
+      "id": "CRED-CERT-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "上传私有 Root→Intermediate→Leaf 证书链（SAN *.sslip.io）及私钥；链/签名/配对/信任/有效期/指纹校验通过；详情不含私钥/密文。",
+      "evidence": "credentials-v1.json"
+    },
+    {
+      "id": "CRED-CERT-02",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "API 上传证书后，UI 凭据页正确展示；页面/响应不含私钥或密文。证书文件选择器的 UI 上传分支未单独执行（API 上传覆盖）。",
+      "evidence": "credentials-v1.json; screenshots/11-credentials-usage-stale-after-delete.png"
+    },
+    {
+      "id": "CRED-CERT-03",
+      "priority": "P1",
+      "status": "PASS*",
+      "summary": "私钥不匹配与链顺序错误输入均被 400 拒绝。未穷举不受信根/短有效期负向。",
+      "evidence": "credentials-v1.json"
+    },
+    {
+      "id": "VPC-01",
+      "priority": "P0",
+      "status": "FAIL",
+      "summary": "项目内无 VPC 创建 UI 或 API：POST /api/vpcs、POST /api/accounts/:id/vpcs、GET /api/vpc-options 均 404；需求缺口 D-03。",
+      "evidence": "vpc-probe.json; evidence/screenshots/final-07-vpcs.png"
+    },
+    {
+      "id": "VPC-02",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "官方 API 夹具补位创建 VPC #961245 / 子网 #1313274（sg-sin-2，10.42.0.0/24）；不计入项目 VPC 创建通过。",
+      "evidence": "vpc-probe.json"
+    },
+    {
+      "id": "VPC-03",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "面板 VPC 列表/详情成功回读 VPC、子网、VPC IP 10.42.0.2 及主机拓扑；详情显示 NB 预留网段 10.42.0.240/30。",
+      "evidence": "vpc-probe.json; resource-inventory-final.json; screenshots/08-vpc-topology-host-nodebalancer.png"
+    },
+    {
+      "id": "FW-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "UI 创建防火墙 #234414771：3 条入站（22 仅测试 IP/32、80、443）、出站默认 ACCEPT、入站默认 DROP；标签/规则/顺序与官方回读一致，rule v1。",
+      "evidence": "firewall-create-edit.json; screenshots/15-firewall-create-editor.png; screenshots/16-firewall-rule-editor.png"
+    },
+    {
+      "id": "FW-02",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "仅改名称/标签 v1 不变；新增出站 TCP/443 到 10.42.0.0/24 后 v1→v2，指纹 7c55c5f1；UI/官方一致。",
+      "evidence": "firewall-create-edit.json; firewall-edit-rules.json"
+    },
+    {
+      "id": "FW-03",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "重复名称 400；非法端口 99999 400；无新防火墙，写操作计数不变。",
+      "evidence": "negative-validation.json"
+    },
+    {
+      "id": "FW-04",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "主机创建任务自动绑定防火墙；设备列表含 114853875；临时 8099 监听仅主机内 200、公网超时，80 仍 200；删除一次性主机后设备移除。",
+      "evidence": "firewall-block-verification.json; firewall-create-edit.json; host-delete.json"
+    },
+    {
+      "id": "TPL-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "UI 创建自定义模板并绑定平台 SSH 公钥、VPC/子网、防火墙、Debian 12、nginx-ready、禁用密码；标签/版本 1/引用正确。",
+      "evidence": "template-preflight-main.json; screenshots/01-boot-template-platform-key-vpc-firewall.png"
+    },
+    {
+      "id": "TPL-02",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "模板编辑为 v2 并回读；合法 preflight ok:true；重名现主机与多台无 {n} 命名均被 preflight 拒绝；未产生额外主机。",
+      "evidence": "template-edit-v2.json; template-preflight-main.json"
+    },
+    {
+      "id": "HOST-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "UI 快速创建：自定义 Nanode 1GB、sg-sin-2、数量 1、名称 lumen-e2e-1226-rp；preflight 通过；提交返回 202，仅 1 台任务 #1287；同一幂等键复放返回同一任务（在一次性主机任务上验证）。",
+      "evidence": "template-preflight-main.json; host-create-result.json; screenshots/02-host-provisioning.png"
+    },
+    {
+      "id": "HOST-02",
+      "priority": "P0",
+      "status": "FAIL",
+      "summary": "任务 113 秒完成、5 阶段全 done、实例 running 且标签/IP 公网正确；但 hosts[0].privateIPv4 为 null，实际 VPC IP 为 10.42.0.2。缺陷 D-01。",
+      "evidence": "host-create-result.json; instance-readbacks-and-impact.json"
+    },
+    {
+      "id": "HOST-03",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "只用本地私钥 SSH root@172.236.143.26 成功；authorized_keys 恰 1 行且为平台公钥；cloud-init 完成；nginx active，公网 /healthz 返回 lumen-e2e-ok。",
+      "evidence": "final-external-verification.json"
+    },
+    {
+      "id": "HOST-04",
+      "priority": "P0",
+      "status": "FAIL",
+      "summary": "实例列表/详情/状态/事件（6 条）/UI 回读正确；但 destroy impact 的 nbNodes=[]，未识别实际指向 10.42.0.2:80 的 NodeBalancer 节点（D-01 后果）。",
+      "evidence": "instance-readbacks-and-impact.json; host-create-result.json"
+    },
+    {
+      "id": "HOST-05",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "关机 23:17:09Z→offline；NB 两端口 down；开机→running，NB UP、SSH/HTTPS 恢复；重启→running、事件 linode_reboot、NB UP、SSH uptime 重置；最终 running。",
+      "evidence": "host-shutdown.json; host-boot.json; host-reboot.json; final-external-verification.json"
+    },
+    {
+      "id": "HOST-06",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "用同模板创建一次性主机 114855077，SSH 验证；UI 输入名称确认销毁；官方 GET 404、列表 3 台、事件 linode_delete、防火墙设备仅剩主主机；主资源未受影响。",
+      "evidence": "delete-host-job-create.json; host-delete.json; screenshots/06-delete-disposable-host-confirm.png; screenshots/14-delete-host-done.png"
+    },
+    {
+      "id": "HOST-07",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "preflight 拒绝已存在名称与多台命名缺 {n}；未产生新资源。",
+      "evidence": "template-edit-v2.json; template-preflight-main.json"
+    },
+    {
+      "id": "RP-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "主机部署 systemd 托管的 Python echo 后端 127.0.0.1:8080；JSON 含 marker、path/query/headers；本地直连 200。",
+      "evidence": "final-external-verification.json"
+    },
+    {
+      "id": "RP-02",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "Nginx 配置通过 nginx -t；/healthz 200 lumen-e2e-ok；/api/ 反代到 echo；公网直连返回 JSON 并传递 X-E2E-Marker/X-Request-ID/XFF；日志落盘。",
+      "evidence": "final-external-verification.json"
+    },
+    {
+      "id": "RP-03",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "主机 shutdown 后 NB 两个后端节点 down，HTTP/HTTPS 503/不可达；boot 后 nodes_status up=1/down=0，HTTPS 200 且转发恢复；reboot 后同样恢复。",
+      "evidence": "host-shutdown.json; host-boot.json; host-reboot.json; final-external-verification.json"
+    },
+    {
+      "id": "NB-00",
+      "priority": "P1",
+      "status": "FAIL",
+      "summary": "options 返回正确区域/实例/证书；但目标主机 privateIPv4=null 导致 UI 标“无私网 IP”，合法 preflight ok:false 并错误提示“没有私网 IPv4 地址”。",
+      "evidence": "nodebalancer-preflight-blocked.json; screenshots/12-nodebalancer-preflight-blocked-no-private-ip.png"
+    },
+    {
+      "id": "NB-01",
+      "priority": "P0",
+      "status": "FAIL",
+      "summary": "面板 POST /api/nodebalancers 返回 400（无云资源创建），未实现平台 NB 创建/证书自动部署路径。D-01 阻断；D-02 为后续 API 契约风险。已用官方 API 补位测试真实能力。",
+      "evidence": "nodebalancer-create-blocked.json; nodebalancer-preflight-blocked.json"
+    },
+    {
+      "id": "NB-FALLBACK",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "官方 API 夹具补位创建 NB #2808518（Common，sg-sin-2，VPC 后端/10.42.0.240/30，HTTPS+HTTP，证书链+密钥），成功；这不是项目路径通过证据。",
+      "evidence": "nodebalancer-fallback-create.json; nodebalancer-fallback-detail.json"
+    },
+    {
+      "id": "NB-02",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "补位 NB 443 的 ssl_commonname=*.sslip.io；API SHA1 指纹与上传叶证书一致；TLS1.3 验证 OK；HTTP/HTTPS 200；Serving cert serial 3137...F277 与上传相等。",
+      "evidence": "nodebalancer-served-certs.json; final-external-verification.json"
+    },
+    {
+      "id": "NB-03",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "补位 NB 两端口 nodes_status UP；面板 NB 列表/详情正确显示 2 个监听、后端点 UP、连接限速 7/秒；stats 最终可读（288 点）。",
+      "evidence": "nodebalancer-fallback-detail.json; nodebalancer-manage.json"
+    },
+    {
+      "id": "NB-04",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "经补位 NB：HTTP/HTTPS /api/echo 200；返回 host/path/query/marker；XFF 含测试 IP 与 10.42.0.240；XFP=https/http；X-E2E-Marker、X-Request-ID 完整回显；重复请求正常。",
+      "evidence": "final-external-verification.json"
+    },
+    {
+      "id": "NB-05",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "面板改 label + client_conn_throttle=7，立即列表与官方回读一致；stats 可读。节点增删未执行（可选）。",
+      "evidence": "nodebalancer-manage.json"
+    },
+    {
+      "id": "NB-06",
+      "priority": "P1",
+      "status": "BLOCKED",
+      "summary": "平台 LB 未创建（D-01/D-02），无 lb-records 记录，无法执行平台证书替换→待更新→显式更新监听；未修改任何证书。",
+      "evidence": "nodebalancer-fallback-create.json; credentials-v1.json"
+    },
+    {
+      "id": "LKE-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "UI 创建标准集群 #791334，v1.37、sg-sin-2、无 HA、1×g6-standard-2、1 节点池；提交成功，集群 active，节点随后 Ready。",
+      "evidence": "lke-create.json; screenshots/04-lke-explorer-overview.png; screenshots/13-lke-create-confirm.png"
+    },
+    {
+      "id": "LKE-02",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "面板列表/详情/节点池/节点/K8s 版本正确；kubeconfig 下载成功并用 kubectl 连接真实 API；Explorer BFF nodes/namespaces/storageclasses 等 200。",
+      "evidence": "lke-detail-ready.json; lke-create.json"
+    },
+    {
+      "id": "LKE-03",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "PUT 节点池 count 1→2；新增实例 114854109；两个节点均 ready；面板 detail ready=2、vcpu=4、memory=8192；未重建旧节点。",
+      "evidence": "lke-detail-ready.json; resource-inventory-final.json; screenshots/03-lke-false-recycle-warning.png"
+    },
+    {
+      "id": "LKE-04",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "创建 Deployment lumen-e2e-web（nginx:1.27-alpine）Ready=1；scale 1→2→1 均正确；restart 产生新 Pod/新 RS；pause/resume 回读 spec.paused；Pod 日志可读取。",
+      "evidence": "k8s-deployment-create.json; k8s-deployment-scale2.json; k8s-deployment-restart.json; k8s-deployment-pause-logs.json"
+    },
+    {
+      "id": "LKE-05",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "BFF 创建 PVC lumen-e2e-data（10Gi RWO，linode-block-storage-retain）→ Bound；PV Bound/Retain；自动生成 Volume #20032700 10Gi；挂载到 Deployment 后 linode_id=114854109、io_ready=true、active。UI 无创建 PVC 入口（D-05）；集群无默认 StorageClass（显式指定）。",
+      "evidence": "pvc-block-storage.json; pvc-volume-attached.json; screenshots/09-lke-pvc-bound.png"
+    },
+    {
+      "id": "LKE-06",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "UI 创建 LoadBalancer Service lumen-e2e-web-svc（80→80）；CCM 自动创建 NB #2808530 并回填 External IP 172.237.88.186；80/tcp 两节点 UP；HTTP 200 返回 nginx/1.27.5，重复 5 次 200。",
+      "evidence": "lke-service-auto-nodebalancer.json; lke-service-tls-result.json; screenshots/10-lke-service-external-ip.png"
+    },
+    {
+      "id": "LKE-07",
+      "priority": "P0",
+      "status": "PASS*",
+      "summary": "kubectl 创建 TLS Secret lumen-e2e-tls（平台 UI 无写入入口）；BFF 更新 Service 增加 443 与 TLS annotations；CCM 自动创建 443 HTTPS 配置并注入证书，ssl_commonname/fingerprint 与 v1 一致，节点 UP 2/2；HTTPS 验证 OK、200 返回 nginx；HTTP 保持 200。UI 无该配置入口（D-05）。",
+      "evidence": "lke-service-tls-update-request.json; lke-service-tls-result.json; final-external-verification.json; screenshots/05-lke-service-create-form.png"
+    },
+    {
+      "id": "LKE-08",
+      "priority": "P1",
+      "status": "PASS*",
+      "summary": "面板更新 tags（增加 stage:tested）成功并列表/详情/官方回读一致；ACL 只读 200（未启用）；Dashboard API 返回 200 但 upstream url 为空（观察项，未作失败）。",
+      "evidence": "lke-manage-readback.json"
+    },
+    {
+      "id": "LKE-09",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "重复集群名 409；非法地域/版本/空节点池 preflight 返回错误；未产生资源；资源计数不变。",
+      "evidence": "negative-validation.json"
+    },
+    {
+      "id": "QUERY-01",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "面板核心集合与官方对账：instances 3、volumes 1、vpcs 1、firewalls 1、lke 1、nodebalancers 2、placementgroups 0、images 0、public images 37；卷/服务关系正确。",
+      "evidence": "cross-module-readbacks.json; resource-inventory-final.json"
+    },
+    {
+      "id": "QUERY-02",
+      "priority": "P0",
+      "status": "PASS",
+      "summary": "各详情/配置/节点/状态/事件/日志/卷详情均 200 且与修改后状态一致；NB 详情最终 stats 正常；未发现 500/旧值。实例 impact 例外见 HOST-04。",
+      "evidence": "resource-inventory-final.json; instance-readbacks-and-impact.json; cross-module-readbacks.json"
+    },
+    {
+      "id": "QUERY-03",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "events / overview / billing(6) / transfer(1 GB, quota 1.72 TB) / maintenance(0) 正常；事件含创建/关机/开机/重启/删除/NB/VPC/卷等 55 条；无支持工单类事件。",
+      "evidence": "cross-module-readbacks.json; instance-readbacks-and-impact.json"
+    },
+    {
+      "id": "QUERY-04",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "面板写后列表/详情即时读到新值（NB label、LKE tags、防火墙、模板、主机等）；官方 API 直接创建的外部夹具需 refresh=1 属预期；cache-stats 正常。",
+      "evidence": "nodebalancer-manage.json; lke-manage-readback.json; cross-module-readbacks.json"
+    },
+    {
+      "id": "QUERY-05",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "15 个真实数据页面巡检全部可渲染，无 console error / pageerror / HTTP 失败；关键页截图已保存。",
+      "evidence": "ui-page-sweep.json; evidence/screenshots/"
+    },
+    {
+      "id": "QUERY-06",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "未执行任何工单流程；官方 55 条事件中无 ticket/support 动作；无工单创建/回复/修改请求。",
+      "evidence": "instance-readbacks-and-impact.json; ui-page-sweep.json"
+    },
+    {
+      "id": "QUERY-07",
+      "priority": "P1",
+      "status": "PASS",
+      "summary": "负向：重复防火墙名 400、非法端口 400、重复集群 409、非法 LKE preflight errors；未登录 401；资源计数未变化。",
+      "evidence": "negative-validation.json; initial-state.json"
+    }
+  ]
+}

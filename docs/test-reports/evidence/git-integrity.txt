@@ -1,0 +1,35 @@
+LUMEN E2E 2026-12-26 — source integrity check
+
+base HEAD: 0f35a1ded70c862971db3cce0d0a0a44b850c66d
+baseline git diff SHA-256: de143494e75bace61f9c0af5bc2e189150596bb65697b0426cf9b514d11ea26c
+final    git diff SHA-256: de143494e75bace61f9c0af5bc2e189150596bb65697b0426cf9b514d11ea26c
+MATCH: True
+
+Final tracked modifications: 9 files changed, 649 insertions(+), 27 deletions(-)
+
+git status --short (final; docs additions are untracked test deliverables):
+
+﻿ M README.md
+ M package.json
+ M server/index.js
+ M test/mock-api.js
+ M web/app.js
+ M web/firewall.js
+ M web/icons.js
+ M web/index.html
+ M web/views/firewalls.js
+?? docs/screenshots/40-firewalls-list.png
+?? docs/screenshots/41-create-firewall.png
+?? docs/screenshots/42-firewall-rule-editor.png
+?? docs/screenshots/43-edit-firewall.png
+?? docs/screenshots/44-firewall-risk-confirmation.png
+?? docs/screenshots/45-firewall-partial-retry.png
+?? docs/test-plans/
+?? docs/test-reports/
+?? docs/verification/firewalls-ui-results.json
+?? mockups/firewalls-mockups.zip
+?? mockups/firewalls/
+?? server/firewalls.js
+?? test/firewalls.integration.test.js
+?? web/firewalls.css
+?? web/views/firewall-editor.js

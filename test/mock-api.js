@@ -10,7 +10,11 @@
 // Placement-group test hooks (optional): MOCK_PG_REJECT_ASSIGN_IDS / MOCK_PG_REJECT_ASSIGN_LABELS
 // make assign fail for chosen groups so partial-success UI / API flows can be verified.
 import http from 'node:http';
+import crypto from 'node:crypto';
 import { createKubeMock } from './mock-kube.js';
+import { normalizeRuleSetInput, normalizeTags, validateFirewallLabel } from '../web/firewall.js';
+import { parseIpv4Cidr } from '../server/linode.js';
+import { validateVpcInput, VPC_DEFAULT_RANGES } from '../server/vpcs.js';
 
 const kubeMock = createKubeMock();
 
@@ -20,6 +24,17 @@ const inst = (id, label, status, region, type, ipv4, image, s, extra = {}) => ({
   id, label, status, region, type, ipv4, ipv6: `2400:8902::f03c:94ff:fe1a:${id.toString(16)}/128`, image, specs: s,
   tags: [], created: now, updated: now, backups: { enabled: false, last_successful: null }, hypervisor: 'kvm', ...extra,
 });
+const isPrivateIPv4 = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(ip || ''));
+// NodeBalancer returns the leaf's SHA-1 fingerprint in ssl_fingerprint.  Derive
+// the same value in the mock so certificate-usage reconciliation can be tested.
+function sslFingerprintFromPem(pem) {
+  try {
+    const m = String(pem || '').match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/);
+    if (!m) return 'mock-cert';
+    const leaf = new crypto.X509Certificate(m[0]);
+    return crypto.createHash('sha1').update(leaf.raw).digest('hex').toUpperCase().match(/../g).join(':');
+  } catch { return 'mock-cert'; }
+}
 const vol = (id, label, size, region, linode_id, linode_label, status = 'active', extra = {}) => ({
   id, label, size, region, linode_id, linode_label, status, filesystem_path: `/dev/disk/by-id/scsi-0Linode_Volume_${label}`,
   tags: [], created: now, updated: now, hardware_type: 'nvme', encryption: 'enabled', ...extra,
@@ -202,6 +217,14 @@ for (const [region, vpcId, base] of [['ap-south', 850713, 1203601], ['eu-central
   data.a.vpcs.push({ id: vpcId, label: 'prod-vpc', description: '生产业务内网（区域网络方案）', region, ipv4: [{ range: '10.0.0.0/8' }], created: '2026-11-26T02:20:00', updated: now,
     subnets: [subnet(base, 'web', '10.0.1.0/24'), subnet(base + 1, 'app', '10.0.4.0/24'), subnet(base + 2, 'db', '10.0.2.0/24'), subnet(base + 3, 'mgmt', '10.0.9.0/24')] });
 }
+// Current Linode API only exposes public addresses in instance.ipv4; VPC addresses
+// come from GET /linode/instances/{id}/ips (and /vpcs/{id}/ips).  Mirror that in the
+// mock so the real-API new shape is exercised by tests.
+for (const db of Object.values(data)) {
+  const inVpc = new Set();
+  for (const v of db.vpcs || []) for (const s of v.subnets || []) for (const l of s.linodes || []) inVpc.add(l.id);
+  for (const i of db.instances) if (inVpc.has(i.id)) i.ipv4 = (i.ipv4 || []).filter(ip => !isPrivateIPv4(ip));
+}
 function vpcIps(db, v) {
   const out = [];
   for (const s of v.subnets) {
@@ -213,6 +236,23 @@ function vpcIps(db, v) {
     });
   }
   return out;
+}
+function instanceIpPayload(db, i) {
+  const vpcRows = (db.vpcs || []).flatMap(v => vpcIps(db, v)).filter(x => String(x.linode_id) === String(i.id));
+  const vpcAddrs = new Set(vpcRows.map(x => x.address));
+  const rows = (i.ipv4 || []).map(raw => {
+    const address = String(raw).split('/')[0];
+    return { address, gateway: null, subnet_mask: '255.255.255.0', prefix: 24, type: 'ipv4', public: !isPrivateIPv4(address),
+      rdns: null, region: i.region, linode_id: i.id, vpc_id: null, subnet_id: null };
+  });
+  return {
+    ipv4: {
+      public: rows.filter(x => x.public),
+      private: rows.filter(x => !x.public && !vpcAddrs.has(x.address)),
+      shared: [], reserved: [], vpc: vpcRows,
+    },
+    ipv6: { slaac: { address: String(i.ipv6 || '').split('/')[0], public: true, type: 'ipv6', linode_id: i.id, region: i.region } },
+  };
 }
 const ANY = { ipv4: ['0.0.0.0/0'], ipv6: ['::/0'] };
 const rule = (protocol, ports, addresses, action, label, description = null) => ({ protocol, ...(ports ? { ports } : {}), addresses, action, label, description });
@@ -477,10 +517,12 @@ for (const [k, amounts] of Object.entries(INV_AMOUNTS)) {
 
 const keyOf = t => (t.includes('dev') ? 'b' : t.includes('global') ? 'c' : 'a');
 const pick = t => data[keyOf(t)];
-const scopesFor = t => t.endsWith('rolin') ? 'linodes:read_only nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only account:read_only'
-  : t.endsWith('nonb') ? 'linodes:read_write volumes:read_write events:read_only lke:read_only images:read_write'
-  : t.endsWith('rovol') ? 'linodes:read_write nodebalancers:read_write volumes:read_only events:read_only lke:read_write images:read_only'
-  : t.endsWith('noev') ? 'linodes:read_write nodebalancers:read_write volumes:read_write' : '*';
+const scopesFor = t => t.endsWith('rovpc') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_write images:read_only vpc:read_only account:read_only'
+  : t.endsWith('rofw') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only firewall:read_only vpc:read_write account:read_only'
+  : t.endsWith('rolin') ? 'linodes:read_only nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only vpc:read_write account:read_only'
+  : t.endsWith('nonb') ? 'linodes:read_write volumes:read_write events:read_only lke:read_only images:read_write vpc:read_write'
+  : t.endsWith('rovol') ? 'linodes:read_write nodebalancers:read_write volumes:read_only events:read_only lke:read_write images:read_only vpc:read_write'
+  : t.endsWith('noev') ? 'linodes:read_write nodebalancers:read_write volumes:read_write vpc:read_write' : '*';
 const page = d => ({ data: d, page: 1, pages: 1, results: d.length });
 const series = (k = 1) => Array.from({ length: 288 }, (_, i) => [Date.now() - (288 - i) * 300000, Math.abs(Math.sin(i / 20 + k)) * 50 * k + 2]);
 const nodesStatus = (db, cfgId) => {
@@ -492,22 +534,28 @@ const later = (obj, now, final, ms, extra = {}) => { obj.status = now; setTimeou
 const CREATE_MS = Number(process.env.MOCK_CREATE_MS || 900);
 const BOOT_MS = Number(process.env.MOCK_BOOT_MS || 1400);
 const LKE_MS = Number(process.env.MOCK_LKE_MS || 1200);
-let nextInstId = 5100, nextIfaceId = 9600, nextPublicIp = 21, nextFwDeviceId = 80000, nextNbId = 600, nextNbCfgId = 700;
+let nextInstId = 5100, nextIfaceId = 9600, nextPublicIp = 21, nextFwDeviceId = 80000, nextNbId = 600, nextNbCfgId = 700, nextNbNodeId = 900;
+let nextVpcId = 860000, nextSubnetId = 1210000;
 let nextLkeId = 340100;
 let nextPgId = 803500;
+let nextFwId = 176000100;
 const PG_REJECT_ASSIGN_LABELS = new Set(String(process.env.MOCK_PG_REJECT_ASSIGN_LABELS || '').split(',').map(s => s.trim()).filter(Boolean));
 const PG_REJECT_ASSIGN_IDS = new Set(String(process.env.MOCK_PG_REJECT_ASSIGN_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
+const FW_REJECT_RULES_LABELS = new Set(String(process.env.MOCK_FW_REJECT_RULES_LABELS || '').split(',').map(s => s.trim()).filter(Boolean));
+const fwFingerprint = obj => {
+  let h = 0x811c9dc5;
+  for (const ch of JSON.stringify(obj)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+};
 const PG_REGION_IDS = ['ap-northeast', 'ap-south', 'eu-central', 'us-east', 'us-west', 'eu-west'];
 const PG_REGION_PAYLOAD = [
   { id: 'ap-northeast', label: 'Tokyo, JP' }, { id: 'ap-south', label: 'Singapore, SG' }, { id: 'eu-central', label: 'Frankfurt, DE' },
   { id: 'us-east', label: 'Newark, NJ' }, { id: 'us-west', label: 'Fremont, CA' }, { id: 'eu-west', label: 'London, UK' },
 ].map(r => ({
   ...r,
-  capabilities: ['Linodes', 'Kubernetes', 'Block Storage', 'NodeBalancers', 'Placement Groups'],
+  capabilities: ['Linodes', 'Kubernetes', 'Block Storage', 'NodeBalancers', 'Placement Groups', 'VPCs', 'Cloud Firewall'],
   placement_group_limits: { maximum_pgs_per_customer: 20, maximum_linodes_per_pg: 5, maximum_linodes_per_flexible_pg: 250 },
 }));
-const isPrivateIPv4 = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(ip || ''));
-
 http.createServer(async (req, res) => {
   let body = ''; for await (const c of req) body += c;
   const token = (req.headers.authorization || '').replace('Bearer ', '');
@@ -613,6 +661,24 @@ http.createServer(async (req, res) => {
   }
   // like the real API, this endpoint answers "X-OAuth-Scopes: unknown"
   if (p === '/account/maintenance') { res.writeHead(needAccount ? 401 : 200, { 'Content-Type': 'application/json', 'X-OAuth-Scopes': 'unknown' }); return res.end(JSON.stringify(needAccount ? { errors: [{ reason: 'Unauthorized' }] } : page(db.maintenance))); }
+  if (p === '/vpcs' && m === 'POST') {
+    if (!/\*|vpc:read_write/.test(scopesFor(token))) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+    const check = validateVpcInput(b);
+    if (!check.ok) return json(400, { errors: check.errors.map(reason => ({ reason })) });
+    if (db.vpcs.some(v => String(v.label || '').toLowerCase() === check.value.label.toLowerCase())) {
+      return json(400, { errors: [{ reason: 'Label is already in use', field: 'label' }] });
+    }
+    const stamp = new Date().toISOString().replace(/\.\d+Z$/, '');
+    const made = {
+      id: ++nextVpcId, label: check.value.label, description: check.value.description, region: check.value.region,
+      ipv4: VPC_DEFAULT_RANGES.map(r => ({ range: r.label })),
+      subnets: check.value.subnets.map(s => ({ id: ++nextSubnetId, label: s.label, ipv4: s.ipv4, linodes: [], databases: [], nodebalancers: [], created: stamp, updated: stamp })),
+      created: stamp, updated: stamp,
+    };
+    db.vpcs.push(made);
+    addEvent(db, 'vpc_create', { id: made.id, type: 'vpc', label: made.label }, { ago: 0 });
+    return json(200, made);
+  }
   if (p === '/vpcs') return json(200, page(db.vpcs));
   if (seg[0] === 'vpcs' && seg[1]) {
     const v = db.vpcs.find(x => x.id == seg[1]);
@@ -621,7 +687,81 @@ http.createServer(async (req, res) => {
     if (seg[2] === 'ips') return json(200, page(vpcIps(db, v)));
     if (seg[2] === 'subnets') return json(200, page(v.subnets || []));
   }
-  if (p === '/networking/firewalls') return /\*|firewall:/.test(scopesFor(token)) ? json(200, page(db.firewalls)) : json(401, { errors: [{ reason: 'Unauthorized' }] });
+  // cloud firewalls: list / create / get / update metadata / replace the whole rule set
+  if (seg[0] === 'networking' && seg[1] === 'firewalls') {
+    const canReadFw = /\*|firewall:/.test(scopesFor(token));
+    const canWriteFw = /\*|firewall:read_write/.test(scopesFor(token));
+    if (seg.length === 2 && m === 'GET') return canReadFw ? json(200, page(db.firewalls)) : json(401, { errors: [{ reason: 'Unauthorized' }] });
+    if (seg.length === 2 && m === 'POST') {
+      if (!canWriteFw) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+      const label = String(b.label == null ? '' : b.label).trim();
+      const labelErr = validateFirewallLabel(label);
+      if (labelErr) return json(400, { errors: [{ reason: labelErr, field: 'label' }] });
+      if (db.firewalls.some(f => String(f.label || '').toLowerCase() === label.toLowerCase())) return json(400, { errors: [{ reason: 'Label is already in use', field: 'label' }] });
+      const tagRes = normalizeTags(b.tags);
+      if (tagRes.errors.length) return json(400, { errors: tagRes.errors.map(reason => ({ reason, field: 'tags' })) });
+      const ruleRes = normalizeRuleSetInput(b.rules || {});
+      if (ruleRes.errors.length) return json(400, { errors: ruleRes.errors.map(reason => ({ reason, field: 'rules' })) });
+      const made = fw(++nextFwId, label, 'enabled', ruleRes.rules.inbound, ruleRes.rules.outbound, [], {
+        tags: tagRes.tags, version: 1, fp: fwFingerprint({ ...ruleRes.rules, v: 1 }),
+        inPolicy: ruleRes.rules.inbound_policy, outPolicy: ruleRes.rules.outbound_policy, created: now, updated: now,
+      });
+      made.created = now; made.updated = now;
+      db.firewalls.push(made);
+      addEvent(db, 'firewall_create', { id: made.id, type: 'firewall', label: made.label });
+      return json(200, made);
+    }
+    if (seg[2] && seg.length === 3 && m === 'GET') {
+      if (!canReadFw) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+      const f = db.firewalls.find(x => String(x.id) === String(seg[2]));
+      if (!f) return json(404, { errors: [{ reason: 'Not found' }] });
+      return json(200, f);
+    }
+    if (seg[2] && seg.length === 3 && m === 'PUT') {
+      if (!canWriteFw) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+      const f = db.firewalls.find(x => String(x.id) === String(seg[2]));
+      if (!f) return json(404, { errors: [{ reason: 'Not found' }] });
+      if (b.label !== undefined) {
+        const label = String(b.label == null ? '' : b.label).trim();
+        const e = validateFirewallLabel(label);
+        if (e) return json(400, { errors: [{ reason: e, field: 'label' }] });
+        if (db.firewalls.some(x => x !== f && String(x.label || '').toLowerCase() === label.toLowerCase())) return json(400, { errors: [{ reason: 'Label is already in use', field: 'label' }] });
+        f.label = label;
+      }
+      if (b.tags !== undefined) {
+        const t = normalizeTags(b.tags);
+        if (t.errors.length) return json(400, { errors: t.errors.map(reason => ({ reason, field: 'tags' })) });
+        f.tags = t.tags;
+      }
+      if (b.status !== undefined) {
+        if (!['enabled', 'disabled'].includes(b.status)) return json(400, { errors: [{ reason: 'Status must be enabled or disabled', field: 'status' }] });
+        f.status = b.status;
+      }
+      f.updated = now;
+      addEvent(db, 'firewall_update', { id: f.id, type: 'firewall', label: f.label });
+      return json(200, f);
+    }
+    if (seg[2] && seg[3] === 'rules' && seg.length === 4) {
+      if (!canReadFw) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+      const f = db.firewalls.find(x => String(x.id) === String(seg[2]));
+      if (!f) return json(404, { errors: [{ reason: 'Not found' }] });
+      if (m === 'GET') return json(200, f.rules || {});
+      if (m === 'PUT') {
+        if (!canWriteFw) return json(401, { errors: [{ reason: 'Unauthorized' }] });
+        if (FW_REJECT_RULES_LABELS.has(String(f.label))) {
+          FW_REJECT_RULES_LABELS.delete(String(f.label));
+          return json(400, { errors: [{ reason: 'A live migration is in progress for an assigned Linode', field: 'rules' }] });
+        }
+        const nr = normalizeRuleSetInput(b);
+        if (nr.errors.length) return json(400, { errors: nr.errors.map(reason => ({ reason, field: 'rules' })) });
+        const version = (Number(f.rules?.version) || 0) + 1;
+        f.rules = { ...nr.rules, version, fingerprint: fwFingerprint({ ...nr.rules, v: version }), effective_rule_count: nr.rules.inbound.length + nr.rules.outbound.length };
+        f.updated = now;
+        addEvent(db, 'firewall_rules_update', { id: f.id, type: 'firewall', label: f.label });
+        return json(200, f.rules);
+      }
+    }
+  }
   if (seg[0] === 'networking' && seg[1] === 'firewalls' && seg[2] && seg[3] === 'devices') {
     const f = db.firewalls.find(x => x.id == seg[2]);
     if (!f) return json(404, { errors: [{ reason: 'Not found' }] });
@@ -763,7 +903,8 @@ http.createServer(async (req, res) => {
         const base = sub.s.ipv4.replace(/\.0\/\d+$/, '.');
         const priv = base + (sub.s.linodes.length + 2);
         sub.s.linodes.push(L4(id, ++nextIfaceId));
-        ipv4.push(priv);
+        // Keep ipv4 public-only like the current API; /ips exposes this VPC address.
+        void priv;
         vpcRefs.push({ vpcId: sub.v.id, subnetId: sub.s.id });
       }
     }
@@ -789,9 +930,7 @@ http.createServer(async (req, res) => {
     if (seg.length === 3 && m === 'GET') return json(200, i);
     if (seg.length === 3 && m === 'DELETE') { db.instances = db.instances.filter(x => x !== i); db.volumes.forEach(v => { if (v.linode_id === i.id) Object.assign(v, { linode_id: null, linode_label: null }); }); return json(200, {}); }
     if (seg.length === 4 && seg[3] === 'ips' && m === 'GET') {
-      const ips = (i.ipv4 || []).map(address => ({ address: String(address).split('/')[0], gateway: null, subnet_mask: '255.255.255.0', prefix: 24, type: 'ipv4',
-        public: !isPrivateIPv4(address), rdns: null, region: i.region, linode_id: i.id, vpc_id: isPrivateIPv4(address) ? i._vpc || null : null, subnet_id: isPrivateIPv4(address) ? i._subnet || null : null }));
-      return json(200, page(ips));
+      return json(200, instanceIpPayload(db, i));
     }
     if (seg[3] === 'transfer' && seg[4]) { const t = instMonth(i, Number(seg[4]), Number(seg[5])); return t ? json(200, t) : json(404, { errors: [{ reason: 'Not found' }] }); }
     if (seg[3] === 'transfer') return json(200, instTransfer(i));
@@ -815,10 +954,53 @@ http.createServer(async (req, res) => {
     if (!b.label || db.nodebalancers.some(x => String(x.label).toLowerCase() === String(b.label).toLowerCase())) return json(400, { errors: [{ reason: 'Label is already in use', field: 'label' }] });
     if (!['ap-northeast', 'ap-south', 'eu-central', 'us-east', 'us-west', 'eu-west'].includes(b.region)) return json(400, { errors: [{ reason: 'Invalid region', field: 'region' }] });
     if (b.type !== undefined && !['common', 'premium'].includes(b.type)) return json(400, { errors: [{ reason: 'Invalid type', field: 'type' }] });
+    const inlineConfigs = Array.isArray(b.configs) ? b.configs : [];
+    const usedPorts = new Set();
+    for (const c of inlineConfigs) {
+      if (!['http', 'https', 'tcp'].includes(c.protocol)) return json(400, { errors: [{ reason: 'Invalid protocol', field: 'configs' }] });
+      if (!Number.isInteger(c.port) || c.port < 1 || c.port > 65535) return json(400, { errors: [{ reason: 'Invalid port', field: 'configs' }] });
+      if (usedPorts.has(c.port)) return json(400, { errors: [{ reason: 'Port is already configured', field: 'configs' }] });
+      usedPorts.add(c.port);
+      if (!Array.isArray(c.nodes) || !c.nodes.length) return json(400, { errors: [{ reason: 'Configs must include at least one node', field: 'configs' }] });
+      if (c.protocol === 'https' && (!String(c.ssl_cert || '').includes('BEGIN CERTIFICATE') || !String(c.ssl_key || '').includes('PRIVATE KEY'))) {
+        return json(400, { errors: [{ reason: 'SSL certificate and key are required for HTTPS configs', field: 'configs' }] });
+      }
+    }
+    let vpcPlan = null;
+    if (b.vpcs !== undefined) {
+      if (!Array.isArray(b.vpcs) || b.vpcs.length !== 1 || !b.vpcs[0]?.subnet_id) return json(400, { errors: [{ reason: 'NodeBalancer supports exactly one VPC subnet', field: 'vpcs' }] });
+      const want = b.vpcs[0];
+      const found = db.vpcs.flatMap(v => (v.subnets || []).map(s => ({ v, s }))).find(x => String(x.s.id) === String(want.subnet_id));
+      if (!found) return json(400, { errors: [{ reason: 'Invalid VPC subnet', field: 'vpcs' }] });
+      if (found.v.region !== b.region) return json(400, { errors: [{ reason: 'VPC subnet and NodeBalancer must be in the same region', field: 'vpcs' }] });
+      const range = parseIpv4Cidr(want.ipv4_range);
+      if (!range || range.prefix !== 30) return json(400, { errors: [{ reason: 'ipv4_range must be a valid /30', field: 'vpcs' }] });
+      const conflicts = (found.s.nodebalancers || []).some(x => {
+        const y = parseIpv4Cidr(x.ipv4_range);
+        return y && range.base <= y.end && y.base <= range.end;
+      });
+      if (conflicts) return json(400, { errors: [{ reason: 'ipv4_range overlaps an existing NodeBalancer range', field: 'vpcs' }] });
+      vpcPlan = { vpc: found.v, subnet: found.s, subnet_id: Number(found.s.id), ipv4_range: want.ipv4_range };
+    }
     const id = ++nextNbId;
     const made = nb(id, b.label, b.region, `139.162.90.${id % 200 + 10}`, `nb-139-162-90-${id}.${b.region}.nodebalancer.linode.com`, 0, 0, b.type || 'common');
     made.created = iso2(Date.now()); made.updated = made.created;
     db.nodebalancers.push(made); db.configs[id] = [];
+    for (const c of inlineConfigs) {
+      const cfg = { id: ++nextNbCfgId, port: c.port, protocol: c.protocol, algorithm: c.algorithm || 'roundrobin', stickiness: c.stickiness || 'none',
+        check: c.check || 'none', ...(c.check_path ? { check_path: c.check_path } : {}),
+        ...(c.check_interval !== undefined ? { check_interval: c.check_interval } : {}),
+        ...(c.check_timeout !== undefined ? { check_timeout: c.check_timeout } : {}),
+        ...(c.check_attempts !== undefined ? { check_attempts: c.check_attempts } : {}),
+        ...(c.protocol === 'https' ? { cipher_suite: c.cipher_suite || 'recommended', ssl_commonname: 'mock.example', ssl_fingerprint: sslFingerprintFromPem(c.ssl_cert) } : {}) };
+      db.configs[id].push(cfg);
+      db.nodes[cfg.id] = c.nodes.map(n => ({ id: ++nextNbNodeId, status: 'UP', mode: 'accept', weight: 100, ...n }));
+    }
+    if (vpcPlan) {
+      vpcPlan.subnet.nodebalancers ||= [];
+      vpcPlan.subnet.nodebalancers.push({ id, ipv4_range: vpcPlan.ipv4_range });
+      made.vpcs = [vpcPlan];
+    }
     addEvent(db, 'nodebalancer_create', ent('nodebalancer', id, b.label), { ago: 0 });
     return json(200, made);
   }
@@ -830,6 +1012,13 @@ http.createServer(async (req, res) => {
     if (seg.length === 2 && m === 'PUT') { Object.assign(n, b); return json(200, n); }
     if (seg.length === 2 && m === 'DELETE') { db.nodebalancers = db.nodebalancers.filter(x => x !== n); return json(200, {}); }
     if (seg[2] === 'stats') return json(200, { data: { connections: series(20), traffic: { in: series(3000), out: series(9000) } } });
+    if (seg[2] === 'vpcs') {
+      const rows = [];
+      for (const v of db.vpcs) for (const s of v.subnets || []) for (const x of s.nodebalancers || []) if (String(x.id) === String(n.id)) {
+        rows.push({ id: 228000 + rows.length, nodebalancer_id: n.id, vpc_id: v.id, subnet_id: s.id, ipv4_range: x.ipv4_range, purpose: 'backend' });
+      }
+      return json(200, page(rows));
+    }
     if (seg[2] === 'configs' && seg.length === 3 && m === 'POST') {
       if (!/\*|nodebalancers:read_write/.test(scopesFor(token))) return json(401, { errors: [{ reason: 'Unauthorized' }] });
       if (!['http', 'https', 'tcp'].includes(b.protocol)) return json(400, { errors: [{ reason: 'Invalid protocol', field: 'protocol' }] });
@@ -839,7 +1028,7 @@ http.createServer(async (req, res) => {
         return json(400, { errors: [{ reason: 'SSL certificate and key are required for HTTPS configs', field: 'ssl_cert' }] });
       }
       const cfg = { id: ++nextNbCfgId, port: b.port, protocol: b.protocol, algorithm: b.algorithm || 'roundrobin', stickiness: b.stickiness || 'none',
-        check: b.check || 'none', ...(b.check_path ? { check_path: b.check_path } : {}), ...(b.protocol === 'https' ? { cipher_suite: b.cipher_suite || 'recommended', ssl_commonname: 'mock.example', ssl_fingerprint: 'mock-cert' } : {}) };
+        check: b.check || 'none', ...(b.check_path ? { check_path: b.check_path } : {}), ...(b.protocol === 'https' ? { cipher_suite: b.cipher_suite || 'recommended', ssl_commonname: 'mock.example', ssl_fingerprint: sslFingerprintFromPem(b.ssl_cert) } : {}) };
       (db.configs[n.id] ||= []).push(cfg); db.nodes[cfg.id] = [];
       return json(200, cfg);
     }
@@ -852,7 +1041,7 @@ http.createServer(async (req, res) => {
       }
       const allowed = ['protocol', 'port', 'algorithm', 'stickiness', 'check', 'check_path', 'check_interval', 'check_timeout', 'check_attempts', 'cipher_suite', 'proxy_protocol'];
       for (const k of allowed) if (b[k] !== undefined) cfg[k] = b[k];
-      if (b.protocol === 'https' && b.ssl_cert) Object.assign(cfg, { ssl_commonname: 'mock.example', ssl_fingerprint: 'mock-cert-updated' });
+      if (b.protocol === 'https' && b.ssl_cert) Object.assign(cfg, { ssl_commonname: 'mock.example', ssl_fingerprint: sslFingerprintFromPem(b.ssl_cert) });
       return json(200, cfg);
     }
     if (seg.length === 3) return json(200, page((db.configs[seg[1]] || []).map(c => ({ ...c, nodes_status: nodesStatus(db, c.id) }))));

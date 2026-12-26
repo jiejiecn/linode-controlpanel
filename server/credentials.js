@@ -368,6 +368,27 @@ export function createCredentialService({ loadAccounts, dataDir, getBootService,
     const lb = getLbService?.();
     try { return lb?.certificateUsage?.(certId, currentVersion) || { refs: [], total: 0 }; } catch { return { refs: [], total: 0 }; }
   }
+  // SHA-1 fingerprints of the leaf certificate for every retained version.  The
+  // NodeBalancer API reports `ssl_fingerprint` as SHA-1, so this lets the view
+  // reconcile HTTPS listeners created outside the platform (e.g. by CCM) without
+  // exposing the certificate chain or key.
+  function certificateSslFingerprints(id) {
+    const rec = loadStore().certificates.find(c => c.id === id);
+    if (!rec) return [];
+    const out = [];
+    const add = (chainPem, version) => {
+      try {
+        const m = String(chainPem || '').match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/);
+        if (!m) return;
+        const leaf = new crypto.X509Certificate(m[0]);
+        const hex = crypto.createHash('sha1').update(leaf.raw).digest('hex').toUpperCase();
+        out.push({ version: Number(version) || 1, fingerprint: hex.match(/../g).join(':') });
+      } catch {}
+    };
+    add(rec.chainPem, rec.version || 1);
+    for (const v of rec.versions || []) add(v.chainPem, v.version);
+    return out;
+  }
   function keyUsageFor(id) {
     const u = sshUsageMap()[id] || {};
     const hosts = u.hosts || 0, templates = u.templates || 0, activeJobs = u.activeJobs || 0;
@@ -578,6 +599,7 @@ export function createCredentialService({ loadAccounts, dataDir, getBootService,
     previewSshKey, createSshKey, updateSshKey, setSshKeyStatus, deleteSshKey,
     previewCertificate, createCertificate, updateCertificate, setCertificateStatus, replaceCertificate, deleteCertificate, certificateForAccount,
     resolveSshKeys, listSshForAccount, resolveCertificateForDeployment,
+    certificateSslFingerprints,
     // exported for tests / other services
     _internals: { parseCertificateBundle, certState, encryptSecret, decryptSecret },
   };

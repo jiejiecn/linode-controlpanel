@@ -1,0 +1,7 @@
+Sanitized regression evidence copied from temp run directory
+Source: C:/Users/ADMIN/AppData/Local/Temp/linode-lumen-e2e-20261226/regression-evidence
+Dest: C:/Project/Linode/linode-lumen/docs/test-reports/evidence/regression-20261226
+Redactions: account email -> e2e-account@example.invalid; account username -> e2e-username; tester egress IP -> 203.0.113.82; private/secret value fields dropped.
+Screenshot fix-05: tester IP in firewall rule replaced with documentation address 203.0.113.82.
+Excluded raw verbose SSH log, CRLF script and large source diff: 06-ssh-verbose.txt, 06-ssh-verification.txt (replaced with cleaned summary), 08-ssh-after-reboot.txt (replaced with cleaned summary), 33-source-fix.diff, ssh-fix-check.sh
+Screenshots: 11

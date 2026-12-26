@@ -1,0 +1,44 @@
+{
+  "source": "Linode API docs v4.215.0 OpenAPI",
+  "checkedAt": "2026-12-26T07:29:56.884Z",
+  "nodebalancerCreate": {
+    "required": [
+      "region"
+    ],
+    "vpcRoutingField": "vpcs (array; each {subnet_id, ipv4_range?, ipv4_range_auto_assign?})",
+    "inlineConfigsField": "configs[] optional; if supplied each config requires nodes",
+    "codeObserved": "server/loadbalancers.js sends only {label, region, type}; then POST configs without nodes; then POST nodes without subnet_id"
+  },
+  "fallbackRequestFieldsUsed": {
+    "topLevel": [
+      "label",
+      "region",
+      "type",
+      "tags",
+      "vpcs",
+      "configs"
+    ],
+    "vpcs": [
+      {
+        "subnet_id": 1313274,
+        "ipv4_range": "10.42.0.240/30"
+      }
+    ],
+    "configNodes": [
+      "label",
+      "address",
+      "weight",
+      "mode",
+      "subnet_id"
+    ],
+    "configsProtocol": [
+      "https",
+      "http"
+    ],
+    "httpsFields": [
+      "ssl_cert",
+      "ssl_key"
+    ]
+  },
+  "result": "fallback NodeBalancer 2808518 created; 443 ssl_commonname=*.sslip.io, ssl_fingerprint matched; both configs nodes UP; HTTP/HTTPS forwarding verified"
+}

@@ -1,0 +1,111 @@
+{
+  "apply": {
+    "ok": true,
+    "nodebalancerId": 2808745,
+    "certificate": {
+      "id": "cert_c4ca01bd-d8f1-429b-922b-4154da10f314",
+      "name": "Lumen E2E Wildcard 2026-12",
+      "version": 2
+    },
+    "record": {
+      "id": "lb_86538d16-9121-4a7f-aa8c-8d04dbff4c3e",
+      "nodebalancerId": 2808745,
+      "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+      "accountName": "Lumen E2E 1226",
+      "label": "lumen-e2e-1226-nb-project",
+      "region": "sg-sin-2",
+      "type": "common",
+      "certificateId": "cert_c4ca01bd-d8f1-429b-922b-4154da10f314",
+      "certificateName": "Lumen E2E Wildcard 2026-12",
+      "certificateVersion": 2,
+      "createdAt": "2026-12-26T08:26:35.670Z",
+      "createdBy": "admin",
+      "listeners": [
+        {
+          "id": 4273143,
+          "port": 443,
+          "protocol": "https",
+          "nodeCount": 1
+        },
+        {
+          "id": 4273144,
+          "port": 80,
+          "protocol": "http",
+          "nodeCount": 1
+        }
+      ],
+      "vpc": {
+        "vpcId": 961245,
+        "subnetId": 1313274,
+        "subnetCidr": "10.42.0.0/24",
+        "ipv4Range": "10.42.0.248/30"
+      },
+      "nodes": [
+        {
+          "instanceId": "114853875",
+          "label": "lumen-e2e-1226-rp",
+          "privateIPv4": "10.42.0.2",
+          "vpcId": 961245,
+          "subnetId": 1313274
+        }
+      ],
+      "backendPort": 80,
+      "httpEnabled": true,
+      "httpPort": 80,
+      "healthPath": "/healthz",
+      "certificateAppliedAt": "2026-12-26T08:29:00.129Z"
+    }
+  },
+  "configs": [
+    {
+      "id": 4273143,
+      "port": 443,
+      "protocol": "https",
+      "algorithm": "roundrobin",
+      "stickiness": "none",
+      "check": "http",
+      "check_interval": 5,
+      "check_timeout": 3,
+      "check_attempts": 3,
+      "check_path": "/healthz",
+      "check_body": "",
+      "check_passive": true,
+      "proxy_protocol": "none",
+      "cipher_suite": "recommended",
+      "nodebalancer_id": 2808745,
+      "ssl_commonname": "*.sslip.io",
+      "ssl_fingerprint": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8",
+      "nodes_status": {
+        "up": 1,
+        "down": 0
+      },
+      "udp_check_port": 80,
+      "udp_session_timeout": 2
+    },
+    {
+      "id": 4273144,
+      "port": 80,
+      "protocol": "http",
+      "algorithm": "roundrobin",
+      "stickiness": "none",
+      "check": "connection",
+      "check_interval": 31,
+      "check_timeout": 30,
+      "check_attempts": 3,
+      "check_path": "",
+      "check_body": "",
+      "check_passive": true,
+      "proxy_protocol": "none",
+      "cipher_suite": "recommended",
+      "nodebalancer_id": 2808745,
+      "ssl_commonname": "",
+      "ssl_fingerprint": "",
+      "nodes_status": {
+        "up": 1,
+        "down": 0
+      },
+      "udp_check_port": 80,
+      "udp_session_timeout": 2
+    }
+  ]
+}

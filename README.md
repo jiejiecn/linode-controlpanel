@@ -1,6 +1,6 @@
 # Linode Console · LUMEN
 
-一个可独立运行的 **多账号 Linode 云控制面板**：统一管理云主机、负载均衡、块存储、Kubernetes、VPC、防火墙、镜像与账单，接入 Linode 官方 **支持工单** 能力，并支持可实际使用的 **开机模板 + 快速创建主机 + 后台批量开机**、**SSH 公钥 / HTTPS 证书凭据中心**、**使用平台证书创建负载均衡**、**置放群组创建与编辑**、**LKE 集群生命周期与 Kubernetes Cluster Explorer**，以及可配置开关的 **TOTP 两步验证（2FA）**。
+一个可独立运行的 **多账号 Linode 云控制面板**：统一管理云主机、负载均衡、块存储、Kubernetes、VPC、防火墙、镜像与账单，接入 Linode 官方 **支持工单** 能力，并支持可实际使用的 **开机模板 + 快速创建主机 + 后台批量开机**、**SSH 公钥 / HTTPS 证书凭据中心**、**使用平台证书创建负载均衡**、**置放群组创建与编辑**、**防火墙创建与编辑**、**LKE 集群生命周期与 Kubernetes Cluster Explorer**，以及可配置开关的 **TOTP 两步验证（2FA）**。
 
 ![开机模板 + 快速创建：LUMEN 实机界面](docs/screenshots/10-boot-quick-create.png)
 
@@ -134,7 +134,30 @@
 
 ![编辑置放群组：改名、移出 / 加入成员与变更摘要（实机）](docs/screenshots/21-edit-placement-group.png)
 
-### 6. LUMEN 主面板
+### 6. 防火墙 · 创建与编辑（真实功能）
+
+防火墙由只读展示补齐为可创建、可编辑：列表页头新增「新建防火墙」，每行尾部新增编辑铅笔，详情页页头新增「编辑防火墙」。只读 Token 对应入口禁用并说明原因；所属账号在编辑时锁定，关联设备只读展示，本轮不提供绑定 / 解绑或删除。
+
+- **新建 / 编辑工作台**：左侧「01 基本信息 → 02 规则与默认策略」，右侧「本次创建 / 本次变更」摘要。创建时可选择可写账号、填写名称与标签，并逐条配置入站 / 出站规则；默认策略（`DROP` / `ACCEPT`）单独可改。规则编辑器支持 TCP / UDP / ICMP / ALL / IPENCAP / 其他 IANA 协议号、端口格式与范围校验、IPv4 / IPv6 CIDR chip 输入（裸 IP 自动补全为 `/32` 或 `/128`）、允许 / 拒绝、规则名称与说明、实时自然语言预览。入站 + 出站共享 **25 条**上限；每条规则最多 **255 个地址**、**15 个端口或范围片段**。
+- **编辑真实差异**：名称、标签、启停状态、默认策略与规则都可以修改；右侧只列实际变化、预计规则版本与保存后的条数。只改名称 / 标签时只调用 `PUT /networking/firewalls/{id}`，不会平白递增规则版本；规则变化才调用 `PUT /networking/firewalls/{id}/rules` 并**整组替换**（保留顺序、入站与出站两组）。规则表支持行尾编辑 / 删除、删除后撤销、鼠标拖拽与聚焦手柄后 `↑` / `↓` 键盘排序。
+- **风险守卫**：只有保存后相较当前新增或扩大的入站公网暴露才弹二次确认——公网 SSH / RDP、ALL 或缺少端口限制的公网允许规则、无 DROP 兜底的默认允许；默认按钮是「返回修改」，并展示触发规则、暴露地址、生效范围与更安全的替代做法。已有风险在摘要中如实显示，不因改名或无加重编辑反复弹窗。创建时同样走守卫。
+- **部分失败如实反馈**：更新基本信息与更新规则是两个写接口；服务端按需调用并返回逐步 `steps`、`partial` 与重新读取的真实防火墙。若基本信息已保存而规则写入失败，页面保留规则草稿、顶部显示橙色横幅与「重试规则更新」；再次提交只发送失败的规则更新。存在进行中的在线迁移等 API 原因会原样展示。
+- **保留原样**：既有 Rule Set 引用（`{ruleset:id}`）与 Prefix List 引用以只读项 / 只读 chip 展示，整组替换时原样回传；规则数字协议号、无标签 / 说明 / 端口的既有规则可编辑而不丢语义。旧规则的原值会用于「已修改」标记与 diff。
+- **权限与 Mock**：所有写入需要 `firewall:read_write`；`/api/firewall-options`、`POST /api/firewalls`、`PUT /api/firewalls/:accountId/:id` 位于 [server/index.js](server/index.js)，服务端编排位于 [server/firewalls.js](server/firewalls.js)。Mock API 补齐了防火墙创建、元数据更新、整组规则更新与 `MOCK_FW_REJECT_RULES_LABELS` 一次性失败钩子；浏览器与 HTTP 测试覆盖创建、编辑、权限、校验、风险确认、撤销 / 排序 / 离开确认与部分失败重试。
+
+![防火墙列表：页头新建与行尾编辑（实机）](docs/screenshots/40-firewalls-list.png)
+
+![新建防火墙：规则草稿与本次创建摘要（实机）](docs/screenshots/41-create-firewall.png)
+
+![规则编辑器：协议、端口、来源地址与实时预览（实机）](docs/screenshots/42-firewall-rule-editor.png)
+
+![编辑防火墙：差异清单与预计规则版本（实机）](docs/screenshots/43-edit-firewall.png)
+
+![公网风险二次确认：默认返回修改（实机）](docs/screenshots/44-firewall-risk-confirmation.png)
+
+![部分失败：基本信息已保存、保留规则草稿并可重试（实机）](docs/screenshots/45-firewall-partial-retry.png)
+
+### 7. LUMEN 主面板
 
 - 固定玻璃顶栏：**8 个一级入口** —— 概览、云主机 ▾、Kubernetes、网络 ▾、块存储、凭据、费用 ▾、日志 ▾。云主机采用拆分菜单：点击文字直接进入实例列表，点击右侧箭头展开「开机模板 / 镜像 / 置放群组」，进入任一副页时父级保持高亮；网络包含负载均衡 / VPC / 防火墙；费用包含历史账单 / 流量使用；日志（由原「运维」更名）包含操作日志 / 维护日志。支持工单从主导航移到右侧工具栏的「工单」按钮，并以橙色角标显示待处理数量。
 - 统一 LUMEN 视觉的 KPI、玻璃卡、详情抽屉、账号与 Token 弹窗、确认气泡、Toast 通知与加载状态；登录页和登录前的公共静态资源白名单也已更新。
@@ -158,7 +181,7 @@
 
 ![账号与 Token 管理](docs/screenshots/07-accounts-tokens.png)
 
-### 7. 两步验证（TOTP）· 可选配置，默认关闭
+### 8. 两步验证（TOTP）· 可选配置，默认关闭
 
 - **默认关闭**：`server/config.json` 中 `security.require2fa` 默认为 `false`；登录保持原来的「用户名 + 密码」流程，不出现 2FA。配置文件或该字段不存在时也按关闭处理。
 - **开启方式**：把 `security.require2fa` 改为 `true` 后重启服务（可用 `PANEL_CONFIG_FILE` 指定其他配置文件）。首次登录时，密码校验通过后不会直接签发会话，而是进入向导：扫描二维码绑定登录令牌（TOTP，6 位 / 30 秒）→ 输入 App 动态码校验 → 保存 10 个一次性恢复码（支持下载 TXT / 复制全部）→ 完成并进入控制台。
@@ -175,7 +198,7 @@
 
 ![登录第二步：输入动态令牌](docs/screenshots/24-2fa-login.png)
 
-### 8. LKE 集群生命周期 + Kubernetes Explorer（真实功能）
+### 9. LKE 集群生命周期 + Kubernetes Explorer（真实功能）
 
 在 LKE 集群创建之后，继续在同一套 LUMEN 界面里管理集群本身以及集群内的 Kubernetes 资源。设计基线来自 [LKE 生命周期效果图](mockups/lke/README.md) 与 [LKE Explorer 效果图](mockups/lke-explorer/README.md)，实现落在 `server/lke.js`、`server/kube.js`、`web/views/lke.js`、`web/views/lke-create.js`、`web/views/lke-pool-editor.js`、`web/views/lke-confirm.js`、`web/views/lke-explorer.js`、`web/views/lke-deployment-create.js`、`web/views/lke-service-create.js`、`web/views/lke-yaml.js` 与作用域化样式 `web/lke-console.css`。
 
@@ -319,18 +342,16 @@ node server\index.js
 
 ```powershell
 npm test
-# 等价于 node --test test/core.test.js test/twofactor.integration.test.js test/tickets.integration.test.js test/boot.integration.test.js test/credentials.integration.test.js test/placementgroups.integration.test.js
+# 测试文件清单见 package.json；默认套件已包含 firewalls.integration.test.js
 ```
 
-- **39 项 Node 测试全部通过**：本轮新增 TOTP 单元测试（RFC 6238 测试向量、重放保护、恢复码、配置默认值）与 [2FA HTTP 集成测试](test/twofactor.integration.test.js)（首次绑定登录令牌、动态码 / 恢复码登录、待验证 Cookie 不能当会话、配置关闭后密码单因素、重新开启后旧会话失效并恢复 2FA 要求）；此前 37 项核心 / 工单 / 开机 / 凭据 / LB / 置放群组测试保持通过。`test/cert-helper.js` 是测试专用的最小 X.509 证书链生成器，不参与运行时。
-- **浏览器实测 63 项全部通过**（Chrome 1600×1000，真实点击与输入）：
+- **默认 Node 测试套件 59 项全部通过**（本轮实测 59 pass / 0 fail）：新增 [firewalls.integration.test.js](test/firewalls.integration.test.js)，覆盖标签规则、端口 / IPv4 / IPv6 CIDR 校验、25 条共享总预算、风险增量判断、创建 / 仅元数据 / 仅规则 / 无改动更新、只读权限、部分失败与只重试规则；既有的 core/cache/2FA/tickets/boot/credentials/placement groups/LKE helpers/region picker 测试保持通过。`test/cert-helper.js` 是测试专用的最小 X.509 证书链生成器，不参与运行时。
+- **此前各轮浏览器实测记录保留**（Chrome 1600×1000，真实点击与输入）：
   - 既有回归 **35 项**：支持工单、概览 Ticket、VPC / LKE / 防火墙等详情、抽屉与账号弹窗，无 console error；
   - 开机快速创建 **17 项**：模板库搜索、数量 1↔10 边界（含禁用态）、配置 / 区域切换、命名冲突 preflight 阻止创建、5 台后台批量开机、五阶段 / IP / 防火墙校验、新主机出现在「云主机」、任务深链接刷新恢复、模板使用量与本月统计更新；
   - 模板编辑与凭据 **11 项**：新建自定义模板、自动密码策略、自定义 Linode 类型配置、使用模板创建 1 台、一次性密码弹窗与查看后消失、查看后 API 不再保留可读密文。
-- **本轮新增置放群组浏览器实测 32 项全部通过**（Chrome 1600×1000，真实 DOM 点击 / 输入 / 选择，无 console error / runtime warning）：创建页默认反亲和 + 严格策略、账号切换后地域与候选自动刷新、选择 2 台初始成员并创建、列表真实出现 2 台成员、详情入口 → 编辑 → 无改动返回；行尾编辑中改名、移出 1 台并加入 2 台、保存后列表刷新为 3 台；严格上限拦截第 6 台、未保存离开二次确认、放弃后不产生新群组。另在 Mock 测试钩子下验证 6 项部分失败反馈：编辑改名成功但加入成员被拒时，Toast 说明「已保存部分变更」且列表仍为 2 台真实成员；创建群组后初始成员被拒时，列表出现空群组并明确提示。验证记录见 [placement-groups-ui-results.json](docs/verification/placement-groups-ui-results.json)。
-- **此前各轮功能浏览器实测**（Chrome 1600×1000，真实点击、输入与文件选择）：SSH 粘贴 / 文件上传、公钥预览、名称 / 备注编辑、停用 / 启用、删除确认；HTTPS 粘贴验证、解析信息、保存、详情抽屉、停用 / 启用、替换证书与版本差异标记；快速创建主机打开密钥抽屉并加入平台公钥、preflight 通过；创建负载均衡选择平台证书并成功创建、证书引用计数与「更新监听」切换。验证过程无 console error（仅 Chromium 对无 form 包裹密码框的 verbose 建议）。
-- 本轮浏览器验证记录：[credentials-ui-results.json](docs/verification/credentials-ui-results.json)。
-- 记录文件：[既有 UI 回归结果](docs/verification/ui-test-results.json)、[快速创建浏览器测试结果](docs/verification/boot-quick-create-ui-results.json)、[编辑器与凭据浏览器测试结果](docs/verification/boot-editor-ui-results.json)。截图位于 [docs/screenshots](docs/screenshots/)。
+- **本轮防火墙浏览器实测全部通过**（Chrome headless CDP 1600×1000，本地 Mock API + 面板，无 console error / runtime warning）：创建 3 条入站规则、保存并进入新详情（v1）；从列表行尾编辑与详情页头编辑均可用；改名 + 新增标签 + 受限 TCP 9100 规则形成 3 项 diff，保存后 v2；新增公网 SSH 规则被风险确认拦截，返回修改保留 5 条草稿，仍然保存后 v3 且详情显示「SSH 对公网」；另有键盘上移 / 下移、删除后撤销、出站空态与目标地址校验、未保存离开确认。在 `MOCK_FW_REJECT_RULES_LABELS` 钩子下验证部分失败：横幅、仅剩规则待保存、重试后 v8 与列表 / API 一致。验证记录见 [firewalls-ui-results.json](docs/verification/firewalls-ui-results.json)；实机截图见 [40–45](docs/screenshots/)。
+- 此前的置放群组浏览器实测 32 项、各轮功能浏览器实测记录仍保留：[placement-groups-ui-results.json](docs/verification/placement-groups-ui-results.json)、[credentials-ui-results.json](docs/verification/credentials-ui-results.json)、[既有 UI 回归结果](docs/verification/ui-test-results.json)、[快速创建浏览器测试结果](docs/verification/boot-quick-create-ui-results.json)、[编辑器与凭据浏览器测试结果](docs/verification/boot-editor-ui-results.json)。截图位于 [docs/screenshots](docs/screenshots/)。
 
 ## 目录（本版本）
 
@@ -351,6 +372,8 @@ web/views/lke-deployment-create.js / lke-service-create.js / lke-yaml.js / lke-c
 web/lke-console.css          LKE / Explorer 作用域化样式
 web/placementgroup.js       置放群组浏览器侧共享 helper（标签 / 配额 / 默认地域）
 web/placementgroups.css     置放群组工作台、列表与详情入口样式
+web/views/firewall-editor.js  防火墙新建 / 编辑工作台、规则编辑器与公网风险确认
+web/firewalls.css           防火墙工作台 / 弹窗 / 列表入口与响应式样式
 web/app.js                  顶栏分组导航 / 云主机拆分菜单 / 工单按钮 / 面包屑与 View 接入
 web/views/tickets.js        支持工单：列表、会话、回复、新建
 web/lumen.css, fonts/       LUMEN 样式与本地字体
@@ -358,6 +381,7 @@ server/boot.js              模板 / 预检 / 后台 BootJob 编排 / 加密凭�
 server/credentials.js       SSH 公钥解析、X.509 校验、私钥 AES-256-GCM 加密、CRUD 与引用守卫
 server/loadbalancers.js     NodeBalancer 创建 / 预检、平台证书部署与显式更新监听
 server/placementgroups.js   置放群组 options / 校验 / 创建与成员变更编排（含部分失败）
+server/firewalls.js         防火墙 options / 校验 / 创建与基本信息 + 整组规则编排（含部分失败）
 server/lke.js                LKE 校验、创建 / 升级 / 节点池 / ACL 与 HA 编排
 server/kube.js               Explorer BFF：kubeconfig 解析、Kubernetes 客户端、Secret 清洗
 server/index.js             面板 API 与服务端静态资源
@@ -365,6 +389,7 @@ server/tickets.js           工单校验与标准化
 test/boot.integration.test.js  开机模板 + 快速创建的 HTTP 集成测试
 test/credentials.integration.test.js  SSH / HTTPS 凭据 + 创建 LB 完整 HTTP 集成测试
 test/placementgroups.integration.test.js  置放群组 helper、HTTP 编排、权限与部分失败集成测试
+test/firewalls.integration.test.js  防火墙 helper、创建 / 编辑 / 权限 / 风险与部分失败集成测试
 test/lke-helpers.test.js    LKE / Kubernetes helper 单元测试
 test/lke.integration.test.js  LKE 生命周期与 Explorer BFF 集成测试
 test/mock-kube.js           Mock Kubernetes API（供本地与测试使用）
@@ -377,6 +402,7 @@ docs/boot-template-quick-create-design.md  已审批设计基线 + 实现状态�
 mockups/boot-templates/     静态设计稿（可离线打开；不是实际程序运行所需）
 mockups/credentials/        凭据中心与创建 LB 的审批效果图、总览板与实现说明
 mockups/placement-groups/   置放群组创建 / 编辑的审批效果图、总览板与落地状态说明
+mockups/firewalls/          防火墙新建 / 编辑设计稿、效果图与实机截图索引（已落地）
 docs/screenshots/           实机截图
 docs/verification/          浏览器测试记录
 mockups/navigation-refresh/ 菜单重新整理的前后对比效果图、可编辑 HTML 与实际落地说明
@@ -389,5 +415,7 @@ mockups/navigation-refresh/ 菜单重新整理的前后对比效果图、可编�
 [凭据中心设计稿说明](mockups/credentials/README.md) 与 [mockups/credentials](mockups/credentials/) 记录了本轮 SSH 密钥 / HTTPS 证书中心、上传弹窗、证书详情抽屉、创建主机选密钥与创建 LB 选证书的效果图。实际实现沿用相同的页面结构、字段与视觉语言；与 Linode API 能力不一致的两处（SNI 多证书、自动 HTTP→HTTPS 301）在实现时已按真实能力收紧，并在页面上明确说明。静态稿保留作为评审基线，不参与运行时。
 
 [置放群组效果图说明](mockups/placement-groups/README.md) 记录了创建 / 编辑工作台、列表与详情入口的视觉基线（[效果图目录](mockups/placement-groups/)）。实现沿用同一结构：只开放 Linode API 真正可改的 `label` 与成员增删，账号 / 地域 / 类型 / 策略以带锁只读呈现；严格 / 宽松策略卡、上限与部分失败的说明文案按真实 API 返回值呈现。静态效果图保留作为审批基线，实机截图见 [docs/screenshots](docs/screenshots/) 的 19–21。
+
+[防火墙新建与编辑设计稿说明](mockups/firewalls/README.md) 记录了静态设计基线（[效果图目录](mockups/firewalls/)）：列表 / 详情入口、全页新建与编辑工作台、单条规则编辑器、公网风险二次确认，以及按 Linode API 收紧的规则上限与部分失败说明。现已按稿落地：实际代码位于 [server/firewalls.js](server/firewalls.js)、[web/views/firewall-editor.js](web/views/firewall-editor.js)、[web/views/firewalls.js](web/views/firewalls.js)、[web/firewall.js](web/firewall.js) 与 [web/firewalls.css](web/firewalls.css)，实机截图见 [docs/screenshots](docs/screenshots/) 的 40–45，交互与边界记录在 [firewalls-ui-results.json](docs/verification/firewalls-ui-results.json)。
 
 ![LUMEN 登录页](docs/screenshots/01-login.png)

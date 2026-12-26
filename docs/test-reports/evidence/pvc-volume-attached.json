@@ -1,0 +1,609 @@
+{
+  "deployment": {
+    "resource": {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "lumen-e2e-data-user",
+        "namespace": "default",
+        "uid": "3c22f7e8-516e-436d-9995-57a60b810a5b",
+        "resourceVersion": "1230",
+        "generation": 1,
+        "creationTimestamp": "2026-12-26T07:14:46Z",
+        "labels": {
+          "app": "lumen-e2e-data-user"
+        },
+        "managedFields": [
+          {
+            "manager": "unknown",
+            "operation": "Update",
+            "apiVersion": "apps/v1",
+            "time": "2026-12-26T07:14:46Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:metadata": {
+                "f:labels": {
+                  ".": {},
+                  "f:app": {}
+                }
+              },
+              "f:spec": {
+                "f:progressDeadlineSeconds": {},
+                "f:replicas": {},
+                "f:revisionHistoryLimit": {},
+                "f:selector": {},
+                "f:strategy": {
+                  "f:rollingUpdate": {
+                    ".": {},
+                    "f:maxSurge": {},
+                    "f:maxUnavailable": {}
+                  },
+                  "f:type": {}
+                },
+                "f:template": {
+                  "f:metadata": {
+                    "f:labels": {
+                      ".": {},
+                      "f:app": {}
+                    }
+                  },
+                  "f:spec": {
+                    "f:containers": {
+                      "k:{\"name\":\"web\"}": {
+                        ".": {},
+                        "f:image": {},
+                        "f:imagePullPolicy": {},
+                        "f:name": {},
+                        "f:ports": {
+                          ".": {},
+                          "k:{\"containerPort\":80,\"protocol\":\"TCP\"}": {
+                            ".": {},
+                            "f:containerPort": {},
+                            "f:protocol": {}
+                          }
+                        },
+                        "f:resources": {},
+                        "f:terminationMessagePath": {},
+                        "f:terminationMessagePolicy": {},
+                        "f:volumeMounts": {
+                          ".": {},
+                          "k:{\"mountPath\":\"/data\"}": {
+                            ".": {},
+                            "f:mountPath": {},
+                            "f:name": {}
+                          }
+                        }
+                      }
+                    },
+                    "f:dnsPolicy": {},
+                    "f:restartPolicy": {},
+                    "f:schedulerName": {},
+                    "f:securityContext": {},
+                    "f:terminationGracePeriodSeconds": {},
+                    "f:volumes": {
+                      ".": {},
+                      "k:{\"name\":\"data\"}": {
+                        ".": {},
+                        "f:name": {},
+                        "f:persistentVolumeClaim": {
+                          ".": {},
+                          "f:claimName": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "lumen-e2e-data-user"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "lumen-e2e-data-user"
+            }
+          },
+          "spec": {
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "lumen-e2e-data"
+                }
+              }
+            ],
+            "containers": [
+              {
+                "name": "web",
+                "image": "nginx:1.27-alpine",
+                "ports": [
+                  {
+                    "containerPort": 80,
+                    "protocol": "TCP"
+                  }
+                ],
+                "resources": {},
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/data"
+                  }
+                ],
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File",
+                "imagePullPolicy": "IfNotPresent"
+              }
+            ],
+            "restartPolicy": "Always",
+            "terminationGracePeriodSeconds": 30,
+            "dnsPolicy": "ClusterFirst",
+            "securityContext": {},
+            "schedulerName": "default-scheduler"
+          }
+        },
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": "25%",
+            "maxSurge": "25%"
+          }
+        },
+        "revisionHistoryLimit": 10,
+        "progressDeadlineSeconds": 600
+      },
+      "status": {}
+    }
+  },
+  "pod": {
+    "metadata": {
+      "name": "lumen-e2e-data-user-d6546b544-5djtf",
+      "generateName": "lumen-e2e-data-user-d6546b544-",
+      "namespace": "default",
+      "uid": "4e7265cd-b158-4306-a042-e674eb4b74e4",
+      "resourceVersion": "1268",
+      "generation": 1,
+      "creationTimestamp": "2026-12-26T07:14:46Z",
+      "labels": {
+        "app": "lumen-e2e-data-user",
+        "pod-template-hash": "d6546b544",
+        "topology.kubernetes.io/region": "sg-sin-2"
+      },
+      "annotations": {
+        "cni.projectcalico.org/containerID": "44477e7fcb9c58bb1561de82aaaf25d26304b60a7347a6ea210216da095d74bd",
+        "cni.projectcalico.org/podIP": "10.2.0.131/32",
+        "cni.projectcalico.org/podIPs": "10.2.0.131/32"
+      },
+      "ownerReferences": [
+        {
+          "apiVersion": "apps/v1",
+          "kind": "ReplicaSet",
+          "name": "lumen-e2e-data-user-d6546b544",
+          "uid": "85077df0-4158-4edb-8b73-6e0073819b83",
+          "controller": true,
+          "blockOwnerDeletion": true
+        }
+      ],
+      "managedFields": [
+        {
+          "manager": "kube-controller-manager",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:14:46Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:metadata": {
+              "f:generateName": {},
+              "f:labels": {
+                ".": {},
+                "f:app": {},
+                "f:pod-template-hash": {}
+              },
+              "f:ownerReferences": {
+                ".": {},
+                "k:{\"uid\":\"85077df0-4158-4edb-8b73-6e0073819b83\"}": {}
+              }
+            },
+            "f:spec": {
+              "f:containers": {
+                "k:{\"name\":\"web\"}": {
+                  ".": {},
+                  "f:image": {},
+                  "f:imagePullPolicy": {},
+                  "f:name": {},
+                  "f:ports": {
+                    ".": {},
+                    "k:{\"containerPort\":80,\"protocol\":\"TCP\"}": {
+                      ".": {},
+                      "f:containerPort": {},
+                      "f:protocol": {}
+                    }
+                  },
+                  "f:resources": {},
+                  "f:terminationMessagePath": {},
+                  "f:terminationMessagePolicy": {},
+                  "f:volumeMounts": {
+                    ".": {},
+                    "k:{\"mountPath\":\"/data\"}": {
+                      ".": {},
+                      "f:mountPath": {},
+                      "f:name": {}
+                    }
+                  }
+                }
+              },
+              "f:dnsPolicy": {},
+              "f:enableServiceLinks": {},
+              "f:restartPolicy": {},
+              "f:schedulerName": {},
+              "f:securityContext": {},
+              "f:terminationGracePeriodSeconds": {},
+              "f:volumes": {
+                ".": {},
+                "k:{\"name\":\"data\"}": {
+                  ".": {},
+                  "f:name": {},
+                  "f:persistentVolumeClaim": {
+                    ".": {},
+                    "f:claimName": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "manager": "calico",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:15:01Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:metadata": {
+              "f:annotations": {
+                ".": {},
+                "f:cni.projectcalico.org/containerID": {},
+                "f:cni.projectcalico.org/podIP": {},
+                "f:cni.projectcalico.org/podIPs": {}
+              }
+            }
+          },
+          "subresource": "status"
+        },
+        {
+          "manager": "kubelet",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:15:02Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:status": {
+              "f:conditions": {
+                "k:{\"type\":\"ContainersReady\"}": {
+                  ".": {},
+                  "f:lastProbeTime": {},
+                  "f:lastTransitionTime": {},
+                  "f:observedGeneration": {},
+                  "f:status": {},
+                  "f:type": {}
+                },
+                "k:{\"type\":\"Initialized\"}": {
+                  ".": {},
+                  "f:lastProbeTime": {},
+                  "f:lastTransitionTime": {},
+                  "f:observedGeneration": {},
+                  "f:status": {},
+                  "f:type": {}
+                },
+                "k:{\"type\":\"PodReadyToStartContainers\"}": {
+                  ".": {},
+                  "f:lastProbeTime": {},
+                  "f:lastTransitionTime": {},
+                  "f:observedGeneration": {},
+                  "f:status": {},
+                  "f:type": {}
+                },
+                "k:{\"type\":\"PodScheduled\"}": {
+                  "f:observedGeneration": {}
+                },
+                "k:{\"type\":\"Ready\"}": {
+                  ".": {},
+                  "f:lastProbeTime": {},
+                  "f:lastTransitionTime": {},
+                  "f:observedGeneration": {},
+                  "f:status": {},
+                  "f:type": {}
+                }
+              },
+              "f:containerStatuses": {},
+              "f:hostIP": {},
+              "f:hostIPs": {},
+              "f:observedGeneration": {},
+              "f:phase": {},
+              "f:podIP": {},
+              "f:podIPs": {
+                ".": {},
+                "k:{\"ip\":\"10.2.0.131\"}": {
+                  ".": {},
+                  "f:ip": {}
+                }
+              },
+              "f:resources": {},
+              "f:startTime": {}
+            }
+          },
+          "subresource": "status"
+        }
+      ]
+    },
+    "spec": {
+      "volumes": [
+        {
+          "name": "data",
+          "persistentVolumeClaim": {
+            "claimName": "lumen-e2e-data"
+          }
+        },
+        {
+          "name": "kube-api-access-44fhw",
+          "projected": {
+            "sources": [
+              {
+                "serviceAccountToken": {
+                  "expirationSeconds": 3607,
+                  "path": "token"
+                }
+              },
+              {
+                "configMap": {
+                  "name": "kube-root-ca.crt",
+                  "items": [
+                    {
+                      "key": "ca.crt",
+                      "path": "ca.crt"
+                    }
+                  ]
+                }
+              },
+              {
+                "downwardAPI": {
+                  "items": [
+                    {
+                      "path": "namespace",
+                      "fieldRef": {
+                        "apiVersion": "v1",
+                        "fieldPath": "metadata.namespace"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "defaultMode": 420
+          }
+        }
+      ],
+      "containers": [
+        {
+          "name": "web",
+          "image": "nginx:1.27-alpine",
+          "ports": [
+            {
+              "containerPort": 80,
+              "protocol": "TCP"
+            }
+          ],
+          "resources": {},
+          "volumeMounts": [
+            {
+              "name": "data",
+              "mountPath": "/data"
+            },
+            {
+              "name": "kube-api-access-44fhw",
+              "readOnly": true,
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount"
+            }
+          ],
+          "terminationMessagePath": "/dev/termination-log",
+          "terminationMessagePolicy": "File",
+          "imagePullPolicy": "IfNotPresent"
+        }
+      ],
+      "restartPolicy": "Always",
+      "terminationGracePeriodSeconds": 30,
+      "dnsPolicy": "ClusterFirst",
+      "serviceAccountName": "default",
+      "serviceAccount": "default",
+      "nodeName": "lke791334-1124289-7mffj",
+      "securityContext": {},
+      "schedulerName": "default-scheduler",
+      "tolerations": [
+        {
+          "key": "node.kubernetes.io/not-ready",
+          "operator": "Exists",
+          "effect": "NoExecute",
+          "tolerationSeconds": 300
+        },
+        {
+          "key": "node.kubernetes.io/unreachable",
+          "operator": "Exists",
+          "effect": "NoExecute",
+          "tolerationSeconds": 300
+        }
+      ],
+      "priority": 0,
+      "enableServiceLinks": true,
+      "preemptionPolicy": "PreemptLowerPriority"
+    },
+    "status": {
+      "observedGeneration": 1,
+      "phase": "Running",
+      "conditions": [
+        {
+          "type": "PodReadyToStartContainers",
+          "observedGeneration": 1,
+          "status": "True",
+          "lastProbeTime": null,
+          "lastTransitionTime": "2026-12-26T07:15:02Z"
+        },
+        {
+          "type": "Initialized",
+          "observedGeneration": 1,
+          "status": "True",
+          "lastProbeTime": null,
+          "lastTransitionTime": "2026-12-26T07:14:46Z"
+        },
+        {
+          "type": "Ready",
+          "observedGeneration": 1,
+          "status": "True",
+          "lastProbeTime": null,
+          "lastTransitionTime": "2026-12-26T07:15:02Z"
+        },
+        {
+          "type": "ContainersReady",
+          "observedGeneration": 1,
+          "status": "True",
+          "lastProbeTime": null,
+          "lastTransitionTime": "2026-12-26T07:15:02Z"
+        },
+        {
+          "type": "PodScheduled",
+          "observedGeneration": 1,
+          "status": "True",
+          "lastProbeTime": null,
+          "lastTransitionTime": "2026-12-26T07:14:46Z"
+        }
+      ],
+      "hostIP": "192.168.137.168",
+      "hostIPs": [
+        {
+          "ip": "192.168.137.168"
+        },
+        {
+          "ip": "2600:3c15::2000:dfff:feed:aa6a"
+        }
+      ],
+      "podIP": "10.2.0.131",
+      "podIPs": [
+        {
+          "ip": "10.2.0.131"
+        }
+      ],
+      "startTime": "2026-12-26T07:14:46Z",
+      "containerStatuses": [
+        {
+          "name": "web",
+          "state": {
+            "running": {
+              "startedAt": "2026-12-26T07:15:02Z"
+            }
+          },
+          "lastState": {},
+          "ready": true,
+          "restartCount": 0,
+          "image": "docker.io/library/nginx:1.27-alpine",
+          "imageID": "docker.io/library/nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+          "containerID": "containerd://2dfce2c9ab96e1a7b97225fea320cb2b9aa4462455f7d3a670159b430895485e",
+          "started": true,
+          "resources": {},
+          "volumeMounts": [
+            {
+              "name": "data",
+              "mountPath": "/data"
+            },
+            {
+              "name": "kube-api-access-44fhw",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "readOnly": true,
+              "recursiveReadOnly": "Disabled"
+            }
+          ],
+          "user": {
+            "linux": {
+              "uid": 0,
+              "gid": 0,
+              "supplementalGroups": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                6,
+                10,
+                11,
+                20,
+                26,
+                27
+              ]
+            }
+          }
+        }
+      ],
+      "qosClass": "BestEffort",
+      "resources": {}
+    }
+  },
+  "volume": {
+    "id": 20032700,
+    "status": "active",
+    "label": "pvc-c77e1754651f42b2",
+    "created": "2026-12-26T07:14:21",
+    "updated": "2026-12-26T07:15:01",
+    "filesystem_path": "/dev/disk/by-id/scsi-0Linode_Volume_pvc-c77e1754651f42b2",
+    "size": 10,
+    "linode_id": 114854109,
+    "linode_label": "lke791334-1124289-7mffj",
+    "io_ready": true,
+    "region": "sg-sin-2",
+    "tags": [],
+    "hardware_type": "nvme",
+    "encryption": "disabled"
+  },
+  "panelVolumeList": [
+    {
+      "id": 20032700,
+      "status": "active",
+      "label": "pvc-c77e1754651f42b2",
+      "created": "2026-12-26T07:14:21",
+      "updated": "2026-12-26T07:15:01",
+      "filesystem_path": "/dev/disk/by-id/scsi-0Linode_Volume_pvc-c77e1754651f42b2",
+      "size": 10,
+      "linode_id": 114854109,
+      "linode_label": "lke791334-1124289-7mffj",
+      "io_ready": true,
+      "region": "sg-sin-2",
+      "tags": [],
+      "hardware_type": "nvme",
+      "encryption": "disabled",
+      "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+      "accountName": "Lumen E2E 1226"
+    }
+  ],
+  "panelVolumeDetail": {
+    "id": 20032700,
+    "status": "active",
+    "label": "pvc-c77e1754651f42b2",
+    "created": "2026-12-26T07:14:21",
+    "updated": "2026-12-26T07:15:01",
+    "filesystem_path": "/dev/disk/by-id/scsi-0Linode_Volume_pvc-c77e1754651f42b2",
+    "size": 10,
+    "linode_id": 114854109,
+    "linode_label": "lke791334-1124289-7mffj",
+    "io_ready": true,
+    "region": "sg-sin-2",
+    "tags": [],
+    "hardware_type": "nvme",
+    "encryption": "disabled",
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "accountName": "Lumen E2E 1226"
+  }
+}

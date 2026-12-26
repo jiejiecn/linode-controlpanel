@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-26T07:29:51.205Z",
+  "probe": "DELETE nonexistent PVC name lumen-e2e-does-not-exist (never real resource)",
+  "status": 405,
+  "error": "此资源类型不支持在面板中删除",
+  "expectedIfKeyFixed": "Kubernetes 404 for nonexistent object",
+  "finding": "Allow-list key mismatch: route kind is pvc but allow-list includes persistentvolumeclaims only",
+  "codeRef": "server/kube.js:169 and server/kube.js:288"
+}

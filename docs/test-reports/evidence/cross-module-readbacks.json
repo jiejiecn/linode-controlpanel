@@ -1,0 +1,2263 @@
+{
+  "/api/accounts": [
+    {
+      "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+      "name": "Lumen E2E 1226",
+      "email": "e2e-account@example.invalid",
+      "username": "e2e-account",
+      "tokenTail": "374e",
+      "scopes": {
+        "linodes": "read_write",
+        "nodebalancers": "read_write",
+        "volumes": "read_write",
+        "events": "read_write",
+        "lke": "read_write",
+        "images": "read_write",
+        "firewall": "read_write",
+        "account": "read_write"
+      }
+    }
+  ],
+  "/api/instances": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 114853786,
+        "label": "lke791334-1124289-gvnfs",
+        "group": "",
+        "status": "running",
+        "created": "2026-12-26T07:06:11",
+        "updated": "2026-12-26T07:08:18",
+        "type": "g6-standard-2",
+        "ipv4": [
+          "172.237.71.134",
+          "192.168.132.188"
+        ],
+        "ipv6": "2600:3c15::2000:53ff:fe3a:d66b/128",
+        "image": "linode/debian13-kube-v1.37.1",
+        "region": "sg-sin-2",
+        "site_type": "core",
+        "specs": {
+          "disk": 81920,
+          "memory": 4096,
+          "vcpus": 2,
+          "gpus": 0,
+          "transfer": 4000,
+          "accelerated_devices": 0
+        },
+        "alerts": {
+          "cpu": 180,
+          "network_in": 10,
+          "network_out": 10,
+          "transfer_quota": 80,
+          "io": 10000,
+          "system_alerts": [],
+          "user_alerts": []
+        },
+        "backups": {
+          "enabled": false,
+          "available": false,
+          "schedule": {
+            "day": null,
+            "window": null
+          },
+          "last_successful": null
+        },
+        "hypervisor": "kvm",
+        "watchdog_enabled": true,
+        "tags": [],
+        "host_uuid": "35e63ace1e0d91d0308fa47e42e0897cb01cadfc",
+        "has_user_data": false,
+        "placement_group": null,
+        "disk_encryption": "disabled",
+        "lke_cluster_id": 791334,
+        "capabilities": [
+          "Block Storage Encryption",
+          "SMTP Enabled",
+          "Maintenance Policy"
+        ],
+        "interface_generation": "legacy_config",
+        "maintenance_policy": "linode/migrate",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 114853875,
+        "label": "lumen-e2e-1226-rp",
+        "group": "",
+        "status": "running",
+        "created": "2026-12-26T07:07:17",
+        "updated": "2026-12-26T07:21:21",
+        "type": "g6-nanode-1",
+        "ipv4": [
+          "172.236.143.26"
+        ],
+        "ipv6": "2600:3c15::2000:9fff:fe4c:df3f/128",
+        "image": "linode/debian12",
+        "region": "sg-sin-2",
+        "site_type": "core",
+        "specs": {
+          "disk": 25600,
+          "memory": 1024,
+          "vcpus": 1,
+          "gpus": 0,
+          "transfer": 1000,
+          "accelerated_devices": 0
+        },
+        "alerts": {
+          "cpu": 90,
+          "network_in": 10,
+          "network_out": 10,
+          "transfer_quota": 80,
+          "io": 10000,
+          "system_alerts": [],
+          "user_alerts": []
+        },
+        "backups": {
+          "enabled": false,
+          "available": false,
+          "schedule": {
+            "day": null,
+            "window": null
+          },
+          "last_successful": null
+        },
+        "hypervisor": "kvm",
+        "watchdog_enabled": true,
+        "tags": [
+          "e2e:lumen-1226",
+          "managed:lumen",
+          "role:reverse-proxy"
+        ],
+        "host_uuid": "7051022846ff9685ced3a69e0c89163e3ed093e4",
+        "has_user_data": true,
+        "placement_group": null,
+        "disk_encryption": "enabled",
+        "lke_cluster_id": null,
+        "capabilities": [
+          "Block Storage Encryption",
+          "SMTP Enabled",
+          "Maintenance Policy"
+        ],
+        "interface_generation": "legacy_config",
+        "maintenance_policy": "linode/migrate",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 114854109,
+        "label": "lke791334-1124289-7mffj",
+        "group": "",
+        "status": "running",
+        "created": "2026-12-26T07:10:53",
+        "updated": "2026-12-26T07:11:57",
+        "type": "g6-standard-2",
+        "ipv4": [
+          "172.237.80.121",
+          "192.168.137.168"
+        ],
+        "ipv6": "2600:3c15::2000:dfff:feed:aa6a/128",
+        "image": "linode/debian13-kube-v1.37.1",
+        "region": "sg-sin-2",
+        "site_type": "core",
+        "specs": {
+          "disk": 81920,
+          "memory": 4096,
+          "vcpus": 2,
+          "gpus": 0,
+          "transfer": 4000,
+          "accelerated_devices": 0
+        },
+        "alerts": {
+          "cpu": 180,
+          "network_in": 10,
+          "network_out": 10,
+          "transfer_quota": 80,
+          "io": 10000,
+          "system_alerts": [],
+          "user_alerts": []
+        },
+        "backups": {
+          "enabled": false,
+          "available": false,
+          "schedule": {
+            "day": null,
+            "window": null
+          },
+          "last_successful": null
+        },
+        "hypervisor": "kvm",
+        "watchdog_enabled": true,
+        "tags": [],
+        "host_uuid": "7edaf5e6a2fdf4d1134a349b83f3dd1c5d5c251b",
+        "has_user_data": false,
+        "placement_group": null,
+        "disk_encryption": "disabled",
+        "lke_cluster_id": 791334,
+        "capabilities": [
+          "Block Storage Encryption",
+          "SMTP Enabled",
+          "Maintenance Policy"
+        ],
+        "interface_generation": "legacy_config",
+        "maintenance_policy": "linode/migrate",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ]
+  },
+  "/api/volumes": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 20032700,
+        "status": "active",
+        "label": "pvc-c77e1754651f42b2",
+        "created": "2026-12-26T07:14:21",
+        "updated": "2026-12-26T07:15:01",
+        "filesystem_path": "/dev/disk/by-id/scsi-0Linode_Volume_pvc-c77e1754651f42b2",
+        "size": 10,
+        "linode_id": 114854109,
+        "linode_label": "lke791334-1124289-7mffj",
+        "io_ready": true,
+        "region": "sg-sin-2",
+        "tags": [],
+        "hardware_type": "nvme",
+        "encryption": "disabled",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ]
+  },
+  "/api/vpcs": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 961245,
+        "label": "lumen-e2e-1226-vpc",
+        "description": "LUMEN E2E 1226 real integration fixtures",
+        "region": "sg-sin-2",
+        "ipv4": [
+          {
+            "range": "10.0.0.0/8"
+          },
+          {
+            "range": "172.16.0.0/12"
+          },
+          {
+            "range": "192.168.0.0/17"
+          }
+        ],
+        "subnets": [
+          {
+            "id": 1313274,
+            "label": "lumen-e2e-1226-net",
+            "ipv4": "10.42.0.0/24",
+            "linodes": [
+              {
+                "id": 114853875,
+                "interfaces": [
+                  {
+                    "id": 17227434,
+                    "config_id": 117879237,
+                    "active": true
+                  }
+                ]
+              }
+            ],
+            "databases": [],
+            "nodebalancers": [
+              {
+                "id": 2808518,
+                "ipv4_range": "10.42.0.240/30"
+              }
+            ],
+            "created": "2026-12-26T07:04:08",
+            "updated": "2026-12-26T07:04:08"
+          }
+        ],
+        "created": "2026-12-26T07:04:08",
+        "updated": "2026-12-26T07:04:08",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ]
+  },
+  "/api/firewalls": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 234414771,
+        "label": "lumen-e2e-1226-fw-edge",
+        "created": "2026-12-26T07:05:05",
+        "updated": "2026-12-26T07:05:31",
+        "status": "enabled",
+        "rules": {
+          "inbound": [
+            {
+              "protocol": "TCP",
+              "addresses": {
+                "ipv4": [
+                  "203.0.113.82/32"
+                ]
+              },
+              "action": "ACCEPT",
+              "label": "ssh-tester-only",
+              "ports": "22",
+              "description": "Allow SSH only from E2E tester IP /32"
+            },
+            {
+              "protocol": "TCP",
+              "addresses": {
+                "ipv4": [
+                  "0.0.0.0/0"
+                ]
+              },
+              "action": "ACCEPT",
+              "label": "http-public",
+              "ports": "80",
+              "description": "Allow public HTTP 80 for reverse proxy"
+            },
+            {
+              "protocol": "TCP",
+              "addresses": {
+                "ipv4": [
+                  "0.0.0.0/0"
+                ]
+              },
+              "action": "ACCEPT",
+              "label": "https-public",
+              "ports": "443",
+              "description": "Allow public HTTPS 443 for reverse proxy"
+            }
+          ],
+          "inbound_policy": "DROP",
+          "outbound": [
+            {
+              "protocol": "TCP",
+              "addresses": {
+                "ipv4": [
+                  "10.42.0.0/24"
+                ]
+              },
+              "action": "ACCEPT",
+              "label": "e2e-outbound-https",
+              "ports": "443",
+              "description": "Allow HTTPS to E2E subnet"
+            }
+          ],
+          "outbound_policy": "ACCEPT",
+          "version": 2,
+          "fingerprint": "7c55c5f1",
+          "effective_rule_count": 4
+        },
+        "tags": [
+          "e2e:lumen-1226",
+          "edge:e2e"
+        ],
+        "entities": [
+          {
+            "id": 114853875,
+            "type": "linode",
+            "label": "lumen-e2e-1226-rp",
+            "url": "/v4/linode/instances/114853875",
+            "parent_entity": null
+          }
+        ],
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ]
+  },
+  "/api/lke": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 791334,
+        "status": "ready",
+        "created": "2026-12-26T07:06:07",
+        "updated": "2026-12-26T07:06:07",
+        "label": "lumen-e2e-1226-lke",
+        "region": "sg-sin-2",
+        "k8s_version": "1.37",
+        "control_plane": {
+          "high_availability": false
+        },
+        "apl_enabled": false,
+        "tags": [
+          "e2e:lumen-1226",
+          "stage:tested",
+          "team:lumen"
+        ],
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226",
+        "pools": [
+          {
+            "id": 1124289,
+            "type": "g6-standard-2",
+            "typeLabel": "Linode 4GB",
+            "class": "standard",
+            "count": 2,
+            "ready": 2,
+            "vcpus": 2,
+            "memory": 4096,
+            "vcpuTotal": 4,
+            "memoryTotal": 8192,
+            "autoscaler": null,
+            "tags": [],
+            "labels": {},
+            "taints": []
+          }
+        ],
+        "nodes": 2,
+        "ready": 2,
+        "vcpu": 4,
+        "memory": 8192,
+        "upgradeTo": null,
+        "ha": false
+      }
+    ]
+  },
+  "/api/nodebalancers": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 2808518,
+        "label": "lumen-e2e-1226-nb-edge",
+        "region": "sg-sin-2",
+        "type": "common",
+        "backend_connectivity": "vpc",
+        "hostname": "172-236-138-206.ip.linodeusercontent.com",
+        "ipv4": "172.236.138.206",
+        "ipv6": "2600:3c15:1::acec:8ace",
+        "backend_ipv6_prefix": "2600:3c15:0:10:2a:dac6::/96",
+        "frontend_address_type": "public",
+        "frontend_vpc_subnet_id": null,
+        "created": "2026-12-26T07:11:26",
+        "updated": "2026-12-26T07:13:05",
+        "client_conn_throttle": 7,
+        "client_udp_sess_throttle": 0,
+        "lke_cluster": null,
+        "tags": [
+          "e2e:lumen-1226",
+          "owner:lumen-e2e",
+          "role:reverse-proxy"
+        ],
+        "transfer": {
+          "in": 0.22195148468017578,
+          "out": 0.15935134887695312,
+          "total": 0.3813028335571289
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226",
+        "ports": [
+          {
+            "id": 4272788,
+            "port": 443,
+            "protocol": "https",
+            "up": 1,
+            "down": 0
+          },
+          {
+            "id": 4272789,
+            "port": 80,
+            "protocol": "http",
+            "up": 1,
+            "down": 0
+          }
+        ]
+      },
+      {
+        "id": 2808530,
+        "label": "lke791334-bc58b9b5cf28",
+        "region": "sg-sin-2",
+        "type": "common",
+        "backend_connectivity": "legacy",
+        "hostname": "172-237-88-186.ip.linodeusercontent.com",
+        "ipv4": "172.237.88.186",
+        "ipv6": "2600:3c15:1::aced:58ba",
+        "backend_ipv6_prefix": "2600:3c15:0:10:2a:dad2::/96",
+        "frontend_address_type": "public",
+        "frontend_vpc_subnet_id": null,
+        "created": "2026-12-26T07:14:01",
+        "updated": "2026-12-26T07:15:36",
+        "client_conn_throttle": 0,
+        "client_udp_sess_throttle": 0,
+        "lke_cluster": {
+          "id": 791334,
+          "type": "lkecluster",
+          "label": "lumen-e2e-1226-lke",
+          "url": "/v4/lke/clusters/791334"
+        },
+        "tags": [
+          "kubernetes"
+        ],
+        "transfer": {
+          "in": 0.04285430908203125,
+          "out": 0.054080963134765625,
+          "total": 0.09693527221679688
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226",
+        "ports": [
+          {
+            "id": 4272806,
+            "port": 80,
+            "protocol": "http",
+            "up": 2,
+            "down": 0
+          },
+          {
+            "id": 4272816,
+            "port": 443,
+            "protocol": "https",
+            "up": 2,
+            "down": 0
+          }
+        ]
+      }
+    ]
+  },
+  "/api/placementgroups": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": []
+  },
+  "/api/images": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": []
+  },
+  "/api/images/public": [
+    {
+      "id": "linode/almalinux10",
+      "label": "AlmaLinux 10",
+      "vendor": "AlmaLinux",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2035-05-31T04:00:00",
+      "created": "2025-10-01T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/almalinux8",
+      "label": "AlmaLinux 8",
+      "vendor": "AlmaLinux",
+      "size": 4000,
+      "deprecated": false,
+      "eol": "2029-01-01T05:00:00",
+      "created": "2021-05-18T14:28:38",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/almalinux9",
+      "label": "AlmaLinux 9",
+      "vendor": "AlmaLinux",
+      "size": 2500,
+      "deprecated": false,
+      "eol": "2032-05-31T04:00:00",
+      "created": "2022-05-26T22:07:54",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/alpine3.21",
+      "label": "Alpine 3.21",
+      "vendor": "Alpine",
+      "size": 500,
+      "deprecated": false,
+      "eol": "2026-11-01T04:00:00",
+      "created": "2025-09-15T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/alpine3.22",
+      "label": "Alpine 3.22",
+      "vendor": "Alpine",
+      "size": 500,
+      "deprecated": false,
+      "eol": "2027-05-01T04:00:00",
+      "created": "2025-09-15T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/alpine3.23",
+      "label": "Alpine 3.23",
+      "vendor": "Alpine",
+      "size": 500,
+      "deprecated": false,
+      "eol": "2027-11-01T04:00:00",
+      "created": "2026-04-22T15:01:43",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/alpine3.24",
+      "label": "Alpine 3.24",
+      "vendor": "Alpine",
+      "size": 350,
+      "deprecated": false,
+      "eol": "2028-06-01T04:00:00",
+      "created": "2026-08-14T15:36:08",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/alpine3.25",
+      "label": "Alpine 3.25",
+      "vendor": "Alpine",
+      "size": 350,
+      "deprecated": false,
+      "eol": "2028-11-01T04:00:00",
+      "created": "2026-12-17T10:11:34",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/arch",
+      "label": "Arch Linux",
+      "vendor": "Arch",
+      "size": 2500,
+      "deprecated": false,
+      "eol": null,
+      "created": "2016-06-13T20:31:34",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/centos-stream10",
+      "label": "CentOS Stream 10",
+      "vendor": "CentOS",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2030-01-01T05:00:00",
+      "created": "2025-10-01T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/centos-stream9",
+      "label": "CentOS Stream 9",
+      "vendor": "CentOS",
+      "size": 3000,
+      "deprecated": false,
+      "eol": "2027-05-31T04:00:00",
+      "created": "2022-01-05T23:34:00",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/debian12",
+      "label": "Debian 12",
+      "vendor": "Debian",
+      "size": 1800,
+      "deprecated": false,
+      "eol": "2028-06-10T04:00:00",
+      "created": "2023-06-10T15:56:16",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/debian13",
+      "label": "Debian 13",
+      "vendor": "Debian",
+      "size": 1800,
+      "deprecated": false,
+      "eol": "2030-06-30T04:00:00",
+      "created": "2025-09-09T16:15:28",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/fedora43",
+      "label": "Fedora 43",
+      "vendor": "Fedora",
+      "size": 3000,
+      "deprecated": false,
+      "eol": "2026-12-02T05:00:00",
+      "created": "2025-10-28T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/fedora44",
+      "label": "Fedora 44",
+      "vendor": "Fedora",
+      "size": 3000,
+      "deprecated": false,
+      "eol": "2027-06-02T04:00:00",
+      "created": "2026-09-08T14:08:29",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/fedora45",
+      "label": "Fedora 45",
+      "vendor": "Fedora",
+      "size": 2200,
+      "deprecated": false,
+      "eol": "2027-12-08T05:00:00",
+      "created": "2026-12-18T14:56:58",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/gentoo",
+      "label": "Gentoo",
+      "vendor": "Gentoo",
+      "size": 7000,
+      "deprecated": false,
+      "eol": null,
+      "created": "2016-10-25T17:31:25",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/kali",
+      "label": "Kali Linux",
+      "vendor": "Kali",
+      "size": 1536,
+      "deprecated": false,
+      "eol": null,
+      "created": "2022-02-28T17:08:42",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/debian13-kube-v1.34.12",
+      "label": "Kubernetes 1.34.12 on Debian 13",
+      "vendor": "Debian",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2030-06-30T04:00:00",
+      "created": "2026-07-13T15:13:09",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/debian13-kube-v1.35.9",
+      "label": "Kubernetes 1.35.9 on Debian 13",
+      "vendor": "Debian",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2030-06-30T04:00:00",
+      "created": "2026-07-13T15:14:26",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/debian13-kube-v1.36.5",
+      "label": "Kubernetes 1.36.5 on Debian 13",
+      "vendor": "Debian",
+      "size": 2500,
+      "deprecated": false,
+      "eol": "2030-06-30T04:00:00",
+      "created": "2026-08-24T20:21:27",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/debian13-kube-v1.37.1",
+      "label": "Kubernetes 1.37.1 on Debian 13",
+      "vendor": "Debian",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2030-06-30T04:00:00",
+      "created": "2026-10-22T10:38:17",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/opensuse16.0",
+      "label": "openSUSE Leap 16.0",
+      "vendor": "openSUSE",
+      "size": 2000,
+      "deprecated": false,
+      "eol": "2027-10-31T04:00:00",
+      "created": "2026-09-08T14:10:39",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/rocky10",
+      "label": "Rocky Linux 10",
+      "vendor": "Rocky",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2035-05-31T04:00:00",
+      "created": "2025-10-01T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/rocky8",
+      "label": "Rocky Linux 8",
+      "vendor": "Rocky",
+      "size": 4000,
+      "deprecated": false,
+      "eol": "2029-05-31T04:00:00",
+      "created": "2021-06-22T01:56:07",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/rocky9",
+      "label": "Rocky Linux 9",
+      "vendor": "Rocky",
+      "size": 2500,
+      "deprecated": false,
+      "eol": "2032-05-31T04:00:00",
+      "created": "2022-07-15T15:00:09",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/slackware15.0",
+      "label": "Slackware 15.0",
+      "vendor": "Slackware",
+      "size": 12500,
+      "deprecated": false,
+      "eol": null,
+      "created": "2022-02-04T23:25:47",
+      "capabilities": []
+    },
+    {
+      "id": "linode/ubuntu22.04",
+      "label": "Ubuntu 22.04 LTS",
+      "vendor": "Ubuntu",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2027-06-01T04:00:00",
+      "created": "2022-04-21T16:57:06",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/ubuntu22.04-kube",
+      "label": "Ubuntu 22.04 LTS KPP",
+      "vendor": "Ubuntu",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2027-06-01T04:00:00",
+      "created": "2025-06-01T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/ubuntu24.04-kube-vmulti",
+      "label": "Ubuntu 24.04 for LKE",
+      "vendor": "Ubuntu",
+      "size": 4200,
+      "deprecated": false,
+      "eol": "2029-05-31T04:00:00",
+      "created": "2025-10-30T18:29:32",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/ubuntu24.04",
+      "label": "Ubuntu 24.04 LTS",
+      "vendor": "Ubuntu",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2029-05-31T04:00:00",
+      "created": "2024-04-25T13:00:11",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/ubuntu26.04",
+      "label": "Ubuntu 26.04 LTS",
+      "vendor": "Ubuntu",
+      "size": 3100,
+      "deprecated": false,
+      "eol": "2031-05-29T04:00:00",
+      "created": "2026-06-09T21:27:53",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/ubuntu26.10",
+      "label": "Ubuntu 26.10",
+      "vendor": "Ubuntu",
+      "size": 3500,
+      "deprecated": false,
+      "eol": "2027-07-15T04:00:00",
+      "created": "2026-10-30T13:42:42",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/debian11",
+      "label": "Debian 11",
+      "vendor": "Debian",
+      "size": 1500,
+      "deprecated": true,
+      "eol": "2026-06-30T04:00:00",
+      "created": "2021-08-14T22:44:02",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/fedora42",
+      "label": "Fedora 42",
+      "vendor": "Fedora",
+      "size": 3000,
+      "deprecated": true,
+      "eol": "2026-05-13T04:00:00",
+      "created": "2025-09-16T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    },
+    {
+      "id": "linode/ubuntu20.04",
+      "label": "Ubuntu 20.04 LTS",
+      "vendor": "Ubuntu",
+      "size": 3500,
+      "deprecated": true,
+      "eol": "2025-05-29T04:00:00",
+      "created": "2020-04-23T17:59:32",
+      "capabilities": [
+        "cloud-init",
+        "distributed-sites"
+      ]
+    },
+    {
+      "id": "linode/ubuntu25.10",
+      "label": "Ubuntu 25.10",
+      "vendor": "Ubuntu",
+      "size": 3500,
+      "deprecated": true,
+      "eol": "2026-07-01T04:00:00",
+      "created": "2025-10-09T04:00:00",
+      "capabilities": [
+        "cloud-init"
+      ]
+    }
+  ],
+  "/api/credentials": {
+    "sshKeys": [
+      {
+        "id": "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f",
+        "type": "ssh",
+        "name": "lumen-e2e-1226-ed25519",
+        "description": "LUMEN E2E 1226 platform-injected SSH key",
+        "accountIds": [
+          "1fcc21b2-054f-4f09-bf80-cce3e62770ef"
+        ],
+        "publicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlgcifd1EEWZffkm0h1//WdCC369f9Y7CLX0/nljFA3 lumen-e2e-1226",
+        "comment": "lumen-e2e-1226",
+        "keyType": "ssh-ed25519",
+        "keyBits": 256,
+        "curve": null,
+        "fingerprint": "SHA256:Ud4x1NujWZUUdDhBcysrzg/1igcDHwiLZK+HM1rmCd4",
+        "status": "active",
+        "state": "active",
+        "createdAt": "2026-12-26T07:03:58.740Z",
+        "updatedAt": "2026-12-26T07:03:58.740Z",
+        "createdBy": "admin",
+        "usage": {
+          "hosts": 2,
+          "templates": 1,
+          "activeJobs": 0,
+          "total": 3,
+          "lastUsedAt": "2026-12-26T07:24:22.101Z"
+        },
+        "history": [
+          {
+            "type": "created",
+            "at": "2026-12-26T07:03:58.740Z",
+            "by": "admin",
+            "detail": "上传并启用"
+          }
+        ]
+      }
+    ],
+    "certificates": [
+      {
+        "id": "cert_c4ca01bd-d8f1-429b-922b-4154da10f314",
+        "name": "Lumen E2E Wildcard 2026-12",
+        "description": "Private-CA wildcard cert for *.sslip.io; E2E only",
+        "accountIds": [
+          "1fcc21b2-054f-4f09-bf80-cce3e62770ef"
+        ],
+        "status": "active",
+        "createdAt": "2026-12-26T07:03:58.786Z",
+        "updatedAt": "2026-12-26T07:03:58.786Z",
+        "createdBy": "admin",
+        "history": [
+          {
+            "type": "created",
+            "at": "2026-12-26T07:03:58.786Z",
+            "by": "admin",
+            "detail": "上传 v1"
+          }
+        ],
+        "type": "tls",
+        "primaryDomain": "*.sslip.io",
+        "sans": [
+          "*.sslip.io",
+          "sslip.io"
+        ],
+        "issuer": "Lumen E2E Intermediate CA 1226",
+        "fingerprint": "SHA256:jmx/Teb6mAqOnNxQvdrw7Dvi6ZtfWXJRbBqufusS6+4",
+        "fingerprint256": "8E:6C:7F:4D:E6:FA:98:0A:8E:9C:DC:50:BD:DA:F0:EC:3B:E2:E9:9B:5F:59:72:51:6C:1A:AE:7E:EB:12:EB:EE",
+        "serialNumber": "31:37:08:FF:0D:89:84:8B:6E:71:33:28:EE:78:92:93:13:0D:F2:77",
+        "keyType": "RSA 2048",
+        "notBefore": "2026-12-26T07:03:12.000Z",
+        "notAfter": "2027-06-24T07:03:12.000Z",
+        "chainLength": 2,
+        "version": 1,
+        "previousVersions": [],
+        "state": "valid",
+        "daysLeft": 180,
+        "usage": {
+          "refs": [],
+          "total": 0
+        },
+        "hasPrivateKey": true,
+        "keyProtected": true
+      }
+    ],
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "stats": {
+      "ssh": {
+        "total": 1,
+        "active": 1,
+        "disabled": 0,
+        "hosts": 2,
+        "templates": 1
+      },
+      "tls": {
+        "total": 1,
+        "valid": 1,
+        "expiring": 0,
+        "expired": 0,
+        "disabled": 0,
+        "lbRefs": 0
+      },
+      "total": 2,
+      "resourceRefs": 3,
+      "attention": 0
+    },
+    "serverTime": "2026-12-26T07:25:40.139Z"
+  },
+  "/api/boot-templates": {
+    "items": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef:preset:web-prod",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Web 生产",
+        "description": "Debian 12 · Nginx，对外提供 HTTP(S) 的生产主机",
+        "slug": "web-prod",
+        "origin": "preset",
+        "version": 1,
+        "createdAt": "2026-12-26T07:06:19.998Z",
+        "updatedAt": "2026-12-26T07:06:19.998Z",
+        "osId": "linode/debian12",
+        "sshKeyIds": [],
+        "credentialKeyIds": [],
+        "passwordPolicy": "generate",
+        "ipMode": "public_private",
+        "vpcId": "961245",
+        "subnetId": "1313274",
+        "firewallId": "234414771",
+        "bootstrapId": "nginx-ready",
+        "tags": [
+          "role:web",
+          "managed:lumen"
+        ],
+        "labels": {
+          "osLabel": "Debian 12",
+          "sshKeys": [],
+          "firewall": "lumen-e2e-1226-fw-edge",
+          "bootstrap": "nginx-ready",
+          "vpc": "lumen-e2e-1226-vpc",
+          "subnet": "lumen-e2e-1226-net"
+        },
+        "usageCount": 0
+      },
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef:preset:docker",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Docker 主机",
+        "description": "Ubuntu 24.04 LTS · Docker Engine + Compose v2",
+        "slug": "docker",
+        "origin": "preset",
+        "version": 1,
+        "createdAt": "2026-12-26T07:06:19.998Z",
+        "updatedAt": "2026-12-26T07:06:19.998Z",
+        "osId": "linode/ubuntu24.04",
+        "sshKeyIds": [],
+        "credentialKeyIds": [],
+        "passwordPolicy": "generate",
+        "ipMode": "public_private",
+        "vpcId": "961245",
+        "subnetId": "1313274",
+        "firewallId": "234414771",
+        "bootstrapId": "docker-ready",
+        "tags": [
+          "role:docker",
+          "managed:lumen"
+        ],
+        "labels": {
+          "osLabel": "Ubuntu 24.04 LTS",
+          "sshKeys": [],
+          "firewall": "lumen-e2e-1226-fw-edge",
+          "bootstrap": "Docker Engine",
+          "vpc": "lumen-e2e-1226-vpc",
+          "subnet": "lumen-e2e-1226-net"
+        },
+        "usageCount": 0
+      },
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef:preset:internal",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "内网服务",
+        "description": "Rocky Linux 9 · 仅私网 VPC 的内部服务基础环境",
+        "slug": "internal",
+        "origin": "preset",
+        "version": 1,
+        "createdAt": "2026-12-26T07:06:19.998Z",
+        "updatedAt": "2026-12-26T07:06:19.998Z",
+        "osId": "linode/rocky9",
+        "sshKeyIds": [],
+        "credentialKeyIds": [],
+        "passwordPolicy": "generate",
+        "ipMode": "private_only",
+        "vpcId": "961245",
+        "subnetId": "1313274",
+        "firewallId": "234414771",
+        "bootstrapId": "internal-ready",
+        "tags": [
+          "role:internal",
+          "managed:lumen"
+        ],
+        "labels": {
+          "osLabel": "Rocky Linux 9",
+          "sshKeys": [],
+          "firewall": "lumen-e2e-1226-fw-edge",
+          "bootstrap": "Internal base",
+          "vpc": "lumen-e2e-1226-vpc",
+          "subnet": "lumen-e2e-1226-net"
+        },
+        "usageCount": 0
+      },
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef:preset:ci-runner",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "CI Runner",
+        "description": "Ubuntu 22.04 LTS · GitLab Runner（Docker executor）",
+        "slug": "ci-runner",
+        "origin": "preset",
+        "version": 1,
+        "createdAt": "2026-12-26T07:06:19.998Z",
+        "updatedAt": "2026-12-26T07:06:19.998Z",
+        "osId": "linode/ubuntu22.04",
+        "sshKeyIds": [],
+        "credentialKeyIds": [],
+        "passwordPolicy": "generate",
+        "ipMode": "public_only",
+        "vpcId": null,
+        "subnetId": null,
+        "firewallId": "234414771",
+        "bootstrapId": "ci-runner",
+        "tags": [
+          "role:ci",
+          "managed:lumen"
+        ],
+        "labels": {
+          "osLabel": "Ubuntu 22.04 LTS",
+          "sshKeys": [],
+          "firewall": "lumen-e2e-1226-fw-edge",
+          "bootstrap": "GitLab Runner",
+          "vpc": null,
+          "subnet": null
+        },
+        "usageCount": 0
+      },
+      {
+        "id": "tpl_46dc6797-afac-4987-bf09-00e4753de849",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E Reverse Proxy 1226",
+        "description": "E2E v2: platform SSH key + VPC + firewall + nginx-ready; reverse-proxy host recipe",
+        "osId": "linode/debian12",
+        "sshKeyIds": [],
+        "credentialKeyIds": [
+          "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f"
+        ],
+        "passwordPolicy": "disabled",
+        "ipMode": "public_private",
+        "vpcId": "961245",
+        "subnetId": "1313274",
+        "firewallId": "234414771",
+        "bootstrapId": "nginx-ready",
+        "tags": [
+          "e2e:lumen-1226",
+          "role:reverse-proxy",
+          "managed:lumen",
+          "rev:2"
+        ],
+        "slug": "lumen-e2e-reverse-proxy-12",
+        "origin": "custom",
+        "version": 2,
+        "createdAt": "2026-12-26T07:06:35.033Z",
+        "updatedAt": "2026-12-26T07:07:40.017Z",
+        "labels": {
+          "osLabel": "Debian 12",
+          "sshKeys": [
+            "lumen-e2e-1226-ed25519"
+          ],
+          "firewall": "lumen-e2e-1226-fw-edge",
+          "bootstrap": "nginx-ready",
+          "vpc": "lumen-e2e-1226-vpc",
+          "subnet": "lumen-e2e-1226-net"
+        },
+        "usageCount": 1
+      }
+    ],
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "errors": [],
+    "stats": {
+      "total": 5,
+      "presets": 4,
+      "custom": 1,
+      "accounts": 1,
+      "usedThisMonth": 2,
+      "avgReadySeconds": 107,
+      "completedJobs": 2
+    }
+  },
+  "/api/events?days=7": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 1809657781,
+        "action": "linode_delete",
+        "created": "2026-12-26T07:25:02",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 35,
+        "message": null,
+        "entity": {
+          "id": 114855077,
+          "type": "linode",
+          "label": "lumen-e2e-1226-del"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809657780,
+        "action": "linode_shutdown",
+        "created": "2026-12-26T07:25:02",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 24,
+        "message": null,
+        "entity": {
+          "id": 114855077,
+          "type": "linode",
+          "label": "lumen-e2e-1226-del"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809656934,
+        "action": "linode_boot",
+        "created": "2026-12-26T07:23:42",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 37,
+        "message": null,
+        "entity": {
+          "id": 114855077,
+          "type": "linode",
+          "label": "lumen-e2e-1226-del"
+        },
+        "secondary": {
+          "id": 117880447,
+          "type": "linode_config",
+          "label": "My Debian 12 Disk Profile"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809656925,
+        "action": "firewall_apply",
+        "created": "2026-12-26T07:23:41",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 8,
+        "message": null,
+        "entity": {
+          "id": 114855077,
+          "type": "linode",
+          "label": "lumen-e2e-1226-del"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809656924,
+        "action": "firewall_device_add",
+        "created": "2026-12-26T07:23:41",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 234414771,
+          "type": "firewall",
+          "label": "lumen-e2e-1226-fw-edge"
+        },
+        "secondary": {
+          "id": 114855077,
+          "type": "linode",
+          "label": "lumen-e2e-1226-del"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809656320,
+        "action": "linode_create",
+        "created": "2026-12-26T07:22:44",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 45,
+        "message": null,
+        "entity": {
+          "id": 114855077,
+          "type": "linode",
+          "label": "lumen-e2e-1226-del"
+        },
+        "secondary": {
+          "id": "linode/debian12",
+          "type": "image",
+          "label": "Debian 12"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809654788,
+        "action": "linode_reboot",
+        "created": "2026-12-26T07:20:23",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 59,
+        "message": null,
+        "entity": {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp"
+        },
+        "secondary": {
+          "id": 117879237,
+          "type": "linode_config",
+          "label": "My Debian 12 Disk Profile"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809653039,
+        "action": "linode_boot",
+        "created": "2026-12-26T07:18:19",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 41,
+        "message": null,
+        "entity": {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp"
+        },
+        "secondary": {
+          "id": 117879237,
+          "type": "linode_config",
+          "label": "My Debian 12 Disk Profile"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809652074,
+        "action": "linode_shutdown",
+        "created": "2026-12-26T07:17:11",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 30,
+        "message": null,
+        "entity": {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809651789,
+        "action": "lke_cluster_update",
+        "created": "2026-12-26T07:16:57",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 791334,
+          "type": "lkecluster",
+          "label": "lumen-e2e-1226-lke"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809650855,
+        "action": "nodebalancer_config_create",
+        "created": "2026-12-26T07:15:24",
+        "status": "notification",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 2808530,
+          "type": "nodebalancer",
+          "label": "lke791334-bc58b9b5cf28"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809650289,
+        "action": "volume_attach",
+        "created": "2026-12-26T07:14:48",
+        "status": "finished",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": 12,
+        "message": null,
+        "entity": {
+          "id": 20032700,
+          "type": "volume",
+          "label": "pvc-c77e1754651f42b2"
+        },
+        "secondary": {
+          "id": 114854109,
+          "type": "linode",
+          "label": "lke791334-1124289-7mffj"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809650052,
+        "action": "volume_create",
+        "created": "2026-12-26T07:14:21",
+        "status": "notification",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 20032700,
+          "type": "volume",
+          "label": "pvc-c77e1754651f42b2"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809649837,
+        "action": "nodebalancer_create",
+        "created": "2026-12-26T07:14:01",
+        "status": "notification",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 2808530,
+          "type": "nodebalancer",
+          "label": "lke791334-bc58b9b5cf28"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809649280,
+        "action": "nodebalancer_update",
+        "created": "2026-12-26T07:13:05",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 2808518,
+          "type": "nodebalancer",
+          "label": "lumen-e2e-1226-nb-edge"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809648254,
+        "action": "linode_config_update",
+        "created": "2026-12-26T07:11:26",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 25,
+        "message": null,
+        "entity": {
+          "id": 95997670,
+          "type": "linode",
+          "label": "lb12428-sin2"
+        },
+        "secondary": {
+          "id": 99465685,
+          "type": "linode_config",
+          "label": "boot_config"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809648252,
+        "action": "linode_config_update",
+        "created": "2026-12-26T07:11:26",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 30,
+        "message": null,
+        "entity": {
+          "id": 95997684,
+          "type": "linode",
+          "label": "lb12438-sin2"
+        },
+        "secondary": {
+          "id": 99465694,
+          "type": "linode_config",
+          "label": "boot_config"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809648251,
+        "action": "nodebalancer_create",
+        "created": "2026-12-26T07:11:26",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 2808518,
+          "type": "nodebalancer",
+          "label": "lumen-e2e-1226-nb-edge"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809647989,
+        "action": "linode_boot",
+        "created": "2026-12-26T07:11:05",
+        "status": "finished",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": 53,
+        "message": null,
+        "entity": {
+          "id": 114854109,
+          "type": "linode",
+          "label": "lke791334-1124289-7mffj"
+        },
+        "secondary": {
+          "id": 117879491,
+          "type": "linode_config",
+          "label": "Boot Config"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809647983,
+        "action": "linode_config_create",
+        "created": "2026-12-26T07:11:05",
+        "status": "notification",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 114854109,
+          "type": "linode",
+          "label": "lke791334-1124289-7mffj"
+        },
+        "secondary": {
+          "id": 117879491,
+          "type": "linode_config",
+          "label": "Boot Config"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809647964,
+        "action": "disk_create",
+        "created": "2026-12-26T07:11:03",
+        "status": "finished",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": 31,
+        "message": null,
+        "entity": {
+          "id": 114854109,
+          "type": "linode",
+          "label": "lke791334-1124289-7mffj"
+        },
+        "secondary": {
+          "id": 213506734,
+          "type": "disk",
+          "label": "Boot Disk"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809647875,
+        "action": "linode_create",
+        "created": "2026-12-26T07:10:54",
+        "status": "finished",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": 5,
+        "message": null,
+        "entity": {
+          "id": 114854109,
+          "type": "linode",
+          "label": "lke791334-1124289-7mffj"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809646088,
+        "action": "linode_boot",
+        "created": "2026-12-26T07:08:16",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 43,
+        "message": null,
+        "entity": {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp"
+        },
+        "secondary": {
+          "id": 117879237,
+          "type": "linode_config",
+          "label": "My Debian 12 Disk Profile"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809646075,
+        "action": "firewall_apply",
+        "created": "2026-12-26T07:08:15",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 13,
+        "message": null,
+        "entity": {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809646074,
+        "action": "firewall_device_add",
+        "created": "2026-12-26T07:08:15",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 234414771,
+          "type": "firewall",
+          "label": "lumen-e2e-1226-fw-edge"
+        },
+        "secondary": {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809645603,
+        "action": "linode_boot",
+        "created": "2026-12-26T07:07:18",
+        "status": "finished",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": 61,
+        "message": null,
+        "entity": {
+          "id": 114853786,
+          "type": "linode",
+          "label": "lke791334-1124289-gvnfs"
+        },
+        "secondary": {
+          "id": 117879235,
+          "type": "linode_config",
+          "label": "Boot Config"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809645600,
+        "action": "linode_config_create",
+        "created": "2026-12-26T07:07:18",
+        "status": "notification",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 114853786,
+          "type": "linode",
+          "label": "lke791334-1124289-gvnfs"
+        },
+        "secondary": {
+          "id": 117879235,
+          "type": "linode_config",
+          "label": "Boot Config"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809645599,
+        "action": "linode_create",
+        "created": "2026-12-26T07:07:17",
+        "status": "finished",
+        "username": "e2e-account",
+        "duration": 52,
+        "message": null,
+        "entity": {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp"
+        },
+        "secondary": {
+          "id": "linode/debian12",
+          "type": "image",
+          "label": "Debian 12"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809645589,
+        "action": "disk_create",
+        "created": "2026-12-26T07:07:16",
+        "status": "finished",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": 38,
+        "message": null,
+        "entity": {
+          "id": 114853786,
+          "type": "linode",
+          "label": "lke791334-1124289-gvnfs"
+        },
+        "secondary": {
+          "id": 213506279,
+          "type": "disk",
+          "label": "Boot Disk"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809645577,
+        "action": "stackscript_create",
+        "created": "2026-12-26T07:07:15",
+        "status": "notification",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 2405933,
+          "type": "stackscript",
+          "label": "debian13-kube-bd2f6efbe00d"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809645006,
+        "action": "linode_create",
+        "created": "2026-12-26T07:06:11",
+        "status": "finished",
+        "username": "lke-service-account-f3ce23187e2e",
+        "duration": 6,
+        "message": null,
+        "entity": {
+          "id": 114853786,
+          "type": "linode",
+          "label": "lke791334-1124289-gvnfs"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809645003,
+        "action": "lke_control_plane_acl_create",
+        "created": "2026-12-26T07:06:11",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 791334,
+          "type": "lkecluster",
+          "label": "lumen-e2e-1226-lke"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809645002,
+        "action": "lke_cluster_create",
+        "created": "2026-12-26T07:06:11",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 791334,
+          "type": "lkecluster",
+          "label": "lumen-e2e-1226-lke"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809644646,
+        "action": "firewall_rules_update",
+        "created": "2026-12-26T07:05:31",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 234414771,
+          "type": "firewall",
+          "label": "lumen-e2e-1226-fw-edge"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809644549,
+        "action": "firewall_update",
+        "created": "2026-12-26T07:05:22",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 234414771,
+          "type": "firewall",
+          "label": "lumen-e2e-1226-fw-edge"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809644377,
+        "action": "firewall_create",
+        "created": "2026-12-26T07:05:05",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 234414771,
+          "type": "firewall",
+          "label": "lumen-e2e-1226-fw-edge"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809643805,
+        "action": "subnet_create",
+        "created": "2026-12-26T07:04:08",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 1313274,
+          "type": "subnet",
+          "label": "lumen-e2e-1226-net"
+        },
+        "secondary": {
+          "id": 961245,
+          "type": "vpc",
+          "label": "lumen-e2e-1226-vpc"
+        },
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809643804,
+        "action": "vpc_create",
+        "created": "2026-12-26T07:04:08",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 961245,
+          "type": "vpc",
+          "label": "lumen-e2e-1226-vpc"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1809630680,
+        "action": "token_create",
+        "created": "2026-12-26T06:44:58",
+        "status": "notification",
+        "username": "e2e-account",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 78551208,
+          "type": "token",
+          "label": "test-dsh"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 1806272563,
+        "action": "token_delete",
+        "created": "2026-12-23T09:06:28",
+        "status": "notification",
+        "username": "delegate-Wanshi-Admin-57f8160bc4d3e251",
+        "duration": null,
+        "message": null,
+        "entity": {
+          "id": 78395061,
+          "type": "token",
+          "label": "delegate-Wanshi-Admin-57f8160bc4d3e251_8137297_1798016706"
+        },
+        "secondary": null,
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ],
+    "days": 7,
+    "limitPerAccount": 1000
+  },
+  "/api/maintenance": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": []
+  },
+  "/api/overview": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226",
+        "billing": {
+          "company": "E2E Test Account",
+          "email": "e2e-account@example.invalid",
+          "balance": 0,
+          "accrued": 0.15,
+          "activeSince": "2025-12-23T08:48:18"
+        },
+        "transfer": {
+          "used": 1,
+          "quota": 1717,
+          "billable": 0
+        }
+      }
+    ]
+  },
+  "/api/billing": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226",
+        "accrued": 0.15,
+        "activeSince": "2025-12-23T08:48:18"
+      }
+    ],
+    "items": [
+      {
+        "id": 33084039,
+        "label": "Invoice #33084039",
+        "date": "2026-12-01T05:49:58",
+        "subtotal": 165.77,
+        "tax": 0,
+        "total": 165.77,
+        "taxSummary": [],
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 32113331,
+        "label": "Invoice #32113331",
+        "date": "2026-07-01T04:38:15",
+        "subtotal": 140.83,
+        "tax": 0,
+        "total": 140.83,
+        "taxSummary": [],
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 31868297,
+        "label": "Invoice #31868297",
+        "date": "2026-06-01T04:40:36",
+        "subtotal": 2000.01,
+        "tax": 0,
+        "total": 2000.01,
+        "taxSummary": [],
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 31642799,
+        "label": "Invoice #31642799",
+        "date": "2026-05-01T04:41:42",
+        "subtotal": 2805.14,
+        "tax": 0,
+        "total": 2805.14,
+        "taxSummary": [],
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 31417331,
+        "label": "Invoice #31417331",
+        "date": "2026-04-01T04:46:27",
+        "subtotal": 1621.08,
+        "tax": 0,
+        "total": 1621.08,
+        "taxSummary": [],
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      },
+      {
+        "id": 30983488,
+        "label": "Invoice #30983488",
+        "date": "2026-02-01T05:34:05",
+        "subtotal": 67.54,
+        "tax": 0,
+        "total": 67.54,
+        "taxSummary": [],
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ]
+  },
+  "/api/transfer": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226",
+        "pools": [
+          {
+            "id": "global",
+            "used": 1,
+            "quota": 1717,
+            "billable": 0,
+            "price": 0.005,
+            "groups": {
+              "inst": {
+                "count": 3,
+                "used": 0
+              },
+              "obj": {
+                "count": 0,
+                "used": 0
+              },
+              "nb": {
+                "count": 2,
+                "used": 0
+              }
+            }
+          }
+        ],
+        "partial": false
+      }
+    ],
+    "at": "2026-12-26T07:25:43.296Z"
+  },
+  "/api/cache-stats": {
+    "hits": 110,
+    "staleHits": 1,
+    "misses": 116,
+    "upstreamCalls": 126,
+    "coalesced": 2,
+    "negativeHits": 0,
+    "staleOnError": 0,
+    "rateLimited": 0,
+    "forceRequests": 11,
+    "entries": 27,
+    "inflight": 0,
+    "cooldowns": 0,
+    "groups": {
+      "reference": 6
+    }
+  }
+}

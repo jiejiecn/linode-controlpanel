@@ -1,0 +1,396 @@
+{
+  "job": {
+    "id": "boot_0e629f69-9c9b-4d83-ba59-7124bd6bc7d3",
+    "number": 1287,
+    "idempotencyKey": "16057e4d-c7e5-4986-8d81-db116918f973",
+    "templateId": "tpl_46dc6797-afac-4987-bf09-00e4753de849",
+    "templateVersion": 1,
+    "templateName": "Lumen E2E Reverse Proxy 1226",
+    "templateSlug": "lumen-e2e-reverse-proxy-12",
+    "templateOrigin": "custom",
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "accountName": "Lumen E2E 1226",
+    "configId": "custom:g6-nanode-1",
+    "configName": "自定义 · Nanode 1GB",
+    "configTypeId": "g6-nanode-1",
+    "config": {
+      "id": "custom:g6-nanode-1",
+      "name": "自定义 · Nanode 1GB",
+      "typeId": "g6-nanode-1",
+      "badge": "",
+      "description": "自定义 Linode 规格",
+      "transferTb": null,
+      "vcpus": 1,
+      "memoryMb": 1024,
+      "diskMb": 25600,
+      "diskGb": 25,
+      "priceMonthly": 5,
+      "isCustom": true
+    },
+    "region": {
+      "id": "sg-sin-2",
+      "label": "Singapore 2, SG",
+      "short": "2",
+      "preferred": 99,
+      "preferredRegion": false
+    },
+    "regionId": "sg-sin-2",
+    "regionLabel": "Singapore 2, SG",
+    "regionShort": "2",
+    "quantity": 1,
+    "namingPattern": "lumen-e2e-1226-rp",
+    "names": [
+      "lumen-e2e-1226-rp"
+    ],
+    "estimatedMonthly": 5,
+    "os": {
+      "id": "linode/debian12",
+      "family": "debian",
+      "label": "Debian 12",
+      "version": "bookworm",
+      "architecture": "x86_64"
+    },
+    "sshKeyIds": [],
+    "credentialKeyIds": [
+      "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f"
+    ],
+    "passwordPolicy": "disabled",
+    "ipMode": "public_private",
+    "vpcId": "961245",
+    "vpcLabel": "lumen-e2e-1226-vpc",
+    "subnetId": "1313274",
+    "subnetLabel": "lumen-e2e-1226-net",
+    "subnetIpv4": "10.42.0.0/24",
+    "firewallId": "234414771",
+    "firewallLabel": "lumen-e2e-1226-fw-edge",
+    "bootstrapId": "nginx-ready",
+    "bootstrapLabel": "nginx-ready",
+    "tags": [
+      "e2e:lumen-1226",
+      "role:reverse-proxy",
+      "managed:lumen"
+    ],
+    "createdAt": "2026-12-26T07:07:13.958Z",
+    "startedAt": "2026-12-26T07:07:13.962Z",
+    "completedAt": "2026-12-26T07:09:07.107Z",
+    "updatedAt": "2026-12-26T07:09:07.107Z",
+    "status": "completed",
+    "elapsedSeconds": 113,
+    "hosts": [
+      {
+        "index": 0,
+        "name": "lumen-e2e-1226-rp",
+        "status": "ready",
+        "phase": "ready",
+        "instanceId": 114853875,
+        "publicIPv4": "172.236.143.26",
+        "privateIPv4": null,
+        "error": null,
+        "failedStep": null,
+        "firewallAttached": true,
+        "hasPassword": false,
+        "passwordEnc": null,
+        "passwordRevealedAt": null,
+        "finishedAt": "2026-12-26T07:09:07.105Z",
+        "steps": {
+          "create": "done",
+          "access": "done",
+          "network": "done",
+          "boot": "done",
+          "ready": "done"
+        }
+      }
+    ]
+  },
+  "upstreamInstance": {
+    "id": 114853875,
+    "label": "lumen-e2e-1226-rp",
+    "group": "",
+    "status": "running",
+    "created": "2026-12-26T07:07:17",
+    "updated": "2026-12-26T07:08:59",
+    "type": "g6-nanode-1",
+    "ipv4": [
+      "172.236.143.26"
+    ],
+    "ipv6": "2600:3c15::2000:9fff:fe4c:df3f/128",
+    "image": "linode/debian12",
+    "region": "sg-sin-2",
+    "site_type": "core",
+    "specs": {
+      "disk": 25600,
+      "memory": 1024,
+      "vcpus": 1,
+      "gpus": 0,
+      "transfer": 1000,
+      "accelerated_devices": 0
+    },
+    "alerts": {
+      "cpu": 90,
+      "network_in": 10,
+      "network_out": 10,
+      "transfer_quota": 80,
+      "io": 10000,
+      "system_alerts": [],
+      "user_alerts": []
+    },
+    "backups": {
+      "enabled": false,
+      "available": false,
+      "schedule": {
+        "day": null,
+        "window": null
+      },
+      "last_successful": null
+    },
+    "hypervisor": "kvm",
+    "watchdog_enabled": true,
+    "tags": [
+      "e2e:lumen-1226",
+      "managed:lumen",
+      "role:reverse-proxy"
+    ],
+    "host_uuid": "7051022846ff9685ced3a69e0c89163e3ed093e4",
+    "has_user_data": true,
+    "placement_group": null,
+    "disk_encryption": "enabled",
+    "lke_cluster_id": null,
+    "capabilities": [
+      "Block Storage Encryption",
+      "SMTP Enabled",
+      "Maintenance Policy"
+    ],
+    "interface_generation": "legacy_config",
+    "maintenance_policy": "linode/migrate"
+  },
+  "upstreamIps": {
+    "ipv4": {
+      "public": [
+        {
+          "address": "172.236.143.26",
+          "gateway": "172.236.143.1",
+          "subnet_mask": "255.255.255.0",
+          "prefix": 24,
+          "type": "ipv4",
+          "public": true,
+          "rdns": "172-236-143-26.ip.linodeusercontent.com",
+          "linode_id": 114853875,
+          "interface_id": null,
+          "region": "sg-sin-2",
+          "vpc_nat_1_1": null,
+          "reserved": false,
+          "assigned_entity": {
+            "id": 114853875,
+            "type": "linode",
+            "label": "lumen-e2e-1226-rp",
+            "url": "/v4/linode/instances/114853875"
+          },
+          "tags": []
+        }
+      ],
+      "private": [],
+      "shared": [],
+      "reserved": [],
+      "vpc": [
+        {
+          "address": "10.42.0.2",
+          "address_range": null,
+          "vpc_id": 961245,
+          "subnet_id": 1313274,
+          "region": "sg-sin-2",
+          "linode_id": 114853875,
+          "config_id": 117879237,
+          "interface_id": 17227434,
+          "nodebalancer_id": null,
+          "database_id": null,
+          "active": true,
+          "nat_1_1": null,
+          "gateway": "10.42.0.1",
+          "prefix": 24,
+          "subnet_mask": "255.255.255.0"
+        }
+      ]
+    },
+    "ipv6": {
+      "slaac": {
+        "address": "2600:3c15::2000:9fff:fe4c:df3f",
+        "gateway": "fe80::1",
+        "subnet_mask": "ffff:ffff:ffff:ffff::",
+        "prefix": 64,
+        "type": "ipv6",
+        "rdns": null,
+        "linode_id": 114853875,
+        "region": "sg-sin-2",
+        "public": true
+      },
+      "link_local": {
+        "address": "fe80::2000:9fff:fe4c:df3f",
+        "gateway": "fe80::1",
+        "subnet_mask": "ffff:ffff:ffff:ffff::",
+        "prefix": 64,
+        "type": "ipv6",
+        "rdns": null,
+        "linode_id": 114853875,
+        "region": "sg-sin-2",
+        "public": false
+      },
+      "global": [],
+      "vpc": []
+    }
+  },
+  "upstreamFirewallDevices": {
+    "data": [
+      {
+        "id": 17582705,
+        "created": "2026-12-26T07:08:14",
+        "updated": "2026-12-26T07:08:14",
+        "entity": {
+          "id": 114853875,
+          "type": "linode",
+          "label": "lumen-e2e-1226-rp",
+          "url": "/v4/linode/instances/114853875",
+          "parent_entity": null
+        }
+      }
+    ],
+    "page": 1,
+    "pages": 1,
+    "results": 1
+  },
+  "panelInstanceList": {
+    "items": [
+      {
+        "id": 114853875,
+        "label": "lumen-e2e-1226-rp",
+        "group": "",
+        "status": "running",
+        "created": "2026-12-26T07:07:17",
+        "updated": "2026-12-26T07:08:59",
+        "type": "g6-nanode-1",
+        "ipv4": [
+          "172.236.143.26"
+        ],
+        "ipv6": "2600:3c15::2000:9fff:fe4c:df3f/128",
+        "image": "linode/debian12",
+        "region": "sg-sin-2",
+        "site_type": "core",
+        "specs": {
+          "disk": 25600,
+          "memory": 1024,
+          "vcpus": 1,
+          "gpus": 0,
+          "transfer": 1000,
+          "accelerated_devices": 0
+        },
+        "alerts": {
+          "cpu": 90,
+          "network_in": 10,
+          "network_out": 10,
+          "transfer_quota": 80,
+          "io": 10000,
+          "system_alerts": [],
+          "user_alerts": []
+        },
+        "backups": {
+          "enabled": false,
+          "available": false,
+          "schedule": {
+            "day": null,
+            "window": null
+          },
+          "last_successful": null
+        },
+        "hypervisor": "kvm",
+        "watchdog_enabled": true,
+        "tags": [
+          "e2e:lumen-1226",
+          "managed:lumen",
+          "role:reverse-proxy"
+        ],
+        "host_uuid": "7051022846ff9685ced3a69e0c89163e3ed093e4",
+        "has_user_data": true,
+        "placement_group": null,
+        "disk_encryption": "enabled",
+        "lke_cluster_id": null,
+        "capabilities": [
+          "Block Storage Encryption",
+          "SMTP Enabled",
+          "Maintenance Policy"
+        ],
+        "interface_generation": "legacy_config",
+        "maintenance_policy": "linode/migrate",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ]
+  },
+  "panelInstanceDetail": {
+    "id": 114853875,
+    "label": "lumen-e2e-1226-rp",
+    "group": "",
+    "status": "running",
+    "created": "2026-12-26T07:07:17",
+    "updated": "2026-12-26T07:08:59",
+    "type": "g6-nanode-1",
+    "ipv4": [
+      "172.236.143.26"
+    ],
+    "ipv6": "2600:3c15::2000:9fff:fe4c:df3f/128",
+    "image": "linode/debian12",
+    "region": "sg-sin-2",
+    "site_type": "core",
+    "specs": {
+      "disk": 25600,
+      "memory": 1024,
+      "vcpus": 1,
+      "gpus": 0,
+      "transfer": 1000,
+      "accelerated_devices": 0
+    },
+    "alerts": {
+      "cpu": 90,
+      "network_in": 10,
+      "network_out": 10,
+      "transfer_quota": 80,
+      "io": 10000,
+      "system_alerts": [],
+      "user_alerts": []
+    },
+    "backups": {
+      "enabled": false,
+      "available": false,
+      "schedule": {
+        "day": null,
+        "window": null
+      },
+      "last_successful": null
+    },
+    "hypervisor": "kvm",
+    "watchdog_enabled": true,
+    "tags": [
+      "e2e:lumen-1226",
+      "managed:lumen",
+      "role:reverse-proxy"
+    ],
+    "host_uuid": "7051022846ff9685ced3a69e0c89163e3ed093e4",
+    "has_user_data": true,
+    "placement_group": null,
+    "disk_encryption": "enabled",
+    "lke_cluster_id": null,
+    "capabilities": [
+      "Block Storage Encryption",
+      "SMTP Enabled",
+      "Maintenance Policy"
+    ],
+    "interface_generation": "legacy_config",
+    "maintenance_policy": "linode/migrate",
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "accountName": "Lumen E2E 1226",
+    "stats": null,
+    "transfer": {
+      "used": 0,
+      "quota": 190,
+      "billable": 0
+    }
+  }
+}

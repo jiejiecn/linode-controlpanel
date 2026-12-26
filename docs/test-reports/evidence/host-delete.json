@@ -1,0 +1,286 @@
+{
+  "deletedInstanceId": 114855077,
+  "deletedLabel": "lumen-e2e-1226-del",
+  "deleteRequestedAt": "2026-12-26T07:25:04.615Z",
+  "upstreamAfter": "404",
+  "remainingInstances": [
+    {
+      "id": 114853786,
+      "label": "lke791334-1124289-gvnfs",
+      "status": "running"
+    },
+    {
+      "id": 114853875,
+      "label": "lumen-e2e-1226-rp",
+      "status": "running"
+    },
+    {
+      "id": 114854109,
+      "label": "lke791334-1124289-7mffj",
+      "status": "running"
+    }
+  ],
+  "firewallDevices": [
+    {
+      "id": 17582705,
+      "created": "2026-12-26T07:08:14",
+      "updated": "2026-12-26T07:08:14",
+      "entity": {
+        "id": 114853875,
+        "type": "linode",
+        "label": "lumen-e2e-1226-rp",
+        "url": "/v4/linode/instances/114853875",
+        "parent_entity": null
+      }
+    }
+  ],
+  "topEvents": [
+    {
+      "id": 1809657781,
+      "created": "2026-12-26T07:25:02",
+      "seen": false,
+      "read": false,
+      "percent_complete": 0,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "linode_delete",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-del",
+        "id": 114855077,
+        "type": "linode",
+        "url": "/v4/linode/instances/114855077"
+      },
+      "status": "scheduled",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809657780,
+      "created": "2026-12-26T07:25:02",
+      "seen": false,
+      "read": false,
+      "percent_complete": 0,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 4.779383,
+      "action": "linode_shutdown",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-del",
+        "id": 114855077,
+        "type": "linode",
+        "url": "/v4/linode/instances/114855077"
+      },
+      "status": "started",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809656934,
+      "created": "2026-12-26T07:23:42",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 37,
+      "action": "linode_boot",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-del",
+        "id": 114855077,
+        "type": "linode",
+        "url": "/v4/linode/instances/114855077"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": 117880447,
+        "type": "linode_config",
+        "label": "My Debian 12 Disk Profile",
+        "url": "/v4/linode/instances/114855077/configs/117880447"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809656925,
+      "created": "2026-12-26T07:23:41",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 8,
+      "action": "firewall_apply",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-del",
+        "id": 114855077,
+        "type": "linode",
+        "url": "/v4/linode/instances/114855077"
+      },
+      "status": "finished",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809656924,
+      "created": "2026-12-26T07:23:41",
+      "seen": false,
+      "read": false,
+      "percent_complete": null,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "firewall_device_add",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-fw-edge",
+        "id": 234414771,
+        "type": "firewall",
+        "url": "/v4/networking/firewalls/234414771"
+      },
+      "status": "notification",
+      "secondary_entity": {
+        "id": 114855077,
+        "type": "linode",
+        "label": "lumen-e2e-1226-del",
+        "url": "/v4/linode/instances/114855077"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809656320,
+      "created": "2026-12-26T07:22:44",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 45,
+      "action": "linode_create",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-del",
+        "id": 114855077,
+        "type": "linode",
+        "url": "/v4/linode/instances/114855077"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": "linode/debian12",
+        "type": "image",
+        "label": "Debian 12",
+        "url": "/v4/images/linode/debian12"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809654788,
+      "created": "2026-12-26T07:20:23",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 59,
+      "action": "linode_reboot",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-rp",
+        "id": 114853875,
+        "type": "linode",
+        "url": "/v4/linode/instances/114853875"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": 117879237,
+        "type": "linode_config",
+        "label": "My Debian 12 Disk Profile",
+        "url": "/v4/linode/instances/114853875/configs/117879237"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809653039,
+      "created": "2026-12-26T07:18:19",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 41,
+      "action": "linode_boot",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-rp",
+        "id": 114853875,
+        "type": "linode",
+        "url": "/v4/linode/instances/114853875"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": 117879237,
+        "type": "linode_config",
+        "label": "My Debian 12 Disk Profile",
+        "url": "/v4/linode/instances/114853875/configs/117879237"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809652074,
+      "created": "2026-12-26T07:17:11",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 30,
+      "action": "linode_shutdown",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-rp",
+        "id": 114853875,
+        "type": "linode",
+        "url": "/v4/linode/instances/114853875"
+      },
+      "status": "finished",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809651789,
+      "created": "2026-12-26T07:16:57",
+      "seen": false,
+      "read": false,
+      "percent_complete": null,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "lke_cluster_update",
+      "username": "e2e-account",
+      "entity": {
+        "id": 791334,
+        "cpc": 61,
+        "label": "lumen-e2e-1226-lke",
+        "type": "lkecluster",
+        "pool": null,
+        "node": null
+      },
+      "status": "notification",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    }
+  ]
+}

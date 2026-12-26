@@ -9,6 +9,7 @@ function meta(name, namespace, labels = {}, extra = {}) {
   return { name, ...(namespace ? { namespace } : {}), uid, resourceVersion: rv, creationTimestamp: CREATED, labels: { ...labels }, annotations: {}, ...extra };
 }
 function timestampNow() { return new Date().toISOString(); }
+const isBase64 = s => typeof s === 'string' && s.length > 0 && s.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(s);
 function deepMerge(a, b) {
   if (Array.isArray(b) || b === null || typeof b !== 'object') return structuredClone(b);
   const out = { ...(a && typeof a === 'object' && !Array.isArray(a) ? a : {}) };
@@ -184,6 +185,16 @@ export function createKubeMock() {
   }
   function listItems(db, key, namespace) { return (db[key] || []).filter(o => !namespace || o.metadata?.namespace === namespace); }
   function cleanForReturn(o) { return structuredClone(o); }
+  // The mock only enables Secret writes for TLS secrets created by the platform certificate flow.
+  // Existing secrets (including the Opaque seed) remain read-only so a wrong name can never clobber them.
+  function tlsSecretWriteProblem(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return fail(400, 'BadRequest', 'Secret body must be an object');
+    if (input.type !== 'kubernetes.io/tls') return fail(400, 'BadRequest', 'mock only allows writing type=kubernetes.io/tls Secrets');
+    if (input.stringData !== undefined) return fail(400, 'BadRequest', 'TLS Secret writes must use base64 data (stringData is not enabled in the mock)');
+    const data = input.data;
+    if (!data || typeof data !== 'object' || !isBase64(data['tls.crt']) || !isBase64(data['tls.key'])) return fail(400, 'BadRequest', 'TLS Secret requires base64 data["tls.crt"] and data["tls.key"]');
+    return null;
+  }
   function handle(method, clusterId, rest, query, body, token) {
     if (token !== 'mock-kube-token') return fail(401, 'Unauthorized', 'Unauthorized');
     const parsed = parsePath(rest);
@@ -196,7 +207,7 @@ export function createKubeMock() {
         const input = body && typeof body === 'object' ? structuredClone(body) : {};
         const nm = input.metadata?.name;
         if (!nm) return fail(422, 'Invalid', 'metadata.name is required');
-        if (key === 'secrets') return fail(405, 'MethodNotAllowed', 'Secret writes are not enabled in the mock');
+        if (key === 'secrets') { const problem = tlsSecretWriteProblem(input); if (problem) return problem; }
         if (!Array.isArray(db[key])) db[key] = [];
         if (listItems(db, key, namespace).some(x => x.metadata.name === nm)) return fail(409, 'AlreadyExists', `${key} "${nm}" already exists`, { name: nm, kind: kindInfo[key][1] });
         const [apiVersion, kind] = kindInfo[key];
@@ -252,6 +263,21 @@ export function createKubeMock() {
     }
     if (method === 'PATCH' || method === 'PUT') {
       const patch = body && typeof body === 'object' ? body : {};
+      if (key === 'secrets') {
+        if (method === 'PATCH') return fail(405, 'MethodNotAllowed', 'Secret PATCH is not enabled in the mock; use PUT on a kubernetes.io/tls Secret');
+        if (item.type !== 'kubernetes.io/tls') return fail(409, 'Conflict', `Secret "${name}" has immutable type ${item.type || 'Opaque'}; the mock only updates kubernetes.io/tls Secrets`);
+        const problem = tlsSecretWriteProblem(patch); if (problem) return problem;
+        if (item.immutable === true) return fail(422, 'Invalid', 'field is immutable');
+        const rv = patch.metadata?.resourceVersion;
+        if (rv && String(rv) !== String(item.metadata.resourceVersion)) return fail(409, 'Conflict', `Operation cannot be fulfilled on secrets "${name}": the object has been modified; please apply your changes to the latest version and try again`);
+        const replacement = { ...item, ...structuredClone(patch) };
+        replacement.apiVersion = item.apiVersion; replacement.kind = item.kind;
+        replacement.metadata = { ...item.metadata, ...(patch.metadata || {}), name: item.metadata.name, namespace: item.metadata.namespace, resourceVersion: String(Number(item.metadata.resourceVersion || 0) + 1) };
+        delete replacement.status;
+        for (const k of Object.keys(item)) delete item[k];
+        Object.assign(item, replacement);
+        return ok(200, item);
+      }
       if (method === 'PATCH' && key === 'deployments' && patch.spec?.template?.metadata?.annotations) {
         item.spec.template.metadata.annotations = { ...(item.spec.template.metadata.annotations || {}), ...patch.spec.template.metadata.annotations };
         item.status.conditions = item.status.conditions.map(c => c.type === 'Progressing' ? { ...c, status: 'True', reason: 'ReplicaSetUpdated' } : c);

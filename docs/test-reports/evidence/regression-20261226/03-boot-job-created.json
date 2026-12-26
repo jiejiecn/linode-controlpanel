@@ -1,0 +1,102 @@
+{
+  "id": "boot_dbdd6177-3469-4823-be1e-25d346e29262",
+  "number": 1289,
+  "templateId": "tpl_46dc6797-afac-4987-bf09-00e4753de849",
+  "templateVersion": 2,
+  "templateName": "Lumen E2E Reverse Proxy 1226",
+  "templateSlug": "lumen-e2e-reverse-proxy-12",
+  "templateOrigin": "custom",
+  "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+  "accountName": "Lumen E2E 1226",
+  "configId": "custom:g6-nanode-1",
+  "configName": "自定义 · Nanode 1GB",
+  "configTypeId": "g6-nanode-1",
+  "config": {
+    "id": "custom:g6-nanode-1",
+    "name": "自定义 · Nanode 1GB",
+    "typeId": "g6-nanode-1",
+    "badge": "",
+    "description": "自定义 Linode 规格",
+    "transferTb": null,
+    "vcpus": 1,
+    "memoryMb": 1024,
+    "diskMb": 25600,
+    "diskGb": 25,
+    "priceMonthly": 5,
+    "isCustom": true
+  },
+  "region": {
+    "id": "sg-sin-2",
+    "label": "Singapore 2, SG",
+    "short": "2",
+    "preferred": 99,
+    "preferredRegion": false
+  },
+  "regionId": "sg-sin-2",
+  "regionLabel": "Singapore 2, SG",
+  "regionShort": "2",
+  "quantity": 1,
+  "namingPattern": "lumen-e2e-1226-fix",
+  "names": [
+    "lumen-e2e-1226-fix"
+  ],
+  "estimatedMonthly": 5,
+  "os": {
+    "id": "linode/debian12",
+    "family": "debian",
+    "label": "Debian 12",
+    "version": "bookworm",
+    "architecture": "x86_64"
+  },
+  "sshKeyIds": [],
+  "credentialKeyIds": [
+    "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f"
+  ],
+  "passwordPolicy": "disabled",
+  "ipMode": "public_private",
+  "vpcId": "961245",
+  "vpcLabel": "lumen-e2e-1226-vpc",
+  "subnetId": "1313274",
+  "subnetLabel": "lumen-e2e-1226-net",
+  "subnetIpv4": "10.42.0.0/24",
+  "firewallId": "234414771",
+  "firewallLabel": "lumen-e2e-1226-fw-edge",
+  "bootstrapId": "nginx-ready",
+  "bootstrapLabel": "nginx-ready",
+  "tags": [
+    "e2e:lumen-1226",
+    "role:reverse-proxy",
+    "managed:lumen",
+    "rev:2"
+  ],
+  "createdAt": "2026-12-26T08:19:27.951Z",
+  "startedAt": "2026-12-26T08:19:27.956Z",
+  "completedAt": null,
+  "updatedAt": "2026-12-26T08:19:27.962Z",
+  "status": "running",
+  "elapsedSeconds": 0,
+  "hosts": [
+    {
+      "index": 0,
+      "name": "lumen-e2e-1226-fix",
+      "status": "running",
+      "phase": "create",
+      "instanceId": null,
+      "publicIPv4": null,
+      "privateIPv4": null,
+      "error": null,
+      "failedStep": null,
+      "firewallAttached": false,
+      "hasPassword": false,
+      "passwordRevealedAt": null,
+      "finishedAt": null,
+      "steps": {
+        "create": "active",
+        "access": "pending",
+        "network": "pending",
+        "boot": "pending",
+        "ready": "pending"
+      }
+    }
+  ]
+}

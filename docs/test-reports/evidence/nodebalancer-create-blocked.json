@@ -1,0 +1,43 @@
+{
+  "request": {
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "label": "lumen-e2e-1226-nb",
+    "region": "sg-sin-2",
+    "type": "common",
+    "nodes": [
+      {
+        "instanceId": "114853875"
+      }
+    ],
+    "certificateId": "cert_c4ca01bd-d8f1-429b-922b-4154da10f314",
+    "backendPort": 80,
+    "httpEnabled": true,
+    "httpPort": 80,
+    "httpBackendPort": 80,
+    "healthPath": "/healthz"
+  },
+  "responseStatus": 400,
+  "response": {
+    "error": "后端主机「lumen-e2e-1226-rp」没有私网 IPv4 地址，不能作为节点"
+  },
+  "nbBefore": [
+    {
+      "id": 2808518,
+      "label": "lumen-e2e-1226-nb-edge"
+    },
+    {
+      "id": 2808530,
+      "label": "lke791334-bc58b9b5cf28"
+    }
+  ],
+  "nbAfter": [
+    {
+      "id": 2808518,
+      "label": "lumen-e2e-1226-nb-edge"
+    },
+    {
+      "id": 2808530,
+      "label": "lke791334-bc58b9b5cf28"
+    }
+  ]
+}

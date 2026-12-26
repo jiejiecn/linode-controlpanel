@@ -164,6 +164,7 @@ const App = {
     <span class="sp"></span>
     <div class="lum-sync"><i></i><span>{{ syncText }}</span></div>
     <button class="btn lum-refresh" :disabled="store.res[tab].loading" @click="refresh"><span v-if="store.res[tab].loading || detailRefreshing" class="spin-ring"></span><Icon v-else name="refresh" size="s" />刷新</button>
+    <span id="page-head-actions"></span>
   </header>
   <div class="body">
     <div v-if="!store.accountsLoaded" class="grp" style="padding:16px"><div v-for="i in 5" :key="i" class="skel" style="margin:12px 0" :style="{ width: (100 - i * 12) + '%' }"></div></div>

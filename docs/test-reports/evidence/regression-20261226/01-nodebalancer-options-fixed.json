@@ -1,0 +1,259 @@
+{
+  "account": {
+    "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "name": "Lumen E2E 1226",
+    "email": "e2e-account@example.invalid"
+  },
+  "regions": [
+    {
+      "id": "gb-lon",
+      "label": "London 2, UK",
+      "short": "lon",
+      "preferred": 99
+    },
+    {
+      "id": "se-sto",
+      "label": "Stockholm, SE",
+      "short": "sto",
+      "preferred": 99
+    },
+    {
+      "id": "es-mad",
+      "label": "Madrid, ES",
+      "short": "mad",
+      "preferred": 99
+    },
+    {
+      "id": "in-maa",
+      "label": "Chennai, IN",
+      "short": "maa",
+      "preferred": 99
+    },
+    {
+      "id": "jp-osa",
+      "label": "Osaka, JP",
+      "short": "osa",
+      "preferred": 99
+    },
+    {
+      "id": "it-mil",
+      "label": "Milan, IT",
+      "short": "mil",
+      "preferred": 99
+    },
+    {
+      "id": "us-mia",
+      "label": "Miami, FL",
+      "short": "mia",
+      "preferred": 99
+    },
+    {
+      "id": "id-cgk",
+      "label": "Jakarta, ID",
+      "short": "cgk",
+      "preferred": 99
+    },
+    {
+      "id": "us-lax",
+      "label": "Los Angeles, CA",
+      "short": "lax",
+      "preferred": 99
+    },
+    {
+      "id": "nl-ams",
+      "label": "Amsterdam, NL",
+      "short": "ams",
+      "preferred": 99
+    },
+    {
+      "id": "au-mel",
+      "label": "Melbourne, AU",
+      "short": "mel",
+      "preferred": 99
+    },
+    {
+      "id": "in-bom-2",
+      "label": "Mumbai 2, IN",
+      "short": "2",
+      "preferred": 99
+    },
+    {
+      "id": "de-fra-2",
+      "label": "Frankfurt 2, DE",
+      "short": "2",
+      "preferred": 99
+    },
+    {
+      "id": "sg-sin-2",
+      "label": "Singapore 2, SG",
+      "short": "2",
+      "preferred": 99
+    },
+    {
+      "id": "jp-tyo-3",
+      "label": "Tokyo 3, JP",
+      "short": "3",
+      "preferred": 99
+    },
+    {
+      "id": "us-iad-2",
+      "label": "Washington 2, DC",
+      "short": "2",
+      "preferred": 99
+    },
+    {
+      "id": "fr-par-2",
+      "label": "Paris 2, FR",
+      "short": "2",
+      "preferred": 99
+    },
+    {
+      "id": "br-gru",
+      "label": "Sao Paulo, BR",
+      "short": "gru",
+      "preferred": 99
+    },
+    {
+      "id": "us-sea",
+      "label": "Seattle, WA",
+      "short": "sea",
+      "preferred": 99
+    },
+    {
+      "id": "fr-par",
+      "label": "Paris, FR",
+      "short": "par",
+      "preferred": 99
+    },
+    {
+      "id": "us-ord",
+      "label": "Chicago, IL",
+      "short": "ord",
+      "preferred": 99
+    },
+    {
+      "id": "us-iad",
+      "label": "Washington, DC",
+      "short": "iad",
+      "preferred": 99
+    },
+    {
+      "id": "ap-southeast",
+      "label": "Sydney, AU",
+      "short": "sou",
+      "preferred": 99
+    },
+    {
+      "id": "ca-central",
+      "label": "Toronto, CA",
+      "short": "cen",
+      "preferred": 99
+    },
+    {
+      "id": "ap-west",
+      "label": "Mumbai, IN",
+      "short": "wes",
+      "preferred": 99
+    },
+    {
+      "id": "us-central",
+      "label": "Dallas, TX",
+      "short": "cen",
+      "preferred": 99
+    },
+    {
+      "id": "ap-northeast",
+      "label": "Tokyo 2, JP",
+      "short": "tyo",
+      "preferred": 1
+    },
+    {
+      "id": "eu-central",
+      "label": "Frankfurt, DE",
+      "short": "fra",
+      "preferred": 3
+    },
+    {
+      "id": "ap-south",
+      "label": "Singapore, SG",
+      "short": "sin",
+      "preferred": 2
+    },
+    {
+      "id": "eu-west",
+      "label": "London, UK",
+      "short": "lon",
+      "preferred": 6
+    },
+    {
+      "id": "us-east",
+      "label": "Newark, NJ",
+      "short": "ewr",
+      "preferred": 4
+    },
+    {
+      "id": "us-southeast",
+      "label": "Atlanta, GA",
+      "short": "sou",
+      "preferred": 99
+    },
+    {
+      "id": "us-west",
+      "label": "Fremont, CA",
+      "short": "fre",
+      "preferred": 5
+    }
+  ],
+  "instances": [
+    {
+      "id": 114853786,
+      "label": "lke791334-1124289-gvnfs",
+      "region": "sg-sin-2",
+      "status": "running",
+      "privateIPv4": "192.168.132.188",
+      "publicIPv4": "172.237.71.134",
+      "vpcId": null,
+      "subnetId": null
+    },
+    {
+      "id": 114853875,
+      "label": "lumen-e2e-1226-rp",
+      "region": "sg-sin-2",
+      "status": "running",
+      "privateIPv4": "10.42.0.2",
+      "publicIPv4": "172.236.143.26",
+      "vpcId": 961245,
+      "subnetId": 1313274
+    },
+    {
+      "id": 114854109,
+      "label": "lke791334-1124289-7mffj",
+      "region": "sg-sin-2",
+      "status": "running",
+      "privateIPv4": "192.168.137.168",
+      "publicIPv4": "172.237.80.121",
+      "vpcId": null,
+      "subnetId": null
+    }
+  ],
+  "errors": [],
+  "can": {
+    "nodebalancersWrite": true
+  },
+  "types": [
+    {
+      "id": "common",
+      "label": "普通",
+      "hint": "NodeBalancer",
+      "priceMonthly": 10
+    },
+    {
+      "id": "premium",
+      "label": "高级",
+      "hint": "Premium NodeBalancer",
+      "priceMonthly": null
+    }
+  ],
+  "httpListenerSupported": true,
+  "sniSupported": false
+}

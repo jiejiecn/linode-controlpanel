@@ -173,8 +173,14 @@ export const KUBE_KINDS = {
   secrets: { apiVersion: 'v1', kind: 'Secret', base: '/api/v1/secrets', template: '/api/v1/namespaces/{namespace}/secrets', label: 'Secrets', readonly: true },
 };
 
+// The Explorer's short kind keys are canonical. Accept the full Kubernetes plurals too so
+// older bookmarks / callers (notably DELETE .../persistentvolumeclaims/...) keep working.
+const KIND_ALIASES = { persistentvolumeclaims: 'pvc', persistentvolumes: 'pv' };
+for (const [alias, target] of Object.entries(KIND_ALIASES)) KUBE_KINDS[alias] = KUBE_KINDS[target];
+
 const enc = encodeURIComponent;
-const kindOf = key => { const k = KUBE_KINDS[key]; if (!k) throw new LinodeError(404, '不支持的 Kubernetes 资源类型'); return k; };
+const canonicalKind = key => KIND_ALIASES[key] || key;
+const kindOf = key => { const k = KUBE_KINDS[canonicalKind(key)]; if (!k) throw new LinodeError(404, '不支持的 Kubernetes 资源类型'); return k; };
 const meta = o => o?.metadata || {};
 const sanitizeSecret = o => {
   const copy = { ...o, metadata: { ...meta(o) }, data: undefined, stringData: undefined };
@@ -184,6 +190,34 @@ const sanitizeSecret = o => {
   return copy;
 };
 const clean = (kind, obj) => kind === 'secrets' ? sanitizeSecret(obj) : obj;
+
+const DNS_LABEL = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/;
+const DNS_SUBDOMAIN = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$/;
+function dnsLabel(value, what) {
+  const s = String(value ?? '');
+  if (!s || s.length > 63 || s !== s.trim() || !DNS_LABEL.test(s)) throw new LinodeError(400, `${what}需要符合 Kubernetes DNS-1123 label 规则（最多 63 个小写字母、数字或 -）`);
+  return s;
+}
+function dnsSubdomain(value, what) {
+  const s = String(value ?? '');
+  if (!s || s.length > 253 || s !== s.trim() || !DNS_SUBDOMAIN.test(s)) throw new LinodeError(400, `${what}需要符合 Kubernetes DNS-1123 规则（最多 253 个小写字母、数字、- 或 .）`);
+  return s;
+}
+function pemText(value) {
+  if (Buffer.isBuffer(value)) return value.toString('utf8');
+  return typeof value === 'string' ? value : '';
+}
+// The credentials service has already matched the leaf certificate with its private key; here we
+// only make sure the material handed to the Kubernetes Secret API is PEM and bounded in size.
+function validateTlsPem(certPem, keyPem) {
+  const cert = pemText(certPem), key = pemText(keyPem);
+  if (!cert.trim()) throw new LinodeError(400, '证书内容为空，无法写入 TLS Secret');
+  if (!key.trim()) throw new LinodeError(400, '私钥内容为空，无法写入 TLS Secret');
+  if (!/-----BEGIN CERTIFICATE-----/.test(cert) || !/-----END CERTIFICATE-----/.test(cert)) throw new LinodeError(400, '证书内容不是有效的 PEM（缺少 CERTIFICATE 块）');
+  if (!/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(key) || !/-----END [A-Z ]*PRIVATE KEY-----/.test(key)) throw new LinodeError(400, '私钥内容不是有效的 PEM（缺少 PRIVATE KEY 块）');
+  if (Buffer.byteLength(cert) > 512 * 1024 || Buffer.byteLength(key) > 512 * 1024) throw new LinodeError(400, '证书或私钥内容过大，无法写入 TLS Secret');
+  return { cert, key };
+}
 
 export function createKubeService({ loadAccounts, fetchKubeconfig } = {}) {
   const creds = new Map(); // `${accountId}:${clusterId}` -> { at, cred }
@@ -285,7 +319,8 @@ export function createKubeService({ loadAccounts, fetchKubeconfig } = {}) {
   }
   async function deleteResource(accountId, clusterId, key, namespace, name) {
     const a = account(accountId); const d = kindOf(key);
-    if (d.readonly || !['deployments', 'pods', 'services', 'persistentvolumeclaims', 'configmaps', 'jobs', 'cronjobs'].includes(key)) throw new LinodeError(405, '此资源类型不支持在面板中删除');
+    // `pvc` is the canonical KUBE_KINDS key (the old allow-list mistakenly used the plural and made DELETE 405).
+    if (d.readonly || !['deployments', 'pods', 'services', 'pvc', 'configmaps', 'jobs', 'cronjobs'].includes(canonicalKind(key))) throw new LinodeError(405, '此资源类型不支持在面板中删除');
     if (!d.clusterScoped) assertNamespace(key, namespace);
     await request(a, clusterId, 'DELETE', one(key, namespace, name), { body: { apiVersion: 'v1', kind: 'DeleteOptions', propagationPolicy: 'Background' } });
     return { ok: true };
@@ -346,5 +381,51 @@ export function createKubeService({ loadAccounts, fetchKubeconfig } = {}) {
     const r = await get(accountId, clusterId, key, namespace, name);
     return r;
   }
-  return { list, get, create, replace, deleteResource, scaleDeployment, restartDeployment, pauseDeployment, podLogs, invalidateCluster, clear: () => creds.clear(), _internals: { base, one, sanitizeSecret } };
+  // Create or update a `kubernetes.io/tls` Secret in an existing namespace from server-side PEM
+  // material. The browser only ever receives the sanitized resource (metadata + key names).
+  // Returns { ok, created, action, resource, secret } where resource/secret are the same safe object.
+  async function upsertTlsSecret(accountId, clusterId, namespace, name, certPem, keyPem) {
+    const a = account(accountId);
+    const ns = dnsLabel(namespace, '命名空间');
+    const secretName = dnsSubdomain(name, 'Secret 名称');
+    const pem = validateTlsPem(certPem, keyPem);
+    const data = { 'tls.crt': Buffer.from(pem.cert, 'utf8').toString('base64'), 'tls.key': Buffer.from(pem.key, 'utf8').toString('base64') };
+    const basePath = `/api/v1/namespaces/${enc(ns)}/secrets`;
+    const itemPath = `${basePath}/${enc(secretName)}`;
+    const updateBody = existing => {
+      const metadata = { ...(existing?.metadata || {}), name: secretName, namespace: ns };
+      for (const k of ['managedFields', 'uid', 'creationTimestamp', 'generation', 'selfLink', 'deletionTimestamp', 'deletionGracePeriodSeconds']) delete metadata[k];
+      return { apiVersion: 'v1', kind: 'Secret', metadata, type: 'kubernetes.io/tls', data };
+    };
+    const guardExisting = existing => {
+      if (existing?.type !== 'kubernetes.io/tls') throw new LinodeError(409, `已存在同名 Secret「${secretName}」（类型 ${existing?.type || 'Opaque'}）；为避免覆盖非 TLS 配置，请换一个 Secret 名称`);
+      if (existing?.immutable === true) throw new LinodeError(409, `Secret「${secretName}」已标记 immutable，不能更新；请换一个 Secret 名称`);
+      const rv = existing?.metadata?.resourceVersion;
+      if (!rv) throw new LinodeError(502, 'Kubernetes 未返回 Secret 的 resourceVersion，无法安全更新');
+      return rv;
+    };
+    let existing = null;
+    try { existing = await request(a, clusterId, 'GET', itemPath); }
+    catch (e) { if (e.status !== 404) throw e; }
+    let out, created = false;
+    if (existing) {
+      const body = updateBody(existing); body.metadata.resourceVersion = guardExisting(existing);
+      out = await request(a, clusterId, 'PUT', itemPath, { body });
+    } else {
+      try {
+        out = await request(a, clusterId, 'POST', basePath, { body: updateBody(null) });
+        created = true;
+      } catch (e) {
+        if (e.status !== 409) throw e;
+        // Lost a create race: re-read the object another writer just created and update it once with its RV.
+        const raced = await request(a, clusterId, 'GET', itemPath).catch(err => { if (err.status === 404) return null; throw err; });
+        if (!raced) throw e;
+        const body = updateBody(raced); body.metadata.resourceVersion = guardExisting(raced);
+        out = await request(a, clusterId, 'PUT', itemPath, { body });
+      }
+    }
+    const safe = sanitizeSecret(out);
+    return { ok: true, created, action: created ? 'created' : 'updated', resource: safe, secret: safe };
+  }
+  return { list, get, create, replace, deleteResource, scaleDeployment, restartDeployment, pauseDeployment, podLogs, upsertTlsSecret, invalidateCluster, clear: () => creds.clear(), _internals: { base, one, sanitizeSecret, dnsLabel, dnsSubdomain, validateTlsPem } };
 }

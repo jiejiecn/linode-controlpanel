@@ -1,0 +1,147 @@
+{
+  "service": {
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "accountName": "Lumen E2E 1226",
+    "accountTail": "374e",
+    "sshKeyId": "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f",
+    "sshKeyFingerprint": "SHA256:Ud4x1NujWZUUdDhBcysrzg/1igcDHwiLZK+HM1rmCd4",
+    "certId": "cert_c4ca01bd-d8f1-429b-922b-4154da10f314",
+    "certFingerprint": "SHA256:jmx/Teb6mAqOnNxQvdrw7Dvi6ZtfWXJRbBqufusS6+4",
+    "certSerial": "31:37:08:FF:0D:89:84:8B:6E:71:33:28:EE:78:92:93:13:0D:F2:77",
+    "certVersion": 1,
+    "vpcId": 961245,
+    "vpcLabel": "lumen-e2e-1226-vpc",
+    "subnetId": 1313274,
+    "subnetLabel": "lumen-e2e-1226-net",
+    "subnetIpv4": "10.42.0.0/24",
+    "reservedNbRange": "10.42.0.240/30",
+    "firewallId": 234414771,
+    "firewallLabel": "lumen-e2e-1226-fw-edge",
+    "firewallFingerprint": "7c55c5f1",
+    "firewallRuleVersion": 2,
+    "lkeClusterId": 791334,
+    "lkeClusterLabel": "lumen-e2e-1226-lke",
+    "templateId": "tpl_46dc6797-afac-4987-bf09-00e4753de849",
+    "templateName": "Lumen E2E Reverse Proxy 1226",
+    "templateVersion": 2,
+    "mainJobId": "boot_0e629f69-9c9b-4d83-ba59-7124bd6bc7d3",
+    "bootJobId": "boot_0e629f69-9c9b-4d83-ba59-7124bd6bc7d3",
+    "mainHost": {
+      "instanceId": 114853875,
+      "label": "lumen-e2e-1226-rp",
+      "publicIPv4": "172.236.143.26",
+      "privateIPv4": "10.42.0.2",
+      "jobReportedPrivateIPv4": null,
+      "firewallId": 234414771
+    },
+    "nbPreflightBody": {
+      "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+      "label": "lumen-e2e-1226-nb",
+      "region": "sg-sin-2",
+      "type": "common",
+      "nodes": [
+        {
+          "instanceId": "114853875"
+        }
+      ],
+      "certificateId": "cert_c4ca01bd-d8f1-429b-922b-4154da10f314",
+      "backendPort": 80,
+      "httpEnabled": true,
+      "httpPort": 80,
+      "httpBackendPort": 80,
+      "healthPath": "/healthz"
+    },
+    "lkePoolId": 1124289,
+    "lkePoolType": "g6-standard-2",
+    "lkeScaleBefore": 1,
+    "lkeScaleTarget": 2,
+    "lkeInstancesBefore": [
+      114853786,
+      114853875
+    ],
+    "scaleStartedAt": "2026-12-26T07:10:52.354Z",
+    "fallbackNbId": 2808518,
+    "fallbackNbLabel": "lumen-e2e-1226-nb-edge",
+    "fallbackNbIpv4": "172.236.138.206",
+    "fallbackNbHostname": "172-236-138-206.ip.linodeusercontent.com",
+    "fallbackNbRange": "10.42.0.240/30",
+    "fallbackNbThrottle": 7,
+    "deploymentName": "lumen-e2e-web",
+    "serviceName": "lumen-e2e-web-svc",
+    "nbBeforeService": [
+      2808518
+    ],
+    "serviceCreatedAt": "2026-12-26T07:13:59.025Z"
+  },
+  "newNb": {
+    "id": 2808530,
+    "label": "lke791334-bc58b9b5cf28",
+    "region": "sg-sin-2",
+    "type": "common",
+    "backend_connectivity": "legacy",
+    "hostname": "172-237-88-186.ip.linodeusercontent.com",
+    "ipv4": "172.237.88.186",
+    "ipv6": "2600:3c15:1::aced:58ba",
+    "backend_ipv6_prefix": "2600:3c15:0:10:2a:dad2::/96",
+    "frontend_address_type": "public",
+    "frontend_vpc_subnet_id": null,
+    "created": "2026-12-26T07:14:01",
+    "updated": "2026-12-26T07:14:01",
+    "client_conn_throttle": 0,
+    "client_udp_sess_throttle": 0,
+    "lke_cluster": {
+      "id": 791334,
+      "type": "lkecluster",
+      "label": "lumen-e2e-1226-lke",
+      "url": "/v4/lke/clusters/791334"
+    },
+    "tags": [
+      "kubernetes"
+    ],
+    "transfer": {
+      "in": null,
+      "out": null,
+      "total": null
+    }
+  },
+  "configs": {
+    "data": [
+      {
+        "id": 4272806,
+        "port": 80,
+        "protocol": "tcp",
+        "algorithm": "roundrobin",
+        "stickiness": "none",
+        "check": "connection",
+        "check_interval": 5,
+        "check_timeout": 3,
+        "check_attempts": 2,
+        "check_path": "",
+        "check_body": "",
+        "check_passive": true,
+        "proxy_protocol": "none",
+        "cipher_suite": "recommended",
+        "nodebalancer_id": 2808530,
+        "ssl_commonname": "",
+        "ssl_fingerprint": "",
+        "ssl_cert": null,
+        "ssl_key": null,
+        "nodes_status": {
+          "up": 0,
+          "down": 2
+        },
+        "udp_check_port": 80,
+        "udp_session_timeout": 2
+      }
+    ],
+    "page": 1,
+    "pages": 1,
+    "results": 1
+  },
+  "vpc": {
+    "data": [],
+    "page": 1,
+    "pages": 1,
+    "results": 0
+  }
+}

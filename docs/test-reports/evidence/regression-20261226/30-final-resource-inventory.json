@@ -1,0 +1,381 @@
+{
+  "generatedAt": "2026-12-26T08:37:52.805Z",
+  "region": "sg-sin-2",
+  "instances": [
+    {
+      "id": 114853786,
+      "label": "lke791334-1124289-gvnfs",
+      "status": "running",
+      "ipv4": [
+        "172.237.71.134",
+        "192.168.132.188"
+      ],
+      "region": "sg-sin-2",
+      "type": "g6-standard-2"
+    },
+    {
+      "id": 114853875,
+      "label": "lumen-e2e-1226-rp",
+      "status": "running",
+      "ipv4": [
+        "172.236.143.26"
+      ],
+      "region": "sg-sin-2",
+      "type": "g6-nanode-1"
+    },
+    {
+      "id": 114854109,
+      "label": "lke791334-1124289-7mffj",
+      "status": "running",
+      "ipv4": [
+        "172.237.80.121",
+        "192.168.137.168"
+      ],
+      "region": "sg-sin-2",
+      "type": "g6-standard-2"
+    }
+  ],
+  "nodebalancers": [
+    {
+      "id": 2808518,
+      "label": "lumen-e2e-1226-nb-edge",
+      "ipv4": "172.236.138.206",
+      "configs": [
+        {
+          "port": 443,
+          "protocol": "https",
+          "up": 1,
+          "down": 0,
+          "ssl": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8"
+        },
+        {
+          "port": 80,
+          "protocol": "http",
+          "up": 1,
+          "down": 0,
+          "ssl": ""
+        }
+      ]
+    },
+    {
+      "id": 2808530,
+      "label": "lke791334-bc58b9b5cf28",
+      "ipv4": "172.237.88.186",
+      "configs": [
+        {
+          "port": 80,
+          "protocol": "http",
+          "up": 2,
+          "down": 0,
+          "ssl": ""
+        },
+        {
+          "port": 443,
+          "protocol": "https",
+          "up": 2,
+          "down": 0,
+          "ssl": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8"
+        }
+      ]
+    },
+    {
+      "id": 2808745,
+      "label": "lumen-e2e-1226-nb-project",
+      "ipv4": "104.64.223.107",
+      "configs": [
+        {
+          "port": 443,
+          "protocol": "https",
+          "up": 1,
+          "down": 0,
+          "ssl": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8"
+        },
+        {
+          "port": 80,
+          "protocol": "http",
+          "up": 1,
+          "down": 0,
+          "ssl": ""
+        }
+      ]
+    }
+  ],
+  "volumes": [
+    {
+      "id": 20032700,
+      "label": "pvc-c77e1754651f42b2",
+      "size": 10,
+      "status": "active",
+      "linode_id": 114854109
+    }
+  ],
+  "vpcs": [
+    {
+      "id": 961245,
+      "label": "lumen-e2e-1226-vpc",
+      "region": "sg-sin-2",
+      "subnets": [
+        {
+          "id": 1313274,
+          "label": "lumen-e2e-1226-net",
+          "ipv4": "10.42.0.0/24",
+          "linodes": 1,
+          "nodebalancers": [
+            {
+              "id": 2808518,
+              "range": "10.42.0.240/30"
+            },
+            {
+              "id": 2808745,
+              "range": "10.42.0.248/30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 961403,
+      "label": "lumen-e2e-1226-vpc-ui",
+      "region": "sg-sin-2",
+      "subnets": [
+        {
+          "id": 1313444,
+          "label": "lumen-e2e-1226-net-ui",
+          "ipv4": "10.43.0.0/24",
+          "linodes": 0,
+          "nodebalancers": []
+        }
+      ]
+    }
+  ],
+  "lke": {
+    "id": 791334,
+    "label": "lumen-e2e-1226-lke",
+    "status": "ready",
+    "k8s_version": "1.37",
+    "pools": [
+      {
+        "id": 1124289,
+        "type": "g6-standard-2",
+        "count": 2,
+        "nodes": [
+          {
+            "id": "1124289-7mffj",
+            "status": "ready"
+          },
+          {
+            "id": "1124289-gvnfs",
+            "status": "ready"
+          }
+        ]
+      }
+    ]
+  },
+  "firewall": {
+    "id": 234414771,
+    "label": "lumen-e2e-1226-fw-edge",
+    "devices": [
+      {
+        "type": "linode",
+        "id": 114853875,
+        "label": "lumen-e2e-1226-rp"
+      }
+    ],
+    "rulesVersion": 2
+  },
+  "account": {
+    "balance_uninvoiced": 0.3,
+    "balance": 0
+  },
+  "events": {
+    "count": 76,
+    "ticketSupportActions": [],
+    "recent": [
+      {
+        "id": 1809709329,
+        "action": "nodebalancer_config_update",
+        "status": "notification",
+        "entity": "lumen-e2e-1226-nb-edge",
+        "created": "2026-12-26T08:33:51"
+      },
+      {
+        "id": 1809708777,
+        "action": "linode_delete",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-fix",
+        "created": "2026-12-26T08:33:04"
+      },
+      {
+        "id": 1809708776,
+        "action": "linode_shutdown",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-fix",
+        "created": "2026-12-26T08:33:04"
+      },
+      {
+        "id": 1809707607,
+        "action": "volume_delete",
+        "status": "notification",
+        "entity": "pvc-3f61b692f7544df5",
+        "created": "2026-12-26T08:31:09"
+      },
+      {
+        "id": 1809707273,
+        "action": "volume_create",
+        "status": "notification",
+        "entity": "pvc-3f61b692f7544df5",
+        "created": "2026-12-26T08:30:37"
+      },
+      {
+        "id": 1809704951,
+        "action": "nodebalancer_config_update",
+        "status": "notification",
+        "entity": "lumen-e2e-1226-nb-project",
+        "created": "2026-12-26T08:29:02"
+      },
+      {
+        "id": 1809704776,
+        "action": "nodebalancer_update",
+        "status": "notification",
+        "entity": "lumen-e2e-1226-nb-project",
+        "created": "2026-12-26T08:28:48"
+      },
+      {
+        "id": 1809702818,
+        "action": "linode_config_update",
+        "status": "finished",
+        "entity": "lb12437-sin2",
+        "created": "2026-12-26T08:26:37"
+      },
+      {
+        "id": 1809702817,
+        "action": "linode_config_update",
+        "status": "finished",
+        "entity": "lb12429-sin2",
+        "created": "2026-12-26T08:26:37"
+      },
+      {
+        "id": 1809702816,
+        "action": "nodebalancer_create",
+        "status": "notification",
+        "entity": "lumen-e2e-1226-nb-project",
+        "created": "2026-12-26T08:26:37"
+      },
+      {
+        "id": 1809701160,
+        "action": "linode_reboot",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-fix",
+        "created": "2026-12-26T08:24:20"
+      },
+      {
+        "id": 1809700675,
+        "action": "linode_boot",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-fix",
+        "created": "2026-12-26T08:23:43"
+      },
+      {
+        "id": 1809700275,
+        "action": "linode_shutdown",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-fix",
+        "created": "2026-12-26T08:23:12"
+      },
+      {
+        "id": 1809697921,
+        "action": "linode_boot",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-fix",
+        "created": "2026-12-26T08:20:34"
+      },
+      {
+        "id": 1809697913,
+        "action": "firewall_apply",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-fix",
+        "created": "2026-12-26T08:20:33"
+      },
+      {
+        "id": 1809697912,
+        "action": "firewall_device_add",
+        "status": "notification",
+        "entity": "lumen-e2e-1226-fw-edge",
+        "created": "2026-12-26T08:20:33"
+      },
+      {
+        "id": 1809697847,
+        "action": "subnet_create",
+        "status": "notification",
+        "entity": "lumen-e2e-1226-net-ui",
+        "created": "2026-12-26T08:20:26"
+      },
+      {
+        "id": 1809697846,
+        "action": "vpc_create",
+        "status": "notification",
+        "entity": "lumen-e2e-1226-vpc-ui",
+        "created": "2026-12-26T08:20:26"
+      },
+      {
+        "id": 1809696976,
+        "action": "linode_create",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-fix",
+        "created": "2026-12-26T08:19:31"
+      },
+      {
+        "id": 1809686909,
+        "action": "profile_update",
+        "status": "notification",
+        "entity": null,
+        "created": "2026-12-26T08:05:25"
+      },
+      {
+        "id": 1809686863,
+        "action": "profile_update",
+        "status": "notification",
+        "entity": null,
+        "created": "2026-12-26T08:05:18"
+      },
+      {
+        "id": 1809657781,
+        "action": "linode_delete",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-del",
+        "created": "2026-12-26T07:25:02"
+      },
+      {
+        "id": 1809657780,
+        "action": "linode_shutdown",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-del",
+        "created": "2026-12-26T07:25:02"
+      },
+      {
+        "id": 1809656934,
+        "action": "linode_boot",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-del",
+        "created": "2026-12-26T07:23:42"
+      },
+      {
+        "id": 1809656925,
+        "action": "firewall_apply",
+        "status": "finished",
+        "entity": "lumen-e2e-1226-del",
+        "created": "2026-12-26T07:23:41"
+      }
+    ]
+  },
+  "tickets": {
+    "count": 8,
+    "statuses": [
+      "closed"
+    ]
+  },
+  "mainHost": {
+    "id": 114853875,
+    "vpcIp": "10.42.0.2"
+  }
+}

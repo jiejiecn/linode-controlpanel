@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-26T08:28:39.950Z",
+  "url": "https://104-64-223-107.sslip.io/api/nb-project-v1?via=project-nb",
+  "status": 200,
+  "cert": {
+    "subject": {
+      "C": "SG",
+      "O": "Lumen E2E Test",
+      "CN": "*.sslip.io"
+    },
+    "issuer": {
+      "C": "SG",
+      "O": "Lumen E2E Test",
+      "CN": "Lumen E2E Intermediate CA 1226"
+    },
+    "valid_from": "Dec 26 07:03:12 2026 GMT",
+    "valid_to": "Jun 24 07:03:12 2027 GMT",
+    "sha1": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+    "expectedSha1": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+    "match": true,
+    "protocol": "TLSv1.3",
+    "cipher": {
+      "name": "TLS_AES_256_GCM_SHA384",
+      "standardName": "TLS_AES_256_GCM_SHA384",
+      "version": "TLSv1/SSLv3"
+    }
+  },
+  "headers": {
+    "x-e2e-backend": "lumen-e2e-echo",
+    "cache-control": "no-store"
+  },
+  "echo": {
+    "backend": "host-echo",
+    "host": "104-64-223-107.sslip.io",
+    "marker": "lumen-e2e-1226",
+    "method": "GET",
+    "path": "/api/nb-project-v1?via=project-nb",
+    "pid": 547,
+    "time": 1798273722,
+    "user_agent": null,
+    "x_e2e_marker": "lumen-fix-v1",
+    "x_request_id": "fix-v1-https",
+    "xff": "203.0.113.82, 10.42.0.248",
+    "xfh": "104-64-223-107.sslip.io",
+    "xfp": "https"
+  }
+}

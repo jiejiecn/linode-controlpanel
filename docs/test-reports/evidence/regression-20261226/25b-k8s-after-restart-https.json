@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-26T08:33:34.835Z",
+  "pod": "lumen-e2e-web-6958465579-rgmx8",
+  "logs": "",
+  "https": {
+    "status": 200,
+    "sha1": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8",
+    "body": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n<style>\nhtml { color-scheme: light dark; }\nbody { width: 35em; margin: 0 auto;\nfont-family: Tahom"
+  },
+  "matches": true
+}

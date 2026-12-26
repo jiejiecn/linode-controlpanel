@@ -1,0 +1,126 @@
+{
+  "requestStatus": 200,
+  "after": {
+    "id": 114853875,
+    "label": "lumen-e2e-1226-rp",
+    "group": "",
+    "status": "running",
+    "created": "2026-12-26T07:07:17",
+    "updated": "2026-12-26T07:18:59",
+    "type": "g6-nanode-1",
+    "ipv4": [
+      "172.236.143.26"
+    ],
+    "ipv6": "2600:3c15::2000:9fff:fe4c:df3f/128",
+    "image": "linode/debian12",
+    "region": "sg-sin-2",
+    "site_type": "core",
+    "specs": {
+      "disk": 25600,
+      "memory": 1024,
+      "vcpus": 1,
+      "gpus": 0,
+      "transfer": 1000,
+      "accelerated_devices": 0
+    },
+    "alerts": {
+      "cpu": 90,
+      "network_in": 10,
+      "network_out": 10,
+      "transfer_quota": 80,
+      "io": 10000,
+      "system_alerts": [],
+      "user_alerts": []
+    },
+    "backups": {
+      "enabled": false,
+      "available": false,
+      "schedule": {
+        "day": null,
+        "window": null
+      },
+      "last_successful": null
+    },
+    "hypervisor": "kvm",
+    "watchdog_enabled": true,
+    "tags": [
+      "e2e:lumen-1226",
+      "managed:lumen",
+      "role:reverse-proxy"
+    ],
+    "host_uuid": "7051022846ff9685ced3a69e0c89163e3ed093e4",
+    "has_user_data": true,
+    "placement_group": null,
+    "disk_encryption": "enabled",
+    "lke_cluster_id": null,
+    "capabilities": [
+      "Block Storage Encryption",
+      "SMTP Enabled",
+      "Maintenance Policy"
+    ],
+    "interface_generation": "legacy_config",
+    "maintenance_policy": "linode/migrate"
+  },
+  "nbConfigs": [
+    {
+      "id": 4272788,
+      "port": 443,
+      "protocol": "https",
+      "algorithm": "roundrobin",
+      "stickiness": "none",
+      "check": "http",
+      "check_interval": 5,
+      "check_timeout": 3,
+      "check_attempts": 3,
+      "check_path": "/healthz",
+      "check_body": "",
+      "check_passive": true,
+      "proxy_protocol": "none",
+      "cipher_suite": "recommended",
+      "nodebalancer_id": 2808518,
+      "ssl_commonname": "*.sslip.io",
+      "ssl_fingerprint": "6D:DE:61:17:B9:01:06:04:A8:12:F2:9D:03:11:88:34:85:0C:CD:25",
+      "ssl_cert": "<REDACTED>",
+      "ssl_key": "<REDACTED>",
+      "nodes_status": {
+        "up": 1,
+        "down": 0
+      },
+      "udp_check_port": 80,
+      "udp_session_timeout": 2
+    },
+    {
+      "id": 4272789,
+      "port": 80,
+      "protocol": "http",
+      "algorithm": "roundrobin",
+      "stickiness": "none",
+      "check": "http",
+      "check_interval": 5,
+      "check_timeout": 3,
+      "check_attempts": 3,
+      "check_path": "/healthz",
+      "check_body": "",
+      "check_passive": true,
+      "proxy_protocol": "none",
+      "cipher_suite": "recommended",
+      "nodebalancer_id": 2808518,
+      "ssl_commonname": "",
+      "ssl_fingerprint": "",
+      "ssl_cert": null,
+      "ssl_key": null,
+      "nodes_status": {
+        "up": 1,
+        "down": 0
+      },
+      "udp_check_port": 80,
+      "udp_session_timeout": 2
+    }
+  ],
+  "panelStatus": {
+    "id": 114853875,
+    "label": "lumen-e2e-1226-rp",
+    "status": "running",
+    "updatedAt": "2026-12-26T07:20:10.553Z"
+  }
+}

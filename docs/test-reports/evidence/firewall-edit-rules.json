@@ -1,0 +1,73 @@
+{
+  "afterRulesEdit": {
+    "id": 234414771,
+    "label": "lumen-e2e-1226-fw-edge",
+    "created": "2026-12-26T07:05:05",
+    "updated": "2026-12-26T07:05:31",
+    "status": "enabled",
+    "rules": {
+      "inbound": [
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "203.0.113.82/32"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "ssh-tester-only",
+          "ports": "22",
+          "description": "Allow SSH only from E2E tester IP /32"
+        },
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "0.0.0.0/0"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "http-public",
+          "ports": "80",
+          "description": "Allow public HTTP 80 for reverse proxy"
+        },
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "0.0.0.0/0"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "https-public",
+          "ports": "443",
+          "description": "Allow public HTTPS 443 for reverse proxy"
+        }
+      ],
+      "inbound_policy": "DROP",
+      "outbound": [
+        {
+          "protocol": "TCP",
+          "addresses": {
+            "ipv4": [
+              "10.42.0.0/24"
+            ]
+          },
+          "action": "ACCEPT",
+          "label": "e2e-outbound-https",
+          "ports": "443",
+          "description": "Allow HTTPS to E2E subnet"
+        }
+      ],
+      "outbound_policy": "ACCEPT",
+      "version": 2,
+      "fingerprint": "7c55c5f1",
+      "effective_rule_count": 4
+    },
+    "tags": [
+      "e2e:lumen-1226",
+      "edge:e2e"
+    ],
+    "entities": []
+  }
+}

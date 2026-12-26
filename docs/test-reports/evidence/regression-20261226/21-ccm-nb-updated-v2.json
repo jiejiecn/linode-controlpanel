@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-26T08:32:01.334Z",
+  "configs": [
+    {
+      "id": 4272806,
+      "port": 80,
+      "protocol": "http",
+      "algorithm": "roundrobin",
+      "stickiness": "table",
+      "check": "connection",
+      "check_interval": 5,
+      "check_timeout": 3,
+      "check_attempts": 2,
+      "check_path": "",
+      "check_body": "",
+      "check_passive": true,
+      "proxy_protocol": "none",
+      "cipher_suite": "recommended",
+      "nodebalancer_id": 2808530,
+      "ssl_commonname": "",
+      "ssl_fingerprint": "",
+      "nodes_status": {
+        "up": 2,
+        "down": 0
+      },
+      "udp_check_port": 80,
+      "udp_session_timeout": 2
+    },
+    {
+      "id": 4272816,
+      "port": 443,
+      "protocol": "https",
+      "algorithm": "roundrobin",
+      "stickiness": "table",
+      "check": "connection",
+      "check_interval": 5,
+      "check_timeout": 3,
+      "check_attempts": 2,
+      "check_path": "",
+      "check_body": "",
+      "check_passive": true,
+      "proxy_protocol": "none",
+      "cipher_suite": "recommended",
+      "nodebalancer_id": 2808530,
+      "ssl_commonname": "*.sslip.io",
+      "ssl_fingerprint": "AE:8A:29:E5:63:EC:DD:68:72:DC:89:D2:22:34:1D:7A:FF:E5:FC:E8",
+      "nodes_status": {
+        "up": 2,
+        "down": 0
+      },
+      "udp_check_port": 80,
+      "udp_session_timeout": 2
+    }
+  ]
+}

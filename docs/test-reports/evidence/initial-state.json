@@ -1,0 +1,63 @@
+{
+  "capturedAt": "2026-12-26T07:03:41.744Z",
+  "unauthInstances": 401,
+  "accounts": [],
+  "initial": {
+    "instances": {
+      "status": 200,
+      "len": 0,
+      "keys": [
+        "accounts",
+        "items"
+      ]
+    },
+    "nodebalancers": {
+      "status": 200,
+      "len": 0,
+      "keys": [
+        "accounts",
+        "items"
+      ]
+    },
+    "vlume": {
+      "status": 200,
+      "len": 0,
+      "keys": [
+        "accounts",
+        "items"
+      ]
+    },
+    "vpcs": {
+      "status": 200,
+      "len": 0,
+      "keys": [
+        "accounts",
+        "items"
+      ]
+    },
+    "firewalls": {
+      "status": 200,
+      "len": 0,
+      "keys": [
+        "accounts",
+        "items"
+      ]
+    },
+    "lke": {
+      "status": 200,
+      "len": 0,
+      "keys": [
+        "accounts",
+        "items"
+      ]
+    },
+    "images": {
+      "status": 200,
+      "len": 0,
+      "keys": [
+        "accounts",
+        "items"
+      ]
+    }
+  }
+}

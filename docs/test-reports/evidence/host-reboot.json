@@ -1,0 +1,357 @@
+{
+  "after": {
+    "id": 114853875,
+    "label": "lumen-e2e-1226-rp",
+    "group": "",
+    "status": "running",
+    "created": "2026-12-26T07:07:17",
+    "updated": "2026-12-26T07:21:21",
+    "type": "g6-nanode-1",
+    "ipv4": [
+      "172.236.143.26"
+    ],
+    "ipv6": "2600:3c15::2000:9fff:fe4c:df3f/128",
+    "image": "linode/debian12",
+    "region": "sg-sin-2",
+    "site_type": "core",
+    "specs": {
+      "disk": 25600,
+      "memory": 1024,
+      "vcpus": 1,
+      "gpus": 0,
+      "transfer": 1000,
+      "accelerated_devices": 0
+    },
+    "alerts": {
+      "cpu": 90,
+      "network_in": 10,
+      "network_out": 10,
+      "transfer_quota": 80,
+      "io": 10000,
+      "system_alerts": [],
+      "user_alerts": []
+    },
+    "backups": {
+      "enabled": false,
+      "available": false,
+      "schedule": {
+        "day": null,
+        "window": null
+      },
+      "last_successful": null
+    },
+    "hypervisor": "kvm",
+    "watchdog_enabled": true,
+    "tags": [
+      "e2e:lumen-1226",
+      "managed:lumen",
+      "role:reverse-proxy"
+    ],
+    "host_uuid": "7051022846ff9685ced3a69e0c89163e3ed093e4",
+    "has_user_data": true,
+    "placement_group": null,
+    "disk_encryption": "enabled",
+    "lke_cluster_id": null,
+    "capabilities": [
+      "Block Storage Encryption",
+      "SMTP Enabled",
+      "Maintenance Policy"
+    ],
+    "interface_generation": "legacy_config",
+    "maintenance_policy": "linode/migrate"
+  },
+  "recentEvents": [
+    {
+      "id": 1809654788,
+      "created": "2026-12-26T07:20:23",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 59,
+      "action": "linode_reboot",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-rp",
+        "id": 114853875,
+        "type": "linode",
+        "url": "/v4/linode/instances/114853875"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": 117879237,
+        "type": "linode_config",
+        "label": "My Debian 12 Disk Profile",
+        "url": "/v4/linode/instances/114853875/configs/117879237"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809653039,
+      "created": "2026-12-26T07:18:19",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 41,
+      "action": "linode_boot",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-rp",
+        "id": 114853875,
+        "type": "linode",
+        "url": "/v4/linode/instances/114853875"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": 117879237,
+        "type": "linode_config",
+        "label": "My Debian 12 Disk Profile",
+        "url": "/v4/linode/instances/114853875/configs/117879237"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809652074,
+      "created": "2026-12-26T07:17:11",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 30,
+      "action": "linode_shutdown",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-rp",
+        "id": 114853875,
+        "type": "linode",
+        "url": "/v4/linode/instances/114853875"
+      },
+      "status": "finished",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809651789,
+      "created": "2026-12-26T07:16:57",
+      "seen": false,
+      "read": false,
+      "percent_complete": null,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "lke_cluster_update",
+      "username": "e2e-account",
+      "entity": {
+        "id": 791334,
+        "cpc": 61,
+        "label": "lumen-e2e-1226-lke",
+        "type": "lkecluster",
+        "pool": null,
+        "node": null
+      },
+      "status": "notification",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809650855,
+      "created": "2026-12-26T07:15:24",
+      "seen": false,
+      "read": false,
+      "percent_complete": null,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "nodebalancer_config_create",
+      "username": "lke-service-account-f3ce23187e2e",
+      "entity": {
+        "label": "lke791334-bc58b9b5cf28",
+        "id": 2808530,
+        "type": "nodebalancer",
+        "url": "/v4/nodebalancers/2808530"
+      },
+      "status": "notification",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809650289,
+      "created": "2026-12-26T07:14:48",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 12,
+      "action": "volume_attach",
+      "username": "lke-service-account-f3ce23187e2e",
+      "entity": {
+        "label": "pvc-c77e1754651f42b2",
+        "id": 20032700,
+        "type": "volume",
+        "url": "/v4/volumes/20032700"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": 114854109,
+        "type": "linode",
+        "label": "lke791334-1124289-7mffj",
+        "url": "/v4/linode/instances/114854109"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809650052,
+      "created": "2026-12-26T07:14:21",
+      "seen": false,
+      "read": false,
+      "percent_complete": null,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "volume_create",
+      "username": "lke-service-account-f3ce23187e2e",
+      "entity": {
+        "label": "pvc-c77e1754651f42b2",
+        "id": 20032700,
+        "type": "volume",
+        "url": "/v4/volumes/20032700"
+      },
+      "status": "notification",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809649837,
+      "created": "2026-12-26T07:14:01",
+      "seen": false,
+      "read": false,
+      "percent_complete": null,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "nodebalancer_create",
+      "username": "lke-service-account-f3ce23187e2e",
+      "entity": {
+        "label": "lke791334-bc58b9b5cf28",
+        "id": 2808530,
+        "type": "nodebalancer",
+        "url": "/v4/nodebalancers/2808530"
+      },
+      "status": "notification",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809649280,
+      "created": "2026-12-26T07:13:05",
+      "seen": false,
+      "read": false,
+      "percent_complete": null,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "nodebalancer_update",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-nb-edge",
+        "id": 2808518,
+        "type": "nodebalancer",
+        "url": "/v4/nodebalancers/2808518"
+      },
+      "status": "notification",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809648254,
+      "created": "2026-12-26T07:11:26",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 25,
+      "action": "linode_config_update",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lb12428-sin2",
+        "id": 95997670,
+        "type": "linode",
+        "url": "/v4/linode/instances/95997670"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": 99465685,
+        "type": "linode_config",
+        "label": "boot_config",
+        "url": "/v4/linode/instances/95997670/configs/99465685"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809648252,
+      "created": "2026-12-26T07:11:26",
+      "seen": false,
+      "read": false,
+      "percent_complete": 100,
+      "time_remaining": null,
+      "rate": null,
+      "duration": 30,
+      "action": "linode_config_update",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lb12438-sin2",
+        "id": 95997684,
+        "type": "linode",
+        "url": "/v4/linode/instances/95997684"
+      },
+      "status": "finished",
+      "secondary_entity": {
+        "id": 99465694,
+        "type": "linode_config",
+        "label": "boot_config",
+        "url": "/v4/linode/instances/95997684/configs/99465694"
+      },
+      "message": "",
+      "details": {}
+    },
+    {
+      "id": 1809648251,
+      "created": "2026-12-26T07:11:26",
+      "seen": false,
+      "read": false,
+      "percent_complete": null,
+      "time_remaining": null,
+      "rate": null,
+      "duration": null,
+      "action": "nodebalancer_create",
+      "username": "e2e-account",
+      "entity": {
+        "label": "lumen-e2e-1226-nb-edge",
+        "id": 2808518,
+        "type": "nodebalancer",
+        "url": "/v4/nodebalancers/2808518"
+      },
+      "status": "notification",
+      "secondary_entity": null,
+      "message": "",
+      "details": {}
+    }
+  ],
+  "note": "Reboot request 200, status rebooting -> running at 2026-12-26T07:21:21Z; NB nodes recovered UP for both 443 and 80."
+}

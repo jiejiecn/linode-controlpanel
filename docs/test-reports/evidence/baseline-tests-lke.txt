@@ -1,0 +1,10 @@
+﻿✔ LKE lifecycle and Explorer BFF against real-shaped mock APIs (1372.1374ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1486.83
+lke_exit=0

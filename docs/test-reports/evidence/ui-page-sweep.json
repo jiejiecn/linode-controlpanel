@@ -1,0 +1,129 @@
+{
+  "results": [
+    {
+      "tab": "overview",
+      "label": "概览",
+      "len": 886,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 1 | 网络 | 块存储 | 1 | 凭据 | 2 | 费用 | 日志 | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 资源 | / | 概览 | 概览 | 跨账号云资源总览、待付费用与支持工单状态 | 更新于 23:25:55 | 刷新 | 账号 | 1 | 全部正常 | Lumen E2E 1226 | 云主机 | 3 台 | 3 运行中 | 运行中 3 | 其他 0 | 待付账单合计 | ",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-01-overview.png"
+    },
+    {
+      "tab": "instances",
+      "label": "云主机",
+      "len": 627,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 网络 | 块存储 | 1 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 计算 | / | 云主机 | 云主机 | 管理 3 个账号下的云主机实例；查看规格、IP、流量与监控 | 更新于 23:25:58 | 刷新 | 云主机 | 3 | Lumen E2E 1226 3 | 运行中 | 3 | 100% | 运行中 3 | 已关机 0 |",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-02-instances.png"
+    },
+    {
+      "tab": "nodebalancers",
+      "label": "负载均衡",
+      "len": 481,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 网络 | / | 负载均衡 | 负载均衡 | 管理公网入口、监听端口与后端节点健康状态 | 更新于 23:26:01 | 刷新 | 创建负载均衡 | 负载均衡 | 2 | 普通 2 | 高级 0 | 后端节点健康 | 6/6 | 全部正常 | 正常 6 | 异常 0 | 本月",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-03-nodebalancers.png"
+    },
+    {
+      "tab": "volumes",
+      "label": "块存储",
+      "len": 427,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 网络 | 块存储 | 1 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 存储 | / | 块存储 | 块存储 | 管理块存储卷、挂载关系与容量 | 更新于 23:26:04 | 刷新 | 卷总数 | 1 | Lumen E2E 1226 1 | 已挂载 | 1 | 100% | 已挂载 1 | 未挂载 0 | 总容量 | 10 GB | ",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-04-volumes.png"
+    },
+    {
+      "tab": "lke",
+      "label": "Kubernetes",
+      "len": 595,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | Kubernetes | 1 | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 计算 | / | KUBERNETES | / | LKE CLUSTERS | Kubernetes 集群 | 创建与管理 Linode Kubernetes Engine 集群；节点池、升级与控制平面访问边界都在这里。 | 更新于 23:26:09 | 刷新 | 创建集群",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-05-lke.png"
+    },
+    {
+      "tab": "credentials",
+      "label": "凭据",
+      "len": 899,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | 工单 | 快速开机 | 添加账号 | A | SECURITY | / | 凭据 | / | CREDENTIAL CENTER | 凭据中心 | 集中管理 SSH 公钥与 HTTPS 证书。创建云主机或负载均衡时直接引用，不再重复上传。 | 私钥 AES-256-GCM 加密 · 不可导出 | 上传 SSH 密钥 | SSH 公钥 | 1 | 把公钥 | 可用 1 · ",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-06-credentials.png"
+    },
+    {
+      "tab": "vpcs",
+      "label": "VPC",
+      "len": 533,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 网络 | / | VPC | VPC | 跨地域虚拟私有网络与子网 | 更新于 23:26:13 | 刷新 | VPC | 1 | 1 个地域 | Lumen E2E 1226 1 | 子网 | 1 | 有主机 1 | 空子网 0 | 接入主机 | 1 台 | 占全部主机 3",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-07-vpcs.png"
+    },
+    {
+      "tab": "firewalls",
+      "label": "防火墙",
+      "len": 433,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 网络 | / | 防火墙 | 防火墙 | 统一管理云端防火墙规则与设备绑定 | 更新于 23:26:15 | 刷新 | 新建防火墙 | 防火墙 | 1 | 已启用 1 | 已停用 0 | 关联设备 | 1 | 云主机 1 | 规则总数 | 4 | 入站 3 · 出站 1 | ",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-08-firewalls.png"
+    },
+    {
+      "tab": "events",
+      "label": "操作日志",
+      "len": 5811,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 日志 | / | 操作日志 | 操作日志 | 回看跨账号的每一次电源、网络与存储操作 | 更新于 23:26:19 | 刷新 | 事件总数 | 44 | 最近 30 天 | Lumen E2E 1226 44 | 电源操作 | 8 | 开机 · 关机 · 重启 | 创建 / 删除 |",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-09-events.png"
+    },
+    {
+      "tab": "billing",
+      "label": "历史账单",
+      "len": 832,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 费用 | / | 历史账单 | 历史账单 | 按月查看各账号的账单金额、费用构成与环比变化 | 更新于 23:26:22 | 刷新 | 近 12 个月合计 | $6,800 | 2026-01 ~ 2026-12 账单 | Lumen E2E 1226 $6,800 | 月均费用 | $1,133 |",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-10-billing.png"
+    },
+    {
+      "tab": "transfer",
+      "label": "流量使用",
+      "len": 572,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 费用 | / | 流量使用 | 流量使用 | 追踪各账号流量池使用、趋势与月底预测 | 更新于 23:26:25 | 刷新 | 本月出站流量 | 1 GB | 配额 1.72 TB · < 0.1% | 月底预计 | 1 GB | 按本月日均估算 | 预计超额费用 | $0.00 | 本月不会超额 |",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-11-transfer.png"
+    },
+    {
+      "tab": "images",
+      "label": "镜像",
+      "len": 271,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 计算 | / | 镜像 | 镜像 | 管理私有镜像、地域副本与公共镜像 | 更新于 23:26:28 | 刷新 | 私有镜像 | 0 | 0 个账号 | 手动 0 | 自动 0 | 占用空间 | 0 GB | ≈ $0.00/月 | 多地域复制 | 0 | 即将过期 | 0 ",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-12-images.png"
+    },
+    {
+      "tab": "placementgroups",
+      "label": "置放群组",
+      "len": 298,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 计算 | / | 置放群组 | 置放群组 | 通过亲和 / 反亲和策略控制实例的宿主机分布 | 更新于 23:26:31 | 刷新 | 创建置放群组 | 置放群组 | 0 | Lumen E2E 1226 0 | 合规 | 0 | 合规 0 | 不合规 0 | 不合规 | 0",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-13-placementgroups.png"
+    },
+    {
+      "tab": "maintenance",
+      "label": "维护日志",
+      "len": 289,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | 3 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | Ctrl K | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 日志 | / | 维护日志 | 维护日志 | 查看平台维护计划与主机影响范围 | 更新于 23:26:34 | 刷新 | 进行中 | 0 | 当前没有维护 | 待执行 | 0 | 暂无计划 | 已排期 0 | 待安排 0 | 已完成 | 0 | 已完成 0 | 已取消 0 |",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-14-maintenance.png"
+    },
+    {
+      "tab": "boot",
+      "label": "开机模板",
+      "len": 1808,
+      "hasError": false,
+      "excerpt": "Linode | CONSOLE | 概览 | 云主机 | Kubernetes | 网络 | 块存储 | 凭据 | 2 | 费用 | 日志 | 工单 | 快速开机 | 添加账号 | A | LINODE | / | 资源 | / | BOOT TEMPLATES | 开机模板 | 把 OS、登录方式、网络与防火墙封装成一套可复用的开机配方；选好即用，不必每次从头配置。 | 4 套预制模板可用 | 新建模板 | 模板总数 | 5 | 套模板 | 预制 4 套 | 自定义 1 套 | 覆盖账号 | 1 | 个账号 |",
+      "shot": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\linode-lumen-e2e-20261226\\screenshots\\final-15-boot.png"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "page": [],
+    "http": []
+  }
+}

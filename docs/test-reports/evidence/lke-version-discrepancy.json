@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-26T07:29:56.883Z",
+  "clusterK8sVersion": "1.37",
+  "poolReportedK8sVersion": "1.37.1",
+  "nodeImages": [
+    {
+      "id": "1124289-7mffj",
+      "instance_id": 114854109,
+      "image": "linode/debian13-kube-v1.37.1"
+    },
+    {
+      "id": "1124289-gvnfs",
+      "instance_id": 114853786,
+      "image": "linode/debian13-kube-v1.37.1"
+    }
+  ],
+  "uiText": "节点池待回收 / 节点版本 v1.37.1 · 待回收 / 1 个节点池待回收",
+  "uiCodeRef": "web/views/lke.js:204-205",
+  "interpretation": "1.37.1 is a patch release of the cluster 1.37 version; strict string comparison falsely marks healthy pool as outdated"
+}

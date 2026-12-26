@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { linodeFetch, fetchAll, LinodeError, scopeAllows } from './linode.js';
+import { linodeFetch, fetchAll, LinodeError, scopeAllows, normalizeInstanceIps } from './linode.js';
 
 export const MAX_QUANTITY = 10;
 
@@ -550,14 +550,20 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
     }
   }
   async function fetchInstanceIps(token, id, mode) {
-    let ips = [];
-    try { ips = await fetchAll(token, `/linode/instances/${id}/ips`, { cache: false }); } catch {}
+    let info = null;
+    try { info = normalizeInstanceIps(await linodeFetch(token, `/linode/instances/${id}/ips`, { cache: false })); } catch {}
     let inst = null; try { inst = await linodeFetch(token, `/linode/instances/${id}`, { cache: false }); } catch {}
     const addr = x => String(x || '').split('/')[0];
     const list = Array.isArray(inst?.ipv4) ? inst.ipv4.map(addr) : [];
-    const pub = ips.find(x => x.type === 'ipv4' && x.public === true)?.address || list.find(x => !isPrivateIPv4(x));
-    const priv = ips.find(x => x.type === 'ipv4' && x.public === false)?.address || list.find(x => isPrivateIPv4(x));
-    return { publicIPv4: mode !== 'private_only' ? addr(pub) || null : null, privateIPv4: mode !== 'public_only' ? addr(priv) || null : null };
+    const pub = info?.publicIPv4 || list.find(x => !isPrivateIPv4(x));
+    // Prefer the VPC address for VPC-backed hosts; fall back to the legacy
+    // private IPv4 for older instances / fixtures.
+    const priv = info?.vpcIPv4 || info?.legacyPrivateIPv4 || list.find(x => isPrivateIPv4(x));
+    return {
+      publicIPv4: mode !== 'private_only' ? addr(pub) || null : null,
+      privateIPv4: mode !== 'public_only' ? addr(priv) || null : null,
+      vpcIPv4: info?.vpcIPv4 || null, vpcId: info?.vpcId ?? null, subnetId: info?.subnetId ?? null,
+    };
   }
   async function firewallHasDevice(token, firewallId, instanceId) {
     try { const devices = await fetchAll(token, `/networking/firewalls/${firewallId}/devices`); return devices.some(d => d.type === 'linode' && String(d.entity?.id ?? d.id) === String(instanceId)); } catch { return false; }
@@ -616,7 +622,11 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
         if (!host.instanceId) throw new Error('实例尚未创建');
         const inst = await waitForInstance(token, host.instanceId, ['offline', 'stopped', 'running', 'provisioning'], timeoutMs);
         if (inst.status === 'provisioning') await waitForInstance(token, host.instanceId, ['offline', 'stopped', 'running'], timeoutMs);
-        const ips = await fetchInstanceIps(token, host.instanceId, job.ipMode);
+        let ips = await fetchInstanceIps(token, host.instanceId, job.ipMode);
+        // The VPC interface can become active a moment after the instance enters running.
+        if (job.ipMode !== 'public_only' && !ips.privateIPv4) {
+          for (let i = 0; i < 5 && !ips.privateIPv4; i++) { await sleep(1500); ips = await fetchInstanceIps(token, host.instanceId, job.ipMode); }
+        }
         patchHost(jobId, index, h => { h.publicIPv4 = ips.publicIPv4; h.privateIPv4 = ips.privateIPv4; });
         if (job.firewallId && !host.firewallAttached) { await attachFirewall(token, job.firewallId, host.instanceId); patchHost(jobId, index, h => { h.firewallAttached = true; }); }
       });
@@ -700,6 +710,23 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
   // Usage map for the credential library: count boot templates and hosts that depend on each
   // platform SSH key. Hosts still being provisioned count as active references and cannot be
   // removed until their job settles.
+  // Last observed live instance IDs per account.  BootJobs are historical records,
+  // so a host that the user later destroyed must not keep inflating key usage or
+  // blocking key deletion.  The index refreshes this before listing credentials
+  // and before SSH-key deletion; without it (unit tests / offline callers) we
+  // fall back to the historical BootJob count.
+  let credentialLiveInstances = null;
+  async function refreshCredentialUsage() {
+    const map = new Map();
+    await Promise.all((loadAccounts() || []).map(async account => {
+      try {
+        const list = await fetchAll(account.token, '/linode/instances', { maxPages: 20, cache: false });
+        map.set(String(account.id), new Set(list.map(i => String(i.id))));
+      } catch { /* leave this account unknown; credentialUsage falls back for it */ }
+    }));
+    credentialLiveInstances = map;
+    return map;
+  }
   function credentialUsage() {
     const out = {};
     const touch = id => (out[id] ||= { templates: 0, hosts: 0, activeJobs: 0, lastUsedAt: null });
@@ -711,8 +738,10 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
       if (!ids.size) continue;
       for (const id of ids) {
         const u = touch(id);
+        const live = j.accountId == null ? null : credentialLiveInstances?.get(String(j.accountId));
         for (const h of j.hosts || []) {
-          if (h.status === 'ready' || h.instanceId != null) {
+          const alive = live ? (h.instanceId != null && live.has(String(h.instanceId))) : true;
+          if ((h.status === 'ready' || h.instanceId != null) && alive) {
             u.hosts++;
             const at = h.finishedAt || j.completedAt || j.updatedAt || j.createdAt;
             if (at && (!u.lastUsedAt || at > u.lastUsedAt)) u.lastUsedAt = at;
@@ -724,5 +753,5 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
     return out;
   }
 
-  return { listTemplates, getTemplate, createTemplate, updateTemplate, cloneTemplate, deleteTemplate, options, preflight, createJob, getJob: getJobState, retryHost, revealPassword, resume, credentialUsage, files: { templatesFile, jobsFile } };
+  return { listTemplates, getTemplate, createTemplate, updateTemplate, cloneTemplate, deleteTemplate, options, preflight, createJob, getJob: getJobState, retryHost, revealPassword, resume, credentialUsage, refreshCredentialUsage, files: { templatesFile, jobsFile } };
 }

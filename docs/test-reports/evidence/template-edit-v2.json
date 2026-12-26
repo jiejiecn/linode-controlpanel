@@ -1,0 +1,77 @@
+{
+  "before": {
+    "id": "tpl_46dc6797-afac-4987-bf09-00e4753de849",
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "name": "Lumen E2E Reverse Proxy 1226",
+    "description": "E2E: platform SSH key + VPC + firewall + nginx-ready, used by real reverse proxy host",
+    "osId": "linode/debian12",
+    "sshKeyIds": [],
+    "credentialKeyIds": [
+      "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f"
+    ],
+    "passwordPolicy": "disabled",
+    "ipMode": "public_private",
+    "vpcId": "961245",
+    "subnetId": "1313274",
+    "firewallId": "234414771",
+    "bootstrapId": "nginx-ready",
+    "tags": [
+      "e2e:lumen-1226",
+      "role:reverse-proxy",
+      "managed:lumen"
+    ],
+    "slug": "lumen-e2e-reverse-proxy-12",
+    "origin": "custom",
+    "version": 1,
+    "createdAt": "2026-12-26T07:06:35.033Z",
+    "updatedAt": "2026-12-26T07:06:35.033Z",
+    "labels": {
+      "osLabel": "Debian 12",
+      "sshKeys": [
+        "lumen-e2e-1226-ed25519"
+      ],
+      "firewall": "lumen-e2e-1226-fw-edge",
+      "bootstrap": "nginx-ready",
+      "vpc": "lumen-e2e-1226-vpc",
+      "subnet": "lumen-e2e-1226-net"
+    }
+  },
+  "after": {
+    "id": "tpl_46dc6797-afac-4987-bf09-00e4753de849",
+    "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+    "name": "Lumen E2E Reverse Proxy 1226",
+    "description": "E2E v2: platform SSH key + VPC + firewall + nginx-ready; reverse-proxy host recipe",
+    "osId": "linode/debian12",
+    "sshKeyIds": [],
+    "credentialKeyIds": [
+      "ssh_e146b1da-247a-4ee4-a75b-61b559d5b78f"
+    ],
+    "passwordPolicy": "disabled",
+    "ipMode": "public_private",
+    "vpcId": "961245",
+    "subnetId": "1313274",
+    "firewallId": "234414771",
+    "bootstrapId": "nginx-ready",
+    "tags": [
+      "e2e:lumen-1226",
+      "role:reverse-proxy",
+      "managed:lumen",
+      "rev:2"
+    ],
+    "slug": "lumen-e2e-reverse-proxy-12",
+    "origin": "custom",
+    "version": 2,
+    "createdAt": "2026-12-26T07:06:35.033Z",
+    "updatedAt": "2026-12-26T07:07:40.017Z",
+    "labels": {
+      "osLabel": "Debian 12",
+      "sshKeys": [
+        "lumen-e2e-1226-ed25519"
+      ],
+      "firewall": "lumen-e2e-1226-fw-edge",
+      "bootstrap": "nginx-ready",
+      "vpc": "lumen-e2e-1226-vpc",
+      "subnet": "lumen-e2e-1226-net"
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "pvc": {
+    "kind": "PersistentVolumeClaim",
+    "apiVersion": "v1",
+    "metadata": {
+      "name": "lumen-e2e-regression-pvc",
+      "namespace": "default",
+      "uid": "3f61b692-f754-4df5-b3f9-50c0b824352f",
+      "resourceVersion": "4545",
+      "creationTimestamp": "2026-12-26T08:30:36Z",
+      "annotations": {
+        "pv.kubernetes.io/bind-completed": "yes",
+        "pv.kubernetes.io/bound-by-controller": "yes",
+        "volume.beta.kubernetes.io/storage-provisioner": "linodebs.csi.linode.com",
+        "volume.kubernetes.io/storage-provisioner": "linodebs.csi.linode.com"
+      },
+      "finalizers": [
+        "kubernetes.io/pvc-protection"
+      ],
+      "managedFields": [
+        {
+          "manager": "unknown",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T08:30:36Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:spec": {
+              "f:accessModes": {},
+              "f:resources": {
+                "f:requests": {
+                  ".": {},
+                  "f:storage": {}
+                }
+              },
+              "f:storageClassName": {},
+              "f:volumeMode": {}
+            }
+          }
+        },
+        {
+          "manager": "kube-controller-manager",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T08:30:43Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:metadata": {
+              "f:annotations": {
+                ".": {},
+                "f:pv.kubernetes.io/bind-completed": {},
+                "f:pv.kubernetes.io/bound-by-controller": {},
+                "f:volume.beta.kubernetes.io/storage-provisioner": {},
+                "f:volume.kubernetes.io/storage-provisioner": {}
+              }
+            },
+            "f:spec": {
+              "f:volumeName": {}
+            }
+          }
+        },
+        {
+          "manager": "kube-controller-manager",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T08:30:43Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:status": {
+              "f:accessModes": {},
+              "f:capacity": {
+                ".": {},
+                "f:storage": {}
+              },
+              "f:conditions": {
+                ".": {},
+                "k:{\"type\":\"Unused\"}": {
+                  ".": {},
+                  "f:lastProbeTime": {},
+                  "f:lastTransitionTime": {},
+                  "f:message": {},
+                  "f:reason": {},
+                  "f:status": {},
+                  "f:type": {}
+                }
+              },
+              "f:phase": {}
+            }
+          },
+          "subresource": "status"
+        }
+      ]
+    },
+    "spec": {
+      "accessModes": [
+        "ReadWriteOnce"
+      ],
+      "resources": {
+        "requests": {
+          "storage": "10Gi"
+        }
+      },
+      "volumeName": "pvc-3f61b692f7544df5",
+      "storageClassName": "linode-block-storage",
+      "volumeMode": "Filesystem"
+    },
+    "status": {
+      "phase": "Bound",
+      "accessModes": [
+        "ReadWriteOnce"
+      ],
+      "capacity": {
+        "storage": "10Gi"
+      },
+      "conditions": [
+        {
+          "type": "Unused",
+          "status": "True",
+          "lastProbeTime": null,
+          "lastTransitionTime": "2026-12-26T08:30:43Z",
+          "reason": "NoPodsUsingPVC",
+          "message": "No pods are currently referencing this PVC"
+        }
+      ]
+    }
+  },
+  "newVolumes": [
+    {
+      "id": 20033850,
+      "label": "pvc-3f61b692f7544df5",
+      "size": 10,
+      "status": "active",
+      "linode_id": null,
+      "created": "2026-12-26T08:30:36",
+      "updated": "2026-12-26T08:30:41"
+    }
+  ],
+  "pv": {
+    "name": "pvc-3f61b692f7544df5",
+    "phase": "Bound",
+    "reclaimPolicy": "Delete",
+    "storageClassName": "linode-block-storage",
+    "claim": "default/lumen-e2e-regression-pvc",
+    "volumeHandle": "20033850-pvc-3f61b692f7544df5"
+  },
+  "note": "Created through Explorer UI; automatically provisioned Volume 20033850 and PV; both removed after UI deletion (see 18)."
+}

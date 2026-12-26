@@ -1,0 +1,396 @@
+{
+  "pvcManifest": {
+    "apiVersion": "v1",
+    "kind": "PersistentVolumeClaim",
+    "metadata": {
+      "name": "lumen-e2e-data",
+      "namespace": "default",
+      "labels": {
+        "app": "lumen-e2e-web"
+      }
+    },
+    "spec": {
+      "accessModes": [
+        "ReadWriteOnce"
+      ],
+      "storageClassName": "linode-block-storage-retain",
+      "resources": {
+        "requests": {
+          "storage": "10Gi"
+        }
+      }
+    }
+  },
+  "created": {
+    "resource": {
+      "kind": "PersistentVolumeClaim",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "lumen-e2e-data",
+        "namespace": "default",
+        "uid": "c77e1754-651f-42b2-8ba3-b0e7c7601ca4",
+        "resourceVersion": "1196",
+        "creationTimestamp": "2026-12-26T07:14:20Z",
+        "labels": {
+          "app": "lumen-e2e-web"
+        },
+        "finalizers": [
+          "kubernetes.io/pvc-protection"
+        ],
+        "managedFields": [
+          {
+            "manager": "unknown",
+            "operation": "Update",
+            "apiVersion": "v1",
+            "time": "2026-12-26T07:14:20Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:metadata": {
+                "f:labels": {
+                  ".": {},
+                  "f:app": {}
+                }
+              },
+              "f:spec": {
+                "f:accessModes": {},
+                "f:resources": {
+                  "f:requests": {
+                    ".": {},
+                    "f:storage": {}
+                  }
+                },
+                "f:storageClassName": {},
+                "f:volumeMode": {}
+              }
+            }
+          }
+        ]
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "10Gi"
+          }
+        },
+        "storageClassName": "linode-block-storage-retain",
+        "volumeMode": "Filesystem"
+      },
+      "status": {
+        "phase": "Pending"
+      }
+    }
+  },
+  "pvc": {
+    "metadata": {
+      "name": "lumen-e2e-data",
+      "namespace": "default",
+      "uid": "c77e1754-651f-42b2-8ba3-b0e7c7601ca4",
+      "resourceVersion": "1222",
+      "creationTimestamp": "2026-12-26T07:14:20Z",
+      "labels": {
+        "app": "lumen-e2e-web"
+      },
+      "annotations": {
+        "pv.kubernetes.io/bind-completed": "yes",
+        "pv.kubernetes.io/bound-by-controller": "yes",
+        "volume.beta.kubernetes.io/storage-provisioner": "linodebs.csi.linode.com",
+        "volume.kubernetes.io/storage-provisioner": "linodebs.csi.linode.com"
+      },
+      "finalizers": [
+        "kubernetes.io/pvc-protection"
+      ],
+      "managedFields": [
+        {
+          "manager": "unknown",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:14:20Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:metadata": {
+              "f:labels": {
+                ".": {},
+                "f:app": {}
+              }
+            },
+            "f:spec": {
+              "f:accessModes": {},
+              "f:resources": {
+                "f:requests": {
+                  ".": {},
+                  "f:storage": {}
+                }
+              },
+              "f:storageClassName": {},
+              "f:volumeMode": {}
+            }
+          }
+        },
+        {
+          "manager": "kube-controller-manager",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:14:35Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:metadata": {
+              "f:annotations": {
+                ".": {},
+                "f:pv.kubernetes.io/bind-completed": {},
+                "f:pv.kubernetes.io/bound-by-controller": {},
+                "f:volume.beta.kubernetes.io/storage-provisioner": {},
+                "f:volume.kubernetes.io/storage-provisioner": {}
+              }
+            },
+            "f:spec": {
+              "f:volumeName": {}
+            }
+          }
+        },
+        {
+          "manager": "kube-controller-manager",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:14:35Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:status": {
+              "f:accessModes": {},
+              "f:capacity": {
+                ".": {},
+                "f:storage": {}
+              },
+              "f:conditions": {
+                ".": {},
+                "k:{\"type\":\"Unused\"}": {
+                  ".": {},
+                  "f:lastProbeTime": {},
+                  "f:lastTransitionTime": {},
+                  "f:message": {},
+                  "f:reason": {},
+                  "f:status": {},
+                  "f:type": {}
+                }
+              },
+              "f:phase": {}
+            }
+          },
+          "subresource": "status"
+        }
+      ]
+    },
+    "spec": {
+      "accessModes": [
+        "ReadWriteOnce"
+      ],
+      "resources": {
+        "requests": {
+          "storage": "10Gi"
+        }
+      },
+      "volumeName": "pvc-c77e1754651f42b2",
+      "storageClassName": "linode-block-storage-retain",
+      "volumeMode": "Filesystem"
+    },
+    "status": {
+      "phase": "Bound",
+      "accessModes": [
+        "ReadWriteOnce"
+      ],
+      "capacity": {
+        "storage": "10Gi"
+      },
+      "conditions": [
+        {
+          "type": "Unused",
+          "status": "True",
+          "lastProbeTime": null,
+          "lastTransitionTime": "2026-12-26T07:14:35Z",
+          "reason": "NoPodsUsingPVC",
+          "message": "No pods are currently referencing this PVC"
+        }
+      ]
+    }
+  },
+  "pv": {
+    "metadata": {
+      "name": "pvc-c77e1754651f42b2",
+      "uid": "44640997-5e3f-440a-ab2d-e767e9abf8ee",
+      "resourceVersion": "1221",
+      "creationTimestamp": "2026-12-26T07:14:35Z",
+      "annotations": {
+        "pv.kubernetes.io/provisioned-by": "linodebs.csi.linode.com",
+        "volume.kubernetes.io/provisioner-deletion-secret-name": "",
+        "volume.kubernetes.io/provisioner-deletion-secret-namespace": ""
+      },
+      "finalizers": [
+        "kubernetes.io/pv-protection"
+      ],
+      "managedFields": [
+        {
+          "manager": "csi-provisioner",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:14:35Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:metadata": {
+              "f:annotations": {
+                ".": {},
+                "f:pv.kubernetes.io/provisioned-by": {},
+                "f:volume.kubernetes.io/provisioner-deletion-secret-name": {},
+                "f:volume.kubernetes.io/provisioner-deletion-secret-namespace": {}
+              },
+              "f:finalizers": {}
+            },
+            "f:spec": {
+              "f:accessModes": {},
+              "f:capacity": {
+                ".": {},
+                "f:storage": {}
+              },
+              "f:claimRef": {
+                ".": {},
+                "f:apiVersion": {},
+                "f:kind": {},
+                "f:name": {},
+                "f:namespace": {},
+                "f:resourceVersion": {},
+                "f:uid": {}
+              },
+              "f:csi": {
+                ".": {},
+                "f:driver": {},
+                "f:fsType": {},
+                "f:volumeAttributes": {
+                  ".": {},
+                  "f:storage.kubernetes.io/csiProvisionerIdentity": {},
+                  "f:topology.linode.com/region": {}
+                },
+                "f:volumeHandle": {}
+              },
+              "f:nodeAffinity": {
+                ".": {},
+                "f:required": {}
+              },
+              "f:persistentVolumeReclaimPolicy": {},
+              "f:storageClassName": {},
+              "f:volumeMode": {}
+            }
+          }
+        },
+        {
+          "manager": "kube-controller-manager",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-26T07:14:35Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:status": {
+              "f:phase": {}
+            }
+          },
+          "subresource": "status"
+        }
+      ]
+    },
+    "spec": {
+      "capacity": {
+        "storage": "10Gi"
+      },
+      "csi": {
+        "driver": "linodebs.csi.linode.com",
+        "volumeHandle": "20032700-pvc-c77e1754651f42b2",
+        "fsType": "ext4",
+        "volumeAttributes": {
+          "storage.kubernetes.io/csiProvisionerIdentity": "1798269057229-2662-linodebs.csi.linode.com",
+          "topology.linode.com/region": "sg-sin-2"
+        }
+      },
+      "accessModes": [
+        "ReadWriteOnce"
+      ],
+      "claimRef": {
+        "kind": "PersistentVolumeClaim",
+        "namespace": "default",
+        "name": "lumen-e2e-data",
+        "uid": "c77e1754-651f-42b2-8ba3-b0e7c7601ca4",
+        "apiVersion": "v1",
+        "resourceVersion": "1197"
+      },
+      "persistentVolumeReclaimPolicy": "Retain",
+      "storageClassName": "linode-block-storage-retain",
+      "volumeMode": "Filesystem",
+      "nodeAffinity": {
+        "required": {
+          "nodeSelectorTerms": [
+            {
+              "matchExpressions": [
+                {
+                  "key": "topology.linode.com/region",
+                  "operator": "In",
+                  "values": [
+                    "sg-sin-2"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "phase": "Bound",
+      "lastPhaseTransitionTime": "2026-12-26T07:14:35Z"
+    }
+  },
+  "volumes": [
+    {
+      "id": 20032700,
+      "status": "active",
+      "label": "pvc-c77e1754651f42b2",
+      "created": "2026-12-26T07:14:21",
+      "updated": "2026-12-26T07:14:28",
+      "filesystem_path": "/dev/disk/by-id/scsi-0Linode_Volume_pvc-c77e1754651f42b2",
+      "size": 10,
+      "linode_id": null,
+      "linode_label": null,
+      "io_ready": false,
+      "region": "sg-sin-2",
+      "tags": [],
+      "hardware_type": "nvme",
+      "encryption": "disabled"
+    }
+  ],
+  "panelVolumes": {
+    "accounts": [
+      {
+        "id": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "name": "Lumen E2E 1226"
+      }
+    ],
+    "items": [
+      {
+        "id": 20032700,
+        "status": "active",
+        "label": "pvc-c77e1754651f42b2",
+        "created": "2026-12-26T07:14:21",
+        "updated": "2026-12-26T07:14:28",
+        "filesystem_path": "/dev/disk/by-id/scsi-0Linode_Volume_pvc-c77e1754651f42b2",
+        "size": 10,
+        "linode_id": null,
+        "linode_label": null,
+        "io_ready": false,
+        "region": "sg-sin-2",
+        "tags": [],
+        "hardware_type": "nvme",
+        "encryption": "disabled",
+        "accountId": "1fcc21b2-054f-4f09-bf80-cce3e62770ef",
+        "accountName": "Lumen E2E 1226"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-26T08:42:56.781Z",
+  "poolId": "1124289",
+  "before": 2,
+  "after": 3,
+  "nodes": [
+    {
+      "id": "1124289-7mffj",
+      "status": "ready"
+    },
+    {
+      "id": "1124289-gvnfs",
+      "status": "ready"
+    },
+    {
+      "id": "1124289-vtcjb",
+      "status": "ready"
+    }
+  ]
+}

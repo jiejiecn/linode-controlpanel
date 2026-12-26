@@ -1,0 +1,163 @@
+{
+  "at": "2026-12-26T08:38:00.787Z",
+  "nodes": [
+    {
+      "name": "lke791334-1124289-7mffj",
+      "ready": "True",
+      "kubelet": "v1.37.1"
+    },
+    {
+      "name": "lke791334-1124289-gvnfs",
+      "ready": "True",
+      "kubelet": "v1.37.1"
+    }
+  ],
+  "deployments": [
+    {
+      "ns": "default",
+      "name": "lumen-e2e-data-user",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    },
+    {
+      "ns": "default",
+      "name": "lumen-e2e-web",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    },
+    {
+      "ns": "kube-system",
+      "name": "calico-kube-controllers",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    },
+    {
+      "ns": "kube-system",
+      "name": "calico-typha",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    },
+    {
+      "ns": "kube-system",
+      "name": "calico-typha-autoscaler",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    },
+    {
+      "ns": "kube-system",
+      "name": "coredns",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    },
+    {
+      "ns": "kube-system",
+      "name": "coredns-autoscaler",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    },
+    {
+      "ns": "kube-system",
+      "name": "konnectivity-agent",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    },
+    {
+      "ns": "kube-system",
+      "name": "konnectivity-agent-autoscaler",
+      "replicas": 1,
+      "ready": 1,
+      "available": 1
+    }
+  ],
+  "services": [
+    {
+      "ns": "default",
+      "name": "kubernetes",
+      "type": "ClusterIP",
+      "external": null,
+      "ports": [
+        "443/TCP->6443"
+      ],
+      "tlsSecret": null
+    },
+    {
+      "ns": "default",
+      "name": "lumen-e2e-web-svc",
+      "type": "LoadBalancer",
+      "external": "172.237.88.186",
+      "ports": [
+        "80/TCP->80",
+        "443/TCP->80"
+      ],
+      "tlsSecret": "{\"protocol\":\"https\",\"tls-secret-name\":\"lumen-e2e-tls-v2\"}"
+    },
+    {
+      "ns": "kube-system",
+      "name": "calico-typha",
+      "type": "ClusterIP",
+      "external": null,
+      "ports": [
+        "5473/TCP->calico-typha"
+      ],
+      "tlsSecret": null
+    },
+    {
+      "ns": "kube-system",
+      "name": "kube-dns",
+      "type": "ClusterIP",
+      "external": null,
+      "ports": [
+        "53/UDP->53",
+        "53/TCP->53",
+        "9153/TCP->9153"
+      ],
+      "tlsSecret": null
+    }
+  ],
+  "pvcs": [
+    {
+      "ns": "default",
+      "name": "lumen-e2e-data",
+      "phase": "Bound",
+      "size": "10Gi",
+      "sc": "linode-block-storage-retain",
+      "vol": "pvc-c77e1754651f42b2"
+    }
+  ],
+  "pvs": [
+    {
+      "name": "pvc-c77e1754651f42b2",
+      "phase": "Bound",
+      "reclaim": "Retain",
+      "claim": "lumen-e2e-data"
+    }
+  ],
+  "secrets": [
+    {
+      "ns": "default",
+      "name": "lumen-e2e-tls",
+      "type": "kubernetes.io/tls",
+      "dataKeys": [
+        "tls.crt",
+        "tls.key"
+      ]
+    },
+    {
+      "ns": "default",
+      "name": "lumen-e2e-tls-v2",
+      "type": "kubernetes.io/tls",
+      "dataKeys": [
+        "tls.crt",
+        "tls.key"
+      ]
+    }
+  ]
+}

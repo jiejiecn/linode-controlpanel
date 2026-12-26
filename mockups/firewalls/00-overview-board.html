@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>防火墙 · 新建与编辑 · 设计总览</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/lumen.css">
+<link rel="stylesheet" href="firewall-editor.css">
+</head>
+<body class="fw-board">
+  <div class="fw-board-top">
+    <div>
+      <div class="fw-board-kicker"><i></i>LUMEN · DESIGN PROPOSAL / CLOUD FIREWALL</div>
+      <h1>防火墙<span>·</span>新建与编辑</h1>
+      <p class="fw-board-sub">在现有 LUMEN 工作台体系上补齐写入闭环：沿用雾白玻璃、墨绿主操作与单一信号橙。</p>
+    </div>
+    <div class="fw-board-meta"><b>6 张界面效果图 · 1600 × 1000</b>v1.0 · 等待确认后开工<small>静态设计稿，不修改生产代码</small></div>
+  </div>
+  <div class="fw-board-grid">
+      <article class="fw-board-card">
+        <img class="fw-board-shot" src="01-list-entry.png" alt="列表入口">
+        <div class="fw-board-caption"><span class="fw-board-no">01</span><div class="fw-board-copy"><h3>列表入口</h3><p>列表标题区加入「新建防火墙」；每行尾部补上编辑铅笔，整行仍可进入详情。</p></div></div>
+      </article>
+      <article class="fw-board-card">
+        <img class="fw-board-shot" src="02-create-firewall.png" alt="新建防火墙">
+        <div class="fw-board-caption"><span class="fw-board-no">02</span><div class="fw-board-copy"><h3>新建防火墙</h3><p>沿用 LUMEN 工作台：基本信息、入站与出站规则、右侧创建摘要。账号、规则集中定义，不在创建时混合设备绑定。</p></div></div>
+      </article>
+      <article class="fw-board-card">
+        <img class="fw-board-shot" src="03-rule-editor.png" alt="单条规则编辑器">
+        <div class="fw-board-caption"><span class="fw-board-no">03</span><div class="fw-board-copy"><h3>单条规则编辑器</h3><p>协议、端口、来源 CIDR、动作、名称与说明集中在一个居中编辑器；底部实时预览命中后的效果。</p></div></div>
+      </article>
+      <article class="fw-board-card">
+        <img class="fw-board-shot" src="04-edit-firewall.png" alt="编辑防火墙">
+        <div class="fw-board-caption"><span class="fw-board-no">04</span><div class="fw-board-copy"><h3>编辑防火墙</h3><p>同一套工作台改为编辑态：名称、标签、启停与规则可改；账号锁定，关联设备只读。右侧只列真实差异。</p></div></div>
+      </article>
+      <article class="fw-board-card">
+        <img class="fw-board-shot" src="05-risk-confirmation.png" alt="公网风险二次确认">
+        <div class="fw-board-caption"><span class="fw-board-no">05</span><div class="fw-board-copy"><h3>公网风险二次确认</h3><p>改动扩大公网暴露面时，保存前解释影响；默认按钮是「返回修改」，并给出更安全的替代方案。</p></div></div>
+      </article>
+      <article class="fw-board-card">
+        <img class="fw-board-shot" src="06-detail-entry.png" alt="详情入口">
+        <div class="fw-board-caption"><span class="fw-board-no">06</span><div class="fw-board-copy"><h3>详情入口</h3><p>详情页标题区加入「编辑防火墙」主按钮；详情继续以只读方式展示规则、关联设备与版本信息。</p></div></div>
+      </article></div>
+  <div class="fw-board-bottom">
+      <section class="fw-board-p dark"><div class="tick"><i></i>GUIDING PRINCIPLE</div><h4>先看后果，再做选择</h4><p>规则按顺序匹配，编辑器底部始终给出「谁访问什么」的自然语言预览；默认策略永远写明未命中的流量会怎样。</p></section>
+      <section class="fw-board-p "><div class="tick"><i></i>WHOLE-SET REPLACEMENT</div><h4>把整组替换说清楚</h4><p>Linode 的规则更新是<b>整组替换</b>；编辑页标明 5 条全部提交与顺序，保存后预计递增版本，删除、重排也属于变更。</p></section>
+      <section class="fw-board-p "><div class="tick"><i></i>LOCKED, NOT DISABLED</div><h4>只读字段用锁说明</h4><p>账号与关联设备不在本表单内修改；用带锁的只读面板写明原因，<b>避免做成看似不可用的下拉框</b>。</p></section>
+      <section class="fw-board-p "><div class="tick"><i></i>RISK DELTA, NOT NOISE</div><h4>风险变化才二次确认</h4><p>新增公网 SSH / RDP、全端口放行或放宽默认策略时再确认；已存在的风险不重复打扰，更安全的操作是默认项。</p></section>
+      <section class="fw-board-p "><div class="tick"><i></i>HONEST PARTIAL RESULTS</div><h4>部分失败如实反馈</h4><p>基本信息与规则是两个写接口；<b>分别反馈每一步</b>，失败时保留未保存内容并只重试失败部分，不伪装成原子保存。</p></section></div>
+  <div class="fw-board-foot"><span>静态设计稿 · 示例与截图来自 LUMEN 本地 Mock 环境 · 只用于确认界面方向</span><span>LUMEN · FIREWALLS · DESIGN REVIEW 01</span></div>
+</body></html>

@@ -1,0 +1,70 @@
+{
+  "instanceId": 114859136,
+  "log": [
+    {
+      "label": "initial",
+      "at": "2026-12-26T08:23:09.672Z",
+      "status": "running"
+    },
+    {
+      "label": "post-shutdown",
+      "status": 200,
+      "at": "2026-12-26T08:23:10.058Z"
+    },
+    {
+      "label": "shutdown-poll",
+      "at": "2026-12-26T08:23:22.314Z",
+      "status": "shutting_down"
+    },
+    {
+      "label": "shutdown-done",
+      "at": "2026-12-26T08:23:40.137Z",
+      "status": "offline"
+    },
+    {
+      "label": "post-boot",
+      "status": 200,
+      "at": "2026-12-26T08:23:40.530Z"
+    },
+    {
+      "label": "boot-poll",
+      "at": "2026-12-26T08:23:52.883Z",
+      "status": "booting"
+    },
+    {
+      "label": "boot-poll",
+      "at": "2026-12-26T08:24:10.962Z",
+      "status": "booting"
+    },
+    {
+      "label": "boot-done",
+      "at": "2026-12-26T08:24:17.137Z",
+      "status": "running"
+    },
+    {
+      "label": "post-reboot",
+      "status": 200,
+      "at": "2026-12-26T08:24:17.522Z"
+    },
+    {
+      "label": "reboot-poll",
+      "at": "2026-12-26T08:24:29.562Z",
+      "status": "rebooting"
+    },
+    {
+      "label": "reboot-poll",
+      "at": "2026-12-26T08:24:47.753Z",
+      "status": "rebooting"
+    },
+    {
+      "label": "reboot-poll",
+      "at": "2026-12-26T08:25:05.750Z",
+      "status": "rebooting"
+    },
+    {
+      "label": "reboot-done",
+      "at": "2026-12-26T08:25:23.877Z",
+      "status": "running"
+    }
+  ]
+}

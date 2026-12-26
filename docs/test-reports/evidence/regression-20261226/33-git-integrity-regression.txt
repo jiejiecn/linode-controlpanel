@@ -1,0 +1,85 @@
+﻿LUMEN E2E 2026-12-26 — fix round source diff
+
+base HEAD: 0f35a1ded70c862971db3cce0d0a0a44b850c66d
+current diff SHA-256 (SHA-256 file hash of git diff --binary): a66fb9dc1cb26cc45eccfb98f12a5aa33bca957a7ceab0cd93b751a1d010db77
+
+Per-file diff stat:
+ README.md                            |  50 +++-
+ package.json                         |  12 +-
+ server/boot.js                       |  47 +++-
+ server/credentials.js                |  22 ++
+ server/index.js                      | 123 +++++++++-
+ server/kube.js                       |  87 ++++++-
+ server/linode.js                     |  92 +++++++-
+ server/loadbalancers.js              | 174 ++++++++++++--
+ test/core.test.js                    |   6 +-
+ test/credentials.integration.test.js |  62 ++++-
+ test/lke.integration.test.js         |  29 ++-
+ test/mock-api.js                     | 219 +++++++++++++++--
+ test/mock-kube.js                    |  28 ++-
+ web/app.js                           |   1 +
+ web/common.js                        |   4 +-
+ web/firewall.js                      | 445 ++++++++++++++++++++++++++++++++++-
+ web/icons.js                         |   2 +
+ web/index.html                       |   1 +
+ web/lke-console.css                  |  52 ++++
+ web/views/credentials.js             |   3 +-
+ web/views/firewalls.js               |  65 ++++-
+ web/views/lke-explorer.js            |  36 ++-
+ web/views/lke.js                     |  80 ++++++-
+ web/views/loadbalancer-create.js     |   7 +-
+ web/views/vpcs.js                    | 309 +++++++++++++++++++++++-
+ 25 files changed, 1833 insertions(+), 123 deletions(-)
+
+git status --short:
+ M README.md
+ M package.json
+ M server/boot.js
+ M server/credentials.js
+ M server/index.js
+ M server/kube.js
+ M server/linode.js
+ M server/loadbalancers.js
+ M test/core.test.js
+ M test/credentials.integration.test.js
+ M test/lke.integration.test.js
+ M test/mock-api.js
+ M test/mock-kube.js
+ M web/app.js
+ M web/common.js
+ M web/firewall.js
+ M web/icons.js
+ M web/index.html
+ M web/lke-console.css
+ M web/views/credentials.js
+ M web/views/firewalls.js
+ M web/views/lke-explorer.js
+ M web/views/lke.js
+ M web/views/loadbalancer-create.js
+ M web/views/vpcs.js
+?? docs/screenshots/40-firewalls-list.png
+?? docs/screenshots/41-create-firewall.png
+?? docs/screenshots/42-firewall-rule-editor.png
+?? docs/screenshots/43-edit-firewall.png
+?? docs/screenshots/44-firewall-risk-confirmation.png
+?? docs/screenshots/45-firewall-partial-retry.png
+?? docs/test-plans/
+?? docs/test-reports/
+?? docs/verification/firewalls-ui-results.json
+?? mockups/firewalls-mockups.zip
+?? mockups/firewalls/
+?? server/firewalls.js
+?? server/vpcs.js
+?? test/firewalls.integration.test.js
+?? test/instance-network.test.js
+?? test/kube-secret.test.js
+?? test/kube-ui.test.js
+?? test/lke-version.test.js
+?? test/vpcs-helpers.test.js
+?? test/vpcs.integration.test.js
+?? web/firewalls.css
+?? web/lke-version.js
+?? web/views/firewall-editor.js
+?? web/views/lke-pvc-create.js
+?? web/views/lke-service-tls.js
+

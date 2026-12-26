@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-26T08:43:24.002Z",
+  "instances": [
+    {
+      "id": 114853786,
+      "label": "lke791334-1124289-gvnfs",
+      "status": "running"
+    },
+    {
+      "id": 114853875,
+      "label": "lumen-e2e-1226-rp",
+      "status": "running"
+    },
+    {
+      "id": 114854109,
+      "label": "lke791334-1124289-7mffj",
+      "status": "running"
+    }
+  ],
+  "pool": {
+    "id": 1124289,
+    "count": 2,
+    "nodes": [
+      {
+        "id": "1124289-7mffj",
+        "status": "ready"
+      },
+      {
+        "id": "1124289-gvnfs",
+        "status": "ready"
+      }
+    ]
+  },
+  "bffNodes": [
+    "lke791334-1124289-7mffj",
+    "lke791334-1124289-gvnfs"
+  ],
+  "nb": [
+    {
+      "port": 80,
+      "up": 2,
+      "down": 0
+    },
+    {
+      "port": 443,
+      "up": 2,
+      "down": 0
+    }
+  ]
+}
