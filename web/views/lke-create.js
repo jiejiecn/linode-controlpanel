@@ -43,7 +43,7 @@ export default {
     const nodesTotal = computed(() => pools.value.reduce((s, p) => s + p.count, 0));
     const poolsMonthly = computed(() => pools.value.reduce((s, p) => s + typePrice(selectedType(p)) * p.count, 0));
     const totalMonthly = computed(() => poolsMonthly.value + (ha.value ? haPrice.value : 0));
-    const aclCounts = computed(() => ({ v4: rules.value.filter(r => r.family === 'IPv4').length, v6: rules.value.filter(r => r.family === 'IPv6').length }));
+
     const summaryReady = computed(() => !!(opts.value?.canWrite && form.label.trim() && form.region && form.version));
     const accountEmail = a => a.email || a.name || a.id;
     const accountChar = a => (a.name || a.email || '?').trim().slice(0, 1);
@@ -163,7 +163,7 @@ export default {
     }
     return { step, stepErr, acc, opts, loading, loadError, form, ha, aclEnabled, aclInput, rules, ruleError, pools, editor, editorPool, submitting, submitError,
       accounts: computed(() => props.accounts), account, types, regions, versions, haPrice, regionLabel, poolTitles, nodesTotal, poolsMonthly, totalMonthly,
-      aclCounts, summaryReady, accountEmail, accountChar, accountColor, selectedType, typePrice, memGB, diskGB, stepClass, stepHint, canWrite, regionName, poolSpec, labelText, taintText, poolMonthly,
+      summaryReady, accountEmail, accountChar, accountColor, selectedType, typePrice, memGB, diskGB, stepClass, stepHint, canWrite, regionName, poolSpec, labelText, taintText, poolMonthly,
       pickAccount, loadOptions, next, prev, jump, close: () => emit('close'), addRule, removeRule, toggleAcl, openAddPool, openEditPool, closeEditor, savePool, quickStep, removePool, submit };
   },
   template: `
@@ -200,12 +200,7 @@ export default {
               <div class="form-row"><div class="form-label"><b>Kubernetes 版本</b><small>可用版本由 API 提供</small></div><div><div class="ver-row"><button v-for="(v, i) in versions" :key="v" type="button" class="ver-pick" :class="{ on: form.version === v }" @click="form.version = v"><span v-if="i === 0" class="tagtop">最新稳定</span><b>v{{ v }}</b><small>{{ i === 0 ? '创建时部署最新补丁' : '上一个可用次版本' }}</small></button></div><div class="form-hint">只能升级到下一个次版本，不支持降级；实际升级目标以创建后 API 返回为准。</div></div></div>
               <div class="form-row"><div class="form-label"><b>标签</b><small>可选，用于组织与搜索</small></div><div><div class="input"><input v-model="form.tags" placeholder="env:prod, team:checkout" autocomplete="off" aria-label="集群标签" /></div><div class="form-hint">多个标签用逗号或空格分隔；仅允许字母、数字、点、短横线、下划线与冒号，每个最多 50 字符。</div></div></div>
             </div>
-            <div class="api-box"><div class="api-notes"><div class="after-k">创建完成后 <span>READY TO CONNECT</span></div><div class="after-item"><span class="ai"><Icon name="terminal" /></span><div><b>集群详情与 kubeconfig</b><small>需要 <span class="mono">lke:read_write</span>；kubeconfig 包含集群管理员凭据，请妥善保存。</small></div></div><div class="after-item"><span class="ai"><Icon name="grid" /></span><div><b>LKE Explorer 资源管理</b><small>集群 API Server 就绪后，通过服务端 BFF 管理 Kubernetes 资源。</small></div></div></div><div class="codebox"><div class="codehead"><span class="dot"></span>POST /v4/lke/clusters<span class="r">REQUEST PREVIEW</span></div><pre>{
-  <span class="k">"label"</span>: <span class="s">"{{ form.label || 'cluster-name' }}"</span>,
-  <span class="k">"region"</span>: <span class="s">"{{ form.region || 'region-id' }}"</span>,
-  <span class="k">"k8s_version"</span>: <span class="s">"{{ form.version || '1.xx' }}"</span>,
-  <span class="k">"tags"</span>: [<span class="s">"env:prod"</span>, <span class="s">"team:checkout"</span>]
-}</pre></div></div>
+            <div class="pool-note"><Icon name="info" /><span>创建成功后可查看集群详情、下载 kubeconfig 或使用 LKE Explorer；kubeconfig 包含集群管理员凭据，下载需要 <span class="mono">lke:read_write</span>，请妥善保管。</span></div>
           </div>
 
           <div v-else-if="step === 2" class="card flow-card">
@@ -228,10 +223,6 @@ export default {
                 </div>
               </div>
             </div>
-            <div class="api-box"><div class="api-notes"><div class="after-k">这部分会写入哪里 <span>API BOUNDARY</span></div><div class="after-item"><span class="ai"><Icon name="key" /></span><div><b>随创建请求一起提交</b><small>放在 <span class="mono">POST /lke/clusters</span> 的 <span class="mono">control_plane</span> 字段。</small></div></div><div class="after-item"><span class="ai"><Icon name="shield" /></span><div><b>需要 lke:read_write</b><small>只读 Token 可以查看，但不能创建或修改控制平面。</small></div></div></div><div class="codebox"><div class="codehead"><span class="dot"></span>control_plane<span class="r">POST /v4/lke/clusters</span></div><pre><span class="p">"control_plane":</span> {
-  <span class="k">"high_availability"</span>: <span class="n">{{ ha }}</span>,
-  <span class="k">"acl"</span>: { <span class="k">"enabled"</span>: <span class="n">{{ aclEnabled && rules.length > 0 }}</span>, <span class="k">"addresses"</span>: { <span class="k">"ipv4"</span>: [{{ aclCounts.v4 }}], <span class="k">"ipv6"</span>: [{{ aclCounts.v6 }}] } }
-}</pre></div></div>
           </div>
 
           <div v-else class="card flow-card">
@@ -248,11 +239,6 @@ export default {
               <button type="button" class="pool-add" @click="openAddPool"><Icon name="plus" />{{ pools.length ? '添加另一个节点池（选择规格、数量与伸缩策略）' : '添加第一个节点池' }}</button>
               <div class="pool-note"><Icon name="alert" /><span>数量变更会创建或删除实际 Linode，删除的节点会清空本地存储（hostPath / local PV）。标签与污点是整组覆盖，更新后对现有节点生效，不需要回收。</span></div>
             </div>
-            <div class="api-box"><div class="api-notes"><div class="after-k">提交前检查 <span>READY TO CREATE</span></div><div class="after-item"><span class="ai"><Icon name="check" /></span><div><b>{{ pools.length ? '已选择 ' + pools.length + ' 个节点池 · ' + nodesTotal + ' 个节点' : '尚未选择节点池' }}</b><small>节点池的 type、count、autoscaler、labels 与 taints 配置通过创建请求一次提交。</small></div></div><div class="after-item"><span class="ai"><Icon name="clock" /></span><div><b>异步创建 · 约 2–5 分钟</b><small>先就绪控制平面与 API endpoints，再等待所有节点 Ready；期间可以离开页面。</small></div></div></div><div class="codebox"><div class="codehead"><span class="dot"></span>node_pools[]<span class="r">REQUEST PREVIEW</span></div><pre>[
-  { <span class="k">"type"</span>: <span class="s">"{{ pools[0]?.type || 'g6-standard-4' }}"</span>, <span class="k">"count"</span>: <span class="n">{{ pools[0]?.count || 1 }}</span>,
-    <span class="k">"autoscaler"</span>: { <span class="k">"enabled"</span>: <span class="n">{{ !!pools[0]?.autoscaler?.enabled }}</span>, <span class="k">"min"</span>: <span class="n">{{ pools[0]?.autoscaler?.min || 1 }}</span>, <span class="k">"max"</span>: <span class="n">{{ pools[0]?.autoscaler?.max || 1 }}</span> },
-    <span class="k">"labels"</span>: { <span class="k">"workload"</span>: <span class="s">"general"</span> } }
-]</pre></div></div>
           </div>
 
           <div v-if="stepErr || submitError" class="lk-error">{{ stepErr || submitError }}</div>

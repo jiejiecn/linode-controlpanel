@@ -99,7 +99,7 @@ export default {
     <div class="dep-yml-meta"><span class="pill blue">{{ form.type }}</span><span class="pill gray">selector {{ Object.keys(selector).length }} 项</span><span class="pill gray">{{ form.ports.length }} 个端口</span><span v-if="form.type === 'LoadBalancer'" class="pill warn">会申请 NodeBalancer</span></div>
     <div class="codebox"><div class="codehead"><span class="dot"></span>service.yaml<span class="r">YAML · SYNCED TO FORM</span></div><pre>{{ yamlText }}</pre></div>
     <div class="dep-yml-actions"><button type="button" class="btn" :disabled="submitting" @click="$emit('close')">取消</button><button type="button" class="btn primary" :disabled="submitting || !!errors.length" @click="submit"><span v-if="submitting" class="lk-spin"></span><Icon v-else name="check" size="s" />{{ submitting ? '创建中…' : '创建 Service' }}</button><span class="note">POST v1</span></div>
-    <div class="dep-yml-foot"><Icon name="info" size="xs" />创建后 External IP 可能短暂显示 Pending；Endpoints 由 Kubernetes 在 selector 匹配到 Ready Pod 后自动填充。</div>
+    <div class="dep-yml-foot"><Icon name="info" size="xs" />创建后 External IP 可能短暂显示 Pending；LoadBalancer 会由 Linode CCM 申请 NodeBalancer，可能产生独立费用。</div>
   </aside>
 </div>`,
 };
