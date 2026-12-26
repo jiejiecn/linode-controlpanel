@@ -127,6 +127,19 @@
 .boot-view.bv-library .searchbox svg { width: 13px; height: 13px; }
 .boot-view.bv-library .dropdown { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: rgba(255, 255, 255, .5); color: #486655; font: 500 var(--fs-label)/var(--lh-label) var(--cn); white-space: nowrap; }
 .boot-view.bv-library .dropdown .cv { width: 10px; height: 10px; opacity: .55; }
+.boot-view.bv-library .bv-acct-filter { cursor: pointer; gap: 6px; }
+.boot-view.bv-library .bv-filter-label { color: #244333; font-weight: 600; }
+.boot-view.bv-library .bv-filter-div { width: 1px; height: 13px; background: rgba(17, 37, 29, .12); flex: none; }
+.boot-view.bv-library .bv-acct-filter:focus-within { border-color: rgba(28, 148, 107, .4); box-shadow: 0 0 0 3px rgba(28, 148, 107, .07); }
+.boot-view.bv-library .bv-tpl-groups { display: flex; flex-direction: column; gap: 17px; }
+.boot-view.bv-library .bv-acct-group { min-width: 0; }
+.boot-view.bv-library .bv-acct-head { display: flex; align-items: center; gap: 8px; min-height: 28px; margin-bottom: 7px; padding: 0 3px; white-space: nowrap; }
+.boot-view.bv-library .bv-acct-mark { width: 25px; height: 25px; border-radius: 8px; display: grid; place-items: center; flex: none; color: #fff; font: 600 var(--fs-label)/1 var(--sans); box-shadow: 0 6px 12px -8px rgba(17, 38, 28, .55); }
+.boot-view.bv-library .bv-acct-head h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; color: #1b3b2a; font: 600 var(--fs-card)/var(--lh-card) var(--cn); letter-spacing: .05px; }
+.boot-view.bv-library .bv-acct-kinds { display: inline-flex; align-items: center; gap: 5px; margin-left: 2px; color: #7d9688; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.boot-view.bv-library .bv-acct-kinds i { width: 3px; height: 3px; border-radius: 50%; background: #a7baaf; flex: none; }
+.boot-view.bv-library .bv-acct-count { display: inline-flex; align-items: baseline; gap: 3px; margin-left: auto; color: #638071; font: 500 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.boot-view.bv-library .bv-acct-count b { color: #1b4a35; font: 600 var(--fs-label)/var(--lh-label) var(--mono); }
 .boot-view.bv-library .tpl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 13px; align-content: start; }
 .boot-view.bv-library .tpl { position: relative; min-width: 0; min-height: 252px; display: flex; flex-direction: column; padding: 13px 14px 10px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .82); background: linear-gradient(150deg, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, .58) 100%); -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1); box-shadow: 0 0 0 1px rgba(17, 37, 29, .06), 0 18px 34px -32px rgba(20, 41, 31, .4); overflow: hidden; }
 .boot-view.bv-library .tpl.preset:before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 115, 70, .7), transparent); }
@@ -433,6 +446,9 @@
    room for its title, recipe and usage row, and let descriptions wrap. */
 @media (max-width: 1180px) {
   .boot-view.bv-library .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .boot-view.bv-library .bv-acct-head { flex-wrap: wrap; row-gap: 2px; }
+  .boot-view.bv-library .bv-acct-kinds { margin-left: 33px; }
+  .boot-view.bv-library .bv-acct-count { margin-left: auto; }
   .boot-view.bv-library .tpl-copy p { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
   .boot-view.bv-library .rc b, .boot-view.bv-library .rc small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
   .boot-view.bv-library .tpl-foot { flex-wrap: wrap; row-gap: 4px; white-space: normal; }

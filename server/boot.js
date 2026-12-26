@@ -131,6 +131,30 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
     return d;
   };
   const saveTplStore = d => writeJson(templatesFile, d);
+  // Templates reference resources inside one account, so records belonging to an account that
+  // is no longer configured cannot be used.  In particular, presets are recreated with a new
+  // account id when the same login is added again; keeping the old generation made the library
+  // show the same four recipes over and over.  Drop those records only when there is at least
+  // one readable account, so a transient empty/unreadable token file cannot erase the library.
+  function pruneOrphanTemplates(store, accounts) {
+    if (!accounts.length) return false;
+    const active = new Set(accounts.map(a => String(a.id)));
+    const templates = store.templates.filter(t => active.has(String(t.accountId)));
+    const seeded = store.seeded.filter(id => active.has(String(id)));
+    const changed = templates.length !== store.templates.length || seeded.length !== store.seeded.length;
+    store.templates = templates;
+    store.seeded = seeded;
+    return changed;
+  }
+  function removeAccountTemplates(accountId) {
+    const store = loadTplStore();
+    const id = String(accountId);
+    const templates = store.templates.filter(t => String(t.accountId) !== id);
+    const seeded = store.seeded.filter(s => String(s) !== id);
+    const changed = templates.length !== store.templates.length || seeded.length !== store.seeded.length;
+    if (changed) { store.templates = templates; store.seeded = seeded; saveTplStore(store); }
+    return changed;
+  }
   const saveJobs = () => writeJson(jobsFile, jobsState);
 
   function getKey() {
@@ -271,6 +295,7 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
   }
   async function listTemplates() {
     const store = loadTplStore(), accounts = loadAccounts(), errors = [];
+    pruneOrphanTemplates(store, accounts);
     for (const a of accounts) { const err = await ensureSeed(store, a); if (err) errors.push(err); }
     saveTplStore(store);
     const jobs = jobsState.jobs;
@@ -753,5 +778,5 @@ export function createBootService({ loadAccounts, getMeta, dataDir, getCredentia
     return out;
   }
 
-  return { listTemplates, getTemplate, createTemplate, updateTemplate, cloneTemplate, deleteTemplate, options, preflight, createJob, getJob: getJobState, retryHost, revealPassword, resume, credentialUsage, refreshCredentialUsage, files: { templatesFile, jobsFile } };
+  return { listTemplates, getTemplate, createTemplate, updateTemplate, cloneTemplate, deleteTemplate, removeAccountTemplates, options, preflight, createJob, getJob: getJobState, retryHost, revealPassword, resume, credentialUsage, refreshCredentialUsage, files: { templatesFile, jobsFile } };
 }

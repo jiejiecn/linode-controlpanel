@@ -750,6 +750,9 @@ async function handleApi(req, res, url) {
     if (!a) return send(res, 404, { error: '账号不存在' });
     if (m === 'DELETE') {
       saveAccounts(list.filter(x => x.id !== a.id));
+      // Templates are account-scoped; do not leave an unusable generation behind when an
+      // account is removed and later re-added under a new id.
+      boot.removeAccountTemplates(a.id);
       return send(res, 200, { ok: true });
     }
     if (m === 'PUT') {

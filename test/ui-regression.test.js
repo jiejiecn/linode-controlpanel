@@ -64,3 +64,14 @@ test('top module navigation uses short Host and LKE labels without changing page
   assert.ok(source.includes("{ type: 'split', key: 'compute', name: 'instances', label: '主机'"), '主机顶部入口应使用短标签');
   assert.ok(source.includes('label: t.navLabel || t.label'), '导航渲染应优先使用 navLabel');
 });
+
+test('boot template library exposes an account filter and groups templates under account headings', () => {
+  const source = read('views/boot.js');
+  assert.match(source, /class="bv-filter-label">按账号<\/span>/, '模板库应显式展示“按账号”筛选标签');
+  assert.match(source, /v-model="libAccount"[^>]+aria-label="按账号筛选模板"/, '账号筛选应绑定 libAccount');
+  assert.ok(source.includes('const templateGroups = computed('), '模板库应计算按账号分组');
+  assert.ok(source.includes('v-for="g in templateGroups"'), '模板库应遍历账号分组');
+  assert.ok(source.includes('v-for="t in g.items"'), '分组内应渲染各自账号的模板卡片');
+  assert.ok(source.includes('{{ g.items.length }}'), '组头应显示该账号的模板数量');
+  assert.ok(source.includes('templateGroups, presetPct'), '账号分组应暴露给模板视图');
+});

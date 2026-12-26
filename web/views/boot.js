@@ -85,7 +85,7 @@ export default {
       <div class="seg"><span :class="{ on: libFilter === 'all' }" @click="libFilter = 'all'">全部模板 <b>{{ stats.total }}</b></span><span :class="{ on: libFilter === 'preset' }" @click="libFilter = 'preset'">预制模板 <b>{{ stats.presets }}</b></span><span :class="{ on: libFilter === 'custom' }" @click="libFilter = 'custom'">我的模板 <b>{{ stats.custom }}</b></span></div>
       <span class="sp"></span>
       <span class="searchbox"><Icon name="search" size="xs" /><input v-model="libKeyword" class="bv-lib-search" placeholder="搜索模板、系统或组件" spellcheck="false" /></span>
-      <span class="dropdown"><select v-model="libAccount" class="bv-lib-select" aria-label="按账号筛选模板"><option value="all">全部账号</option><option v-for="a in (libAccounts || [])" :key="a.id" :value="a.id">{{ a.name }}</option></select><svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></span>
+      <label class="dropdown bv-acct-filter" title="按账号筛选模板"><span class="bv-filter-label">按账号</span><span class="bv-filter-div"></span><select v-model="libAccount" class="bv-lib-select" aria-label="按账号筛选模板"><option value="all">全部账号</option><option v-for="a in (libAccounts || [])" :key="a.id" :value="a.id">{{ a.name }}</option></select><svg class="cv" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.4L6 7.9l3.5-3.5"/></svg></label>
     </div>
 
     <div v-if="libErrors.length" class="alert o" style="margin-bottom:12px"><Icon name="alert" size="s" /><span>部分账号的预制模板暂未生成：{{ libErrors.map(e => e.name + '（' + e.error + '）').join('；') }}</span></div>
@@ -97,17 +97,27 @@ export default {
       <div style="margin-bottom:14px">{{ templates.length ? '调整账号、类型或搜索关键词后再试。' : '新建一套模板，把 OS、登录方式、网络、防火墙和初始化封装起来。' }}</div>
       <button v-if="!templates.length" class="btn primary" @click="newTemplate"><Icon name="plus" size="s" />新建模板</button>
     </div>
-    <div v-else class="tpl-grid">
-      <article v-for="t in filteredTemplates" :key="t.id" class="tpl" :class="{ preset: t.origin === 'preset' }">
-        <div class="tpl-head"><span class="os" :class="osUiFor(t.osId).family">{{ osUiFor(t.osId).letter }}</span><div class="tpl-copy"><div class="tpl-title"><h3>{{ t.name }}</h3><span class="tag" :class="t.origin === 'preset' ? 'orange' : ''">{{ t.origin === 'preset' ? '预制' : '自定义' }}</span></div><p>{{ t.description || osUiFor(t.osId).sub }}</p></div></div>
-        <div class="recipe">
-          <div class="rc"><span class="k">ACCESS</span><b>{{ accessTitle(t) }}</b><small>{{ passwordText(t.passwordPolicy) }}</small></div>
-          <div class="rc"><span class="k">IP / NETWORK</span><b>{{ ipTitle(t.ipMode) }}</b><small>{{ networkSub(t) }}</small></div>
-          <div class="rc"><span class="k">FIREWALL</span><b>{{ t.labels?.firewall || '未绑定' }}</b><small>{{ firewallHint(t) }}</small></div>
-          <div class="rc"><span class="k">BOOTSTRAP</span><b>{{ t.labels?.bootstrap || 'none' }}</b><small>cloud-init · 自动执行</small></div>
+    <div v-else class="bv-tpl-groups">
+      <section v-for="g in templateGroups" :key="g.key" class="bv-acct-group" :aria-label="'账号 ' + g.label + ' 的开机模板'">
+        <div class="bv-acct-head">
+          <span class="bv-acct-mark" :style="{ background: g.color }" aria-hidden="true">{{ g.initial }}</span>
+          <h2>{{ g.label }}</h2>
+          <span class="bv-acct-kinds">预制 {{ g.presets }}<i></i>自定义 {{ g.custom }}</span>
+          <span class="bv-acct-count"><b>{{ g.items.length }}</b> 套模板</span>
         </div>
-        <div class="tpl-foot"><span class="acct" :class="accountClass(t.accountId)"><i></i>{{ accountName(t.accountId) }}</span><span class="usage">· 已创建 {{ t.usageCount || 0 }} 台</span><div class="tools"><span class="minibtn" title="编辑模板" @click="editTemplate(t)"><Icon name="edit" size="xs" /></span><span class="minibtn" title="复制模板" @click="cloneTemplate(t)"><Icon name="copy" size="xs" /></span><span class="usebtn" @click="useTemplate(t)">用模板创建<Icon name="arrowr" size="xs" /></span></div></div>
-      </article>
+        <div class="tpl-grid">
+          <article v-for="t in g.items" :key="t.id" class="tpl" :class="{ preset: t.origin === 'preset' }">
+            <div class="tpl-head"><span class="os" :class="osUiFor(t.osId).family">{{ osUiFor(t.osId).letter }}</span><div class="tpl-copy"><div class="tpl-title"><h3>{{ t.name }}</h3><span class="tag" :class="t.origin === 'preset' ? 'orange' : ''">{{ t.origin === 'preset' ? '预制' : '自定义' }}</span></div><p>{{ t.description || osUiFor(t.osId).sub }}</p></div></div>
+            <div class="recipe">
+              <div class="rc"><span class="k">ACCESS</span><b>{{ accessTitle(t) }}</b><small>{{ passwordText(t.passwordPolicy) }}</small></div>
+              <div class="rc"><span class="k">IP / NETWORK</span><b>{{ ipTitle(t.ipMode) }}</b><small>{{ networkSub(t) }}</small></div>
+              <div class="rc"><span class="k">FIREWALL</span><b>{{ t.labels?.firewall || '未绑定' }}</b><small>{{ firewallHint(t) }}</small></div>
+              <div class="rc"><span class="k">BOOTSTRAP</span><b>{{ t.labels?.bootstrap || 'none' }}</b><small>cloud-init · 自动执行</small></div>
+            </div>
+            <div class="tpl-foot"><span class="acct" :class="accountClass(t.accountId)"><i></i>{{ accountName(t.accountId) }}</span><span class="usage">· 已创建 {{ t.usageCount || 0 }} 台</span><div class="tools"><span class="minibtn" title="编辑模板" @click="editTemplate(t)"><Icon name="edit" size="xs" /></span><span class="minibtn" title="复制模板" @click="cloneTemplate(t)"><Icon name="copy" size="xs" /></span><span class="usebtn" @click="useTemplate(t)">用模板创建<Icon name="arrowr" size="xs" /></span></div></div>
+          </article>
+        </div>
+      </section>
     </div>
     <div class="footnote"><span>模板是“怎么开机”的配方，不绑定硬件大小；配置、数量（1–10 台）和区域在每次创建时决定。修改模板只影响之后新建的主机。</span><span class="mono">LINODE · BOOT TEMPLATES / {{ templates.length }} TOTAL</span></div>
   </template>
@@ -462,6 +472,22 @@ export default {
         if (!k) return true;
         return [t.name, t.description, t.slug, t.osId, t.labels?.osLabel, t.labels?.firewall, t.labels?.vpc, t.labels?.bootstrap, ...(t.labels?.sshKeys || [])].some(x => String(x || '').toLowerCase().includes(k));
       });
+    });
+    const templateGroups = computed(() => {
+      const groups = new Map();
+      for (const t of filteredTemplates.value) {
+        let group = groups.get(t.accountId);
+        if (!group) {
+          const account = (store.accounts || []).find(a => a.id === t.accountId) || (libAccounts.value || []).find(a => a.id === t.accountId) || {};
+          const label = account.name || account.email || '未知账号';
+          group = { key: t.accountId, label, color: accountColor(t.accountId), initial: label.trim().slice(0, 1).toUpperCase() || '?', items: [], presets: 0, custom: 0 };
+          groups.set(t.accountId, group);
+        }
+        group.items.push(t);
+        if (t.origin === 'preset') group.presets++;
+        else if (t.origin === 'custom') group.custom++;
+      }
+      return [...groups.values()];
     });
     function newTemplate() { openBoot('edit', { accountId: store.accounts[0]?.id || null }); }
     function editTemplate(t) { openBoot('edit', { templateId: t.id, accountId: t.accountId }); }
@@ -885,7 +911,7 @@ export default {
     return {
       store, mode, rootKind, now, IP_MODES, STEPS, backgroundJob,
       accountColor, accountName, accountClass, osUiFor, letterForFamily, accessTitle, passwordText, ipTitle, ipTitleShort, networkSub, firewallHint, memGb, pad2, fmtMoney,
-      templates, stats, libAccounts, libErrors, libLoaded, libLoading, libFilter, libAccount, libKeyword, filteredTemplates, presetPct, accountBreakdown, refreshTemplates,
+      templates, stats, libAccounts, libErrors, libLoaded, libLoading, libFilter, libAccount, libKeyword, filteredTemplates, templateGroups, presetPct, accountBreakdown, refreshTemplates,
       newTemplate, editTemplate, useTemplate, cloneTemplate, backToList, jumpBackground,
       editForm, editingId, editingOrigin, editOptions, editOptionsLoading, editError, saving, editSubnets, selectedOsLabel, selectedOsVersion, editPreview,
       toggleKey, toggleCredentialKey, onEditAccountChange, onEditVpcChange, setEditIpMode, saveEdit, deleteCurrent,

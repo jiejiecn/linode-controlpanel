@@ -208,4 +208,30 @@ test('boot templates, named presets, preflight, batch boot jobs, firewall/IP bin
   assert.ok(afterReveal.hosts[0].passwordRevealedAt);
   assert.equal(afterReveal.hosts[0].passwordEnc, undefined);
   const unauth = await fetch(base + '/api/boot-templates'); assert.equal(unauth.status, 401);
+
+  // ---- removing an account removes its account-scoped templates and seed marker ----
+  const delAccount = await api('/accounts/global-account', { method: 'DELETE' });
+  assert.equal(delAccount.status, 200, JSON.stringify(delAccount.json));
+  const afterDelete = (await api('/boot-templates')).json;
+  assert.equal(afterDelete.items.some(t => t.accountId === 'global-account'), false);
+  assert.equal(afterDelete.stats.presets, 8);
+  assert.equal(afterDelete.stats.accounts, 2);
+  const storedAfterDelete = JSON.parse(fs.readFileSync(path.join(dir, 'boot-templates.json'), 'utf8'));
+  assert.equal(storedAfterDelete.templates.some(t => t.accountId === 'global-account'), false);
+  assert.equal(storedAfterDelete.seeded.includes('global-account'), false);
+
+  // A store left behind by older versions may already contain presets for accounts that are
+  // no longer configured. Listing reconciles those orphans and never adds duplicates for the
+  // same active account.
+  const legacyId = 'retired-account';
+  storedAfterDelete.templates.push({ ...storedAfterDelete.templates.find(t => t.slug === 'web-prod'), id: `${legacyId}:preset:web-prod`, accountId: legacyId });
+  storedAfterDelete.seeded.push(legacyId);
+  fs.writeFileSync(path.join(dir, 'boot-templates.json'), JSON.stringify(storedAfterDelete));
+  const afterHeal = (await api('/boot-templates')).json;
+  assert.equal(afterHeal.items.some(t => t.accountId === legacyId), false);
+  assert.equal(afterHeal.stats.presets, 8);
+  assert.equal(afterHeal.stats.total, afterDelete.stats.total);
+  const healedOnDisk = JSON.parse(fs.readFileSync(path.join(dir, 'boot-templates.json'), 'utf8'));
+  assert.equal(healedOnDisk.templates.some(t => t.accountId === legacyId), false);
+  assert.equal(healedOnDisk.seeded.includes(legacyId), false);
 });
