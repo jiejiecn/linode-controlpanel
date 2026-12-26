@@ -48,6 +48,7 @@
 | `30-final-resource-inventory.json` | 最终官方资源台账、VPC 子网、NB 配置、事件/工单审计 |
 | `31-final-k8s-state.json` | 最终 K8s 状态：nodes/deployments/services/PVC/PV/Secrets |
 | `32-automated-tests-final.txt` | 自动化 **108/108 pass** 完整输出 |
+| `39-automated-tests-after-scope-fix.txt` | 生产 Token 无 `vpc` scope 的兼容性修复后，自动化 **108/108 pass** 输出 |
 | `33-git-integrity-regression.txt` / `33-source-fix.diff`（未纳入目录） | 当前 diff 哈希、修改文件统计、git status；完整 diff 只在 TEMP |
 | `34-k8s-deployment-scale-roundtrip.json` | `lumen-e2e-web` 1→2→1 ready/available 回读 |
 | `35-final-health-after-regression.json` | 08:41Z 最终健康汇总、账号未出账/事件/工单 |

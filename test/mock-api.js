@@ -517,12 +517,14 @@ for (const [k, amounts] of Object.entries(INV_AMOUNTS)) {
 
 const keyOf = t => (t.includes('dev') ? 'b' : t.includes('global') ? 'c' : 'a');
 const pick = t => data[keyOf(t)];
+// Mirrors current Linode tokens: X-OAuth-Scopes has no vpc entry for ordinary tokens;
+// VPC access follows linodes.  A token ending `rovpc` is the explicit vpc:read_only case.
 const scopesFor = t => t.endsWith('rovpc') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_write images:read_only vpc:read_only account:read_only'
-  : t.endsWith('rofw') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only firewall:read_only vpc:read_write account:read_only'
-  : t.endsWith('rolin') ? 'linodes:read_only nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only vpc:read_write account:read_only'
-  : t.endsWith('nonb') ? 'linodes:read_write volumes:read_write events:read_only lke:read_only images:read_write vpc:read_write'
-  : t.endsWith('rovol') ? 'linodes:read_write nodebalancers:read_write volumes:read_only events:read_only lke:read_write images:read_only vpc:read_write'
-  : t.endsWith('noev') ? 'linodes:read_write nodebalancers:read_write volumes:read_write vpc:read_write' : '*';
+  : t.endsWith('rofw') ? 'linodes:read_write nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only firewall:read_only account:read_only'
+  : t.endsWith('rolin') ? 'linodes:read_only nodebalancers:read_write volumes:read_write events:read_only lke:read_only images:read_only account:read_only'
+  : t.endsWith('nonb') ? 'linodes:read_write volumes:read_write events:read_only lke:read_only images:read_write'
+  : t.endsWith('rovol') ? 'linodes:read_write nodebalancers:read_write volumes:read_only events:read_only lke:read_write images:read_only'
+  : t.endsWith('noev') ? 'linodes:read_write nodebalancers:read_write volumes:read_write' : '*';
 const page = d => ({ data: d, page: 1, pages: 1, results: d.length });
 const series = (k = 1) => Array.from({ length: 288 }, (_, i) => [Date.now() - (288 - i) * 300000, Math.abs(Math.sin(i / 20 + k)) * 50 * k + 2]);
 const nodesStatus = (db, cfgId) => {
@@ -662,7 +664,12 @@ http.createServer(async (req, res) => {
   // like the real API, this endpoint answers "X-OAuth-Scopes: unknown"
   if (p === '/account/maintenance') { res.writeHead(needAccount ? 401 : 200, { 'Content-Type': 'application/json', 'X-OAuth-Scopes': 'unknown' }); return res.end(JSON.stringify(needAccount ? { errors: [{ reason: 'Unauthorized' }] } : page(db.maintenance))); }
   if (p === '/vpcs' && m === 'POST') {
-    if (!/\*|vpc:read_write/.test(scopesFor(token))) return json(403, { errors: [{ reason: 'Unauthorized' }] });
+    // Production tokens have no vpc entry in X-OAuth-Scopes; VPC follows linodes.
+    // An explicit vpc:read_only still wins and blocks writes.
+    const scopeHeader = scopesFor(token);
+    const vpcCanWrite = /\*/.test(scopeHeader) || /vpc:read_write/.test(scopeHeader)
+      || (/linodes:read_write/.test(scopeHeader) && !/vpc:read_only/.test(scopeHeader));
+    if (!vpcCanWrite) return json(403, { errors: [{ reason: 'Unauthorized' }] });
     const check = validateVpcInput(b);
     if (!check.ok) return json(400, { errors: check.errors.map(reason => ({ reason })) });
     if (db.vpcs.some(v => String(v.label || '').toLowerCase() === check.value.label.toLowerCase())) {

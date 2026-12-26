@@ -21,8 +21,15 @@ test('parseScopes handles *, explicit levels and missing header', () => {
   const all = { linodes: 'read_write', nodebalancers: 'read_write', volumes: 'read_write', events: 'read_write', lke: 'read_write', images: 'read_write', firewall: 'read_write', account: 'read_write', vpc: 'read_write' };
   const none = Object.fromEntries(Object.keys(all).map(k => [k, 'none']));
   assert.deepEqual(parseScopes('*'), all);
-  assert.deepEqual(parseScopes('linodes:read_write volumes:read_only events:read_only account:read_only'), { ...none, linodes: 'read_write', volumes: 'read_only', events: 'read_only', account: 'read_only' });
-  assert.deepEqual(parseScopes('linodes:read_only,linodes:read_write'), { ...none, linodes: 'read_write' });
+  assert.deepEqual(parseScopes('linodes:read_write volumes:read_only events:read_only account:read_only'), { ...none, linodes: 'read_write', vpc: 'read_write', volumes: 'read_only', events: 'read_only', account: 'read_only' });
+  assert.deepEqual(parseScopes('linodes:read_only,linodes:read_write'), { ...none, linodes: 'read_write', vpc: 'read_write' });
+  // Current OAuth headers don't advertise vpc; VPC follows linodes unless vpc is explicit.
+  assert.equal(parseScopes('linodes:read_only').vpc, 'read_only');
+  assert.equal(parseScopes('linodes:read_write vpc:read_only').vpc, 'read_only');
+  assert.equal(scopeAllows({ linodes: 'read_write', vpc: 'none' }, 'vpc', 'read_write'), true);
+  assert.equal(scopeAllows({ linodes: 'read_only', vpc: 'none' }, 'vpc', 'read_write'), false);
+  assert.equal(scopeAllows({ linodes: 'read_write', vpc: 'read_only' }, 'vpc', 'read_write'), false);
+  assert.equal(scopeAllows({ linodes: 'read_only', vpc: 'read_write' }, 'vpc', 'read_write'), true);
   // some endpoints answer "unknown" (or an empty value): that is not a scope list, so permissions stay unknown
   assert.equal(parseScopes('unknown'), null);
   assert.equal(parseScopes(''), null);

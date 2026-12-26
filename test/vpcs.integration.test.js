@@ -27,7 +27,8 @@ function start(file, env, ready) {
 
 test('VPC creation: validation, documented API payload/readback, scope guard and detail', async t => {
   const tokens = [
-    { id: 'vpc-admin', name: 'VPC 管理账号', email: 'vpc-admin@example.com', username: 'vpc-admin', token: 'vpc-admin-token', scopes: null },
+    // Production-like: linodes:read_write but no vpc entry in X-OAuth-Scopes.
+    { id: 'vpc-admin', name: 'VPC 管理账号', email: 'vpc-admin@example.com', username: 'vpc-admin', token: 'vpc-admin-rofw', scopes: null },
     { id: 'vpc-reader', name: 'VPC 只读账号', email: 'vpc-reader@example.com', username: 'vpc-reader', token: 'vpc-reader-rovpc', scopes: null },
   ];
   const dataFile = path.join(dir, 'tokens.json'); fs.writeFileSync(dataFile, JSON.stringify(tokens));

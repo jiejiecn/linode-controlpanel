@@ -47,7 +47,7 @@
 |---|---|---|---|---|---|
 | **D-01** P0 | API IP 形状变化导致 VPC 私网 IP 丢失、NB 阻断、impact 漏报 | 新增 `normalizeInstanceIps`（对象/旧数组兼容，取 active VPC IP）；boot、options、preflight、impact、实例详情统一使用；自动选节点优先同子网 VPC 主机 | `instance-network.test.js`、`boot.integration.test.js`、`credentials.integration.test.js`（options/detail/impact/BootJob） | `01`、`02`、`05`、`06`、`09`、`fix-04` | **已修复并实测通过** |
 | **D-02** P0 | NB 创建请求不符合 v4.215.0（缺 `vpcs`/内联 configs+nodes/`subnet_id`） | 创建前获取 VPC 子网与已用范围，按 `/30` 分配 `ipv4_range`；单请求提交 `vpcs` + `configs[].nodes`；VPC 节点带 `subnet_id`；同 VPC 子网/旧私网混用明确拒绝；证书更新仍支持 | `credentials.integration.test.js` 断言 `resolved.vpc`、`vpcs`、节点地址、配置、证书指纹；`instance-network.test.js` | `09`～`16`、`26`、`28`、`fix-06` | **已修复并真实 UI/API 通过** |
-| **D-03** P0 | 无 VPC 创建 UI/API，OAuth scope 未覆盖 | 新增 `server/vpcs.js`（严格校验+官方 `POST /vpcs`）；新增 `POST /api/vpcs`、`/api/vpc-options`；VPC 页新建 Modal；`SCOPE_KEYS` 加 `vpc`，`SCOPE_OF`/accountHealth 同步 | `vpcs-helpers.test.js`（18 项）、`vpcs.integration.test.js`（含只读 403/重名/重叠/默认范围） | `04`、`fix-01`、`fix-02` | **已修复并真实 UI 创建成功** |
+| **D-03** P0 | 无 VPC 创建 UI/API，OAuth scope 未覆盖 | 新增 `server/vpcs.js`（严格校验+官方 `POST /vpcs`）；新增 `POST /api/vpcs`、`/api/vpc-options`；VPC 页新建 Modal；`SCOPE_KEYS` 加 `vpc`，`SCOPE_OF` 同步；生产 Token 不发布 `vpc` 时按 `linodes` 回退（显式 vpc 优先） | `vpcs-helpers.test.js`（18 项）、`vpcs.integration.test.js`（含只读 403/重名/重叠/默认范围、生产形 scope header） | `04`、`fix-01`、`fix-02` | **已修复并真实 UI 创建成功** |
 | **D-04** P1 | LKE 节点池 patch 版本被当旧版本，误标“待回收” | 新增 `web/lke-version.js`：只按 major.minor 比较；仅节点池 minor 低于控制平面才提示；mixed/空值不误报；节点池版本展示/混合标记统一 | `lke-version.test.js`（8 项，含旧 minor 仍告警、mixed、非法值） | `fix-04`、R-19 | **已修复并实测通过** |
 | **D-05** P1 | 无 PVC 创建 UI；无 Service TLS/Secret 写 UI；集群无 default SC 需显式选 | 新增 PVC 创建表单（动态 StorageClass、显式必选、命名空间/容量/访问模式、YAML 预览）；新增 Service「配置 TLS」弹窗（选择平台证书、TLS Secret 名称、保留现有端口/注解，两步 POST Secret→PUT Service）；新增窄口 `POST /api/kube/:a/:c/tls-secrets` 与安全 `upsertTlsSecret` | `kube-secret.test.js`（9 项）、`kube-ui.test.js`（9 项）、`lke.integration.test.js`（PVC 创建/删除、错误证书 400） | `17`、`19`、`20`、`21`、`22`、`fix-07` | **已修复并真实 UI/K8s/CCM 通过** |
 | **D-06** P1 | PVC 删除 405（allow-list 用了复数） | `server/kube.js` 删除允许列表改为 canonical `pvc`，并兼容 `persistentvolumeclaims` / `pv` 别名 | `kube-secret.test.js`（pvc 删除、别名、404）；`lke.integration.test.js` | `18`、R-23 | **已修复并真实 UI 删除成功** |
@@ -79,7 +79,8 @@
 
 - 新增 `server/vpcs.js`：label/description/region、1–4 个子网、RFC1918、默认 VPC 范围、保留 `192.168.128.0/17`、子网不重叠、子网名唯一、严格 CIDR（网络地址、/1–/29）等校验；错误保留官方 reason。
 - VPC label 与子网 label 均按当前官方限制收紧为 ASCII 字母/数字/连字符、首尾字母数字、禁止 `--`。
-- 账号 scope 校验使用 `vpc:read_write`；`SCOPE_KEYS`、`SCOPE_OF`、mock、accountHealth 均补齐；只读 `vpc:read_only` 会得到 403。
+- 账号 scope 校验支持显式 `vpc:read_write` / `vpc:read_only`；只读 `vpc:read_only` 会得到 403。
+- **生产兼容性**：上线探测发现当前 4 个生产账号的 `X-OAuth-Scopes` header 都不包含 `vpc` 条目（但 `GET /vpcs` 实测均为 200）；因此 `parseScopes`/`scopeAllows` 在缺少 vpc 条目或 vpc 为 `none` 时回退到 `linodes` 权限，显式 `vpc:*` 仍优先；`canWrite` 与 `accountHealth` 同步处理。mock 的普通 Token header 也改为不发布 vpc，以覆盖此生产形态。
 - `web/views/vpcs.js` 增加页头「新建 VPC」按钮与 Modal（账号单选卡、名称、支持 VPCs 的区域、描述、1–4 个子网、客户端校验、服务端错误保留表单）；成功后刷新列表并 toast，可点击「查看 VPC」进详情。
 
 ### 3.4 D-04 / D-09：LKE 版本与 Dashboard
@@ -158,7 +159,7 @@ cancelled 0
 skipped 0
 ```
 
-完整输出：[`32-automated-tests-final.txt`](evidence/regression-20261226/32-automated-tests-final.txt)。初测基线为默认 59/59 + LKE 集成 1/1；本轮将 LKE 集成及新增测试纳入默认脚本。
+完整输出：[`32-automated-tests-final.txt`](evidence/regression-20261226/32-automated-tests-final.txt)；生产 Token 无 `vpc` scope 的兼容性修复后复跑输出：[`39-automated-tests-after-scope-fix.txt`](evidence/regression-20261226/39-automated-tests-after-scope-fix.txt)（同为 108/108 pass）。初测基线为默认 59/59 + LKE 集成 1/1；本轮将 LKE 集成及新增测试纳入默认脚本。
 
 ### 5.2 新增/强化的测试
 
@@ -172,7 +173,7 @@ skipped 0
 | `test/kube-secret.test.js` | D-05 `upsertTlsSecret` 创建/更新/resourceVersion/拒绝 Opaque 与 immutable/校验/scope；D-06 PVC + 别名删除；PVC 创建显式 StorageClass；共 9 项 |
 | `test/kube-ui.test.js` | D-05 Service TLS 合并规则（端口/nodePort/状态保留）、UI 调用顺序、Secret 脱敏、PVC 创建 UI 静态与动态 SC；D-09 Explorer；9 项 |
 | `test/lke.integration.test.js` | 追加 PVC 创建/删除 200→404、非法证书 400 且不产生 Secret、Secret 列表脱敏 |
-| `test/core.test.js` | OAuth scopes 增加 `vpc` 解析/读写判断 |
+| `test/core.test.js` | OAuth scopes 增加 `vpc` 解析/读写判断，以及 `vpc` 缺失/`none` 时回退 `linodes`、显式 vpc 优先 |
 | `test/mock-api.js` / `test/mock-kube.js` | mock 升级为当前 API 形状：实例 `ipv4` 只含公网、`/ips` 对象含 VPC；NB inline configs/vpcs；VPC 创建；TLS Secret 写入/PVC 删除；SSL SHA-1 计算 |
 
 ### 5.3 测试缺口（如实记录）
@@ -219,13 +220,14 @@ skipped 0
 5. **刷新成本**：SSH 凭据刷新和证书外部引用核对都绕过缓存（`cache:false`），每次 `GET /api/credentials` 会读取真实实例与 NB/config；当前账号（3 实例/3 NB）延迟可接受，但账号/负载均衡数量很大时需要关注上游请求量。
 6. **未重复的真实操作**：本轮未新建第二套 LKE 集群或新的 NodeBalancer Service；未重复初测的 8099 防火墙端口阻断实测（防火墙服务代码本轮未改，仅改编辑页文案；初测证据仍有效）；未重复新建 LKE 集群/初始扩缩容部署的完整创建流程，但重跑了节点池 2→3→2 与 Deployment 伸缩/重启。
 7. **初测计划中非本轮修复范围**：工单、2FA、VPC 外的置放群组等不属于本轮修复目标；未产生工单写入。
+8. **生产 Token 的 VPC scope 兼容性**：上线探测发现生产 4 个账号的 `X-OAuth-Scopes` 都不列 `vpc`，但 `GET /vpcs` 对 4 个账号均返回 200；若只按新增的 `vpc` key 硬判，会误伤 VPC 列表与创建入口。已改为缺失/`none` 时继承 `linodes` 级别，显式 `vpc:*` 仍优先；生产模板的普通 Token header 也不含 vpc，自动化与生产回读均已复验。
 
 ## 8. 证据索引
 
 回归证据位于 [`evidence/regression-20261226/`](evidence/regression-20261226/README.md)，共：
 
 - **42 个 JSON**（含最终资源清单、凭据、K8s 状态、NB 配置、TLS 实测、VPC/PVC/Service 回读、LKE 伸缩等）；
-- **4 个文本**：SSH 注入验证、重启后 SSH 验证、自动化测试输出、Git diff 完整性记录；
+- **5 个文本**：SSH 注入验证、重启后 SSH 验证、自动化测试输出（初测轮）、scope 兼容修复后测试输出、Git diff 完整性记录；
 - **11 张真实页面截图**：VPC 创建/详情、LKE 版本与 Dashboard、防火墙编辑页、NB 预检、Service TLS 弹窗、凭据使用量/证书引用（旧版本过渡与最终状态）、主机销毁确认；
 - `_COPY_MANIFEST.txt`：脱敏与纳入/排除说明。
 

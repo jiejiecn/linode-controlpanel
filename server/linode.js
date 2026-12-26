@@ -198,8 +198,10 @@ export const slimEvent = e => ({
 
 // ---------- OAuth scopes ----------
 // Keys we care about, as named in Linode OAuth scopes ("events" only needs read_only).
-// VPC has its own vpc:read_only / vpc:read_write scopes in the current API.
 // Placement groups still have no scope of their own in X-OAuth-Scopes.
+// Current tokens' X-OAuth-Scopes headers do not advertise a `vpc` entry even though
+// VPC endpoints work (and follow the linodes permission level); parseScopes therefore
+// falls back to linodes for vpc. An explicit vpc scope, when present, still wins.
 export const SCOPE_KEYS = ['linodes', 'nodebalancers', 'volumes', 'events', 'lke', 'images', 'firewall', 'account', 'vpc'];
 const LEVEL = { read_write: 2, read_only: 1, none: 0 };
 
@@ -217,10 +219,20 @@ export function parseScopes(header) {
     const keys = res === '*' ? SCOPE_KEYS : SCOPE_KEYS.filter(k => k === res);
     for (const k of keys) if ((LEVEL[level] ?? 0) > LEVEL[out[k]]) out[k] = level;
   }
+  const explicitVpc = valid.some(p => p === '*' || p.startsWith('vpc:'));
+  if (!explicitVpc && out.linodes) out.vpc = out.linodes;
   return out;
 }
 // Unknown (no scopes recorded, or key missing from an older record) counts as allowed; the API decides
-export const scopeAllows = (scopes, key, need = 'read_only') => !scopes || !(key in scopes) || LEVEL[scopes[key]] >= LEVEL[need];
+export const scopeAllows = (scopes, key, need = 'read_only') => {
+  if (!scopes || !(key in scopes)) return true;
+  let level = scopes[key];
+  // Tokens recorded during an earlier deploy may have vpc='none' because their
+  // X-OAuth-Scopes header never advertised vpc. Current Linode VPC access follows
+  // linodes, so fall back to it unless an explicit vpc scope is present.
+  if (key === 'vpc' && level === 'none' && scopes.linodes) level = scopes.linodes;
+  return LEVEL[level] >= LEVEL[need];
+};
 
 // Classify an error for display: auth = token invalid, scope = permission missing
 export function classifyError(e, scopes, key) {

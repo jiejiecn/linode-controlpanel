@@ -107,7 +107,10 @@ const SCOPE_OF = { instances: 'linodes', nodebalancers: 'nodebalancers', volumes
 // scopes unknown (null) -> assume allowed; the API will tell us otherwise
 export function canWrite(accountId, resource) {
   const s = accountById(accountId)?.scopes;
-  return !s || s[SCOPE_OF[resource] || resource] === 'read_write';
+  if (!s) return true;
+  if (s[SCOPE_OF[resource] || resource] === 'read_write') return true;
+  // Current X-OAuth-Scopes headers do not advertise vpc; VPC permissions follow linodes.
+  return (resource === 'vpc' || resource === 'vpcs') && s.linodes === 'read_write';
 }
 export const READONLY_TIP = '该账号的 Token 只有只读权限';
 
@@ -118,7 +121,7 @@ export function accountHealth(id) {
   const errs = RESOURCES.map(n => store.res[n].accounts.find(a => a.id === id)).filter(Boolean);
   if (errs.some(a => a.errorKind === 'auth')) return 'err';
   const s = accountById(id)?.scopes;
-  if (errs.some(a => a.error) || (s && ['linodes', 'nodebalancers', 'volumes', 'lke', 'images', 'firewall', 'vpc'].some(k => k in s && s[k] !== 'read_write'))) return 'warn';
+  if (errs.some(a => a.error) || (s && ['linodes', 'nodebalancers', 'volumes', 'lke', 'images', 'firewall'].some(k => k in s && s[k] !== 'read_write'))) return 'warn';
   return Object.values(store.res).some(r => r.loaded) ? 'ok' : 'idle';
 }
 
