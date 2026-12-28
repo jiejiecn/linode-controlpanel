@@ -42,12 +42,6 @@
     .lp-feat .fi svg { width: 14px; height: 14px; }
     .lp-feat b { display: block; margin-bottom: 3px; color: #1b3929; font: 600 var(--fs-label)/var(--lh-label) var(--lum-cn); letter-spacing: .05px; }
     .lp-feat span { display: block; color: #708b7c; font: 400 var(--fs-caption)/var(--lh-caption) var(--lum-cn); }
-    .lp-status { display: inline-flex; align-items: center; gap: 9px; margin-top: 21px; padding: 8px 13px 8px 9px; border-radius: 99px; border: 1px solid rgba(255,255,255,.8); background: rgba(255,255,255,.54); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 12px 26px -24px rgba(20,41,31,.36); white-space: nowrap; }
-    .lp-status .pulse { position: relative; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(28,148,107,.11); }
-    .lp-status .pulse:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #1c946b; }
-    .lp-status b { display: block; color: #254634; font: 600 var(--fs-caption)/var(--lh-caption) var(--lum-cn); }
-    .lp-status small { display: block; color: #80998b; font: 400 var(--fs-caption)/var(--lh-caption) var(--lum-cn); }
-    .lp-status .time { margin-left: 7px; padding-left: 11px; border-left: 1px solid rgba(17,37,29,.1); color: #506e5d; font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); letter-spacing: .15px; }
     .lp-visual-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; margin-top: 22px; color: #81988b; font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); letter-spacing: .8px; white-space: normal; }
     .lp-visual-foot .cn { font: 400 var(--fs-caption)/var(--lh-caption) var(--lum-cn); letter-spacing: .25px; }
 
@@ -113,11 +107,6 @@
         <div><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".8" fill="currentColor"/><circle cx="7" cy="16.5" r=".8" fill="currentColor"/></svg></span><b>云资源管理</b><span>云主机、Kubernetes、存储与网络，多账号统一视图。</span></div>
         <div><span class="fi o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.8H9.2L4 20V5.5z"/><path d="M8.2 9.3h7.6M8.2 12.4h4.8"/></svg></span><b>支持工单</b><span>查看状态与完整会话，直接回复或创建新工单。</span></div>
         <div><span class="fi g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><b>运维与费用</b><span>操作日志、维护计划、历史账单与流量预测。</span></div>
-      </div>
-      <div class="lp-status">
-        <span class="pulse"></span>
-        <div><b>3 个账号在线</b><small>资源、账单与工单状态已同步</small></div>
-        <span class="time">已同步</span>
       </div>
     </div>
     <div class="lp-visual-foot"><span>LINODE CONSOLE / MULTI-ACCOUNT CLOUD MANAGEMENT</span><span class="cn">多账号管理 · 云主机 · Kubernetes · 存储 · 网络 · 费用 · 支持</span></div>
