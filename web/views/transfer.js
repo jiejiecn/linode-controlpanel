@@ -274,12 +274,23 @@ export default {
     });
     const kpiCostSmall = computed(() => {
       const t = tot.value;
+      if (window.LumI18n?.isEnglish) {
+        if (t.projCost == null) return 'Not enough data yet — projections start on day 3';
+        if (!t.projCost) return 'No overage projected this month';
+        return acc.value ? (t.cost ? `${usd(t.cost)} accrued` : 'Based on the current daily rate') : `${t.overAccounts} accounts projected over quota`;
+      }
       if (t.projCost == null) return '月初数据不足，第 3 天起估算';
       if (!t.projCost) return '本月不会超额';
       return acc.value ? (t.cost ? '已产生 ' + usd(t.cost) : '按当前速度估算') : t.overAccounts + ' 个账号将超额';
     });
 
     const poolLine = p => {
+      if (window.LumI18n?.isEnglish) {
+        if (p.status === 'over') return `Over quota by ${fmtGB(p.billable)} · ${usd(p.cost)} accrued${p.projCost != null ? ` · ${usd(p.projCost)} projected` : ''}`;
+        if (p.status === 'warn') return `Projected overage ${fmtGB(p.projOver)} · ${usd(p.projCost)}`;
+        if (!p.quota && !p.used) return 'No billable transfer resources';
+        return p.proj == null ? `${pctText(p.pct)} used · no early-month estimate` : `Projected to use ${Math.round(p.proj / (p.quota || 1) * 100)}%`;
+      }
       if (p.status === 'over') return `已超额 ${fmtGB(p.billable)} · 已产生 ${usd(p.cost)}${p.projCost != null ? ' · 预计 ' + usd(p.projCost) : ''}`;
       if (p.status === 'warn') return `预计超额 ${fmtGB(p.projOver)} · ${usd(p.projCost)}`;
       if (!p.quota && !p.used) return '没有贡献配额的资源';

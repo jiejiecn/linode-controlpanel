@@ -9,6 +9,7 @@ import {
 const usd = v => money(v, 2);
 const usd0 = v => money(v, 0);
 const fmtPct = p => (p == null ? '—' : `${p >= 0 ? '▲' : '▼'} ${Math.abs(p).toFixed(1)}%`);
+const tr = s => window.LumI18n?.isEnglish ? (window.LumI18n.lookup(s) || s) : s;
 function download(name, text) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
@@ -337,7 +338,7 @@ export default {
 
     // ---------- CSV ----------
     function exportPage() {
-      const rows = [['账号', '账单号', '出账日期', '费用周期', '小计 (USD)', '税费 (USD)', '合计 (USD)']];
+      const rows = [['账号', '账单号', '出账日期', '费用周期', '小计 (USD)', '税费 (USD)', '合计 (USD)'].map(tr)];
       const list = res.items.filter(i => ids.value.includes(i.accountId) && months.includes(invoiceMonth(i)))
         .sort((a, b) => ids.value.indexOf(a.accountId) - ids.value.indexOf(b.accountId) || (a.date < b.date ? -1 : 1));
       for (const i of list) rows.push([i.accountName, i.id, invoiceDay(i), periodText(invoiceMonth(i)), i.subtotal.toFixed(2), i.tax.toFixed(2), i.total.toFixed(2)]);
@@ -345,9 +346,9 @@ export default {
       toast.push({ type: 'success', title: '已导出', desc: `${list.length} 张账单`, ttl: 2500 });
     }
     function exportInvoice() {
-      const rows = [['类别', '项目', '地域', '开始 (UTC)', '结束 (UTC)', '数量', '单价 (USD)', '金额 (USD)', '税费 (USD)', '合计 (USD)']];
+      const rows = [['类别', '项目', '地域', '开始 (UTC)', '结束 (UTC)', '数量', '单价 (USD)', '金额 (USD)', '税费 (USD)', '合计 (USD)'].map(tr)];
       for (const gr of cats.value.groups) for (const it of gr.items) {
-        rows.push([gr.label, it.label, it.region || '', (it.from || '').replace('T', ' '), (it.to || '').replace('T', ' '), it.quantity ?? '', it.unit_price ?? '', it.amount.toFixed(2), it.tax.toFixed(2), itemAmount(it).toFixed(2)]);
+        rows.push([tr(gr.label), it.label, it.region || '', (it.from || '').replace('T', ' '), (it.to || '').replace('T', ' '), it.quantity ?? '', it.unit_price ?? '', it.amount.toFixed(2), it.tax.toFixed(2), itemAmount(it).toFixed(2)]);
       }
       download(`linode-invoice-${cur.value.accountName}-${cur.value.id}.csv`, toCsv(rows));
     }

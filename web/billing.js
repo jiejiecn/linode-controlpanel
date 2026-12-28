@@ -12,8 +12,10 @@ export function addMonths(m, k) {
   return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`;
 }
 export const prevMonth = m => addMonths(m, -1);
-export const monthLabel = m => `${Number(m.slice(5))}月`;
-export const monthLong = m => `${m.slice(0, 4)} 年 ${Number(m.slice(5))} 月`;
+const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const isEnglish = () => typeof window !== 'undefined' && window.LumI18n?.isEnglish;
+export const monthLabel = m => isEnglish() ? EN_MONTHS[Number(m.slice(5)) - 1] : `${Number(m.slice(5))}月`;
+export const monthLong = m => isEnglish() ? `${EN_MONTHS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}` : `${m.slice(0, 4)} 年 ${Number(m.slice(5))} 月`;
 const daysIn = m => { const [y, mo] = m.split('-').map(Number); return new Date(Date.UTC(y, mo, 0)).getUTCDate(); };
 
 // The `n` invoice months ending with the current (UTC) month, oldest first
@@ -124,7 +126,8 @@ export function summarizeItems(items = []) {
 export function usageText(it) {
   const q = it.quantity, u = Number(it.unit_price);
   if (q == null || q === '' || !Number.isFinite(u)) return '';
-  return `${Number(q).toLocaleString('en-US')} ${it.type === 'hourly' ? '小时' : ''} × $${u}`.replace(/\s+×/, ' ×');
+  const unit = isEnglish() ? 'hours' : '小时';
+  return `${Number(q).toLocaleString('en-US')} ${it.type === 'hourly' ? unit : ''} × $${u}`.replace(/\s+×/, ' ×');
 }
 
 // ---------- CSV ----------

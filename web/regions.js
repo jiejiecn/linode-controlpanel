@@ -62,16 +62,22 @@ export function inferContinent(id) {
 }
 
 export const regionMeta = id => REGION_META[String(id ?? '')] || null;
-export const regionCity = (id, fallback = '') => regionMeta(id)?.city || fallback || String(id ?? '');
-export const regionPlace = id => { const m = regionMeta(id); if (!m) return ''; return m.country + (m.state ? ' · ' + m.state : ''); };
+const localize = value => (typeof window !== 'undefined' && window.LumI18n?.isEnglish && value)
+  ? (window.LumI18n.lookup(value) || value) : value;
+export const regionCity = (id, fallback = '') => localize(regionMeta(id)?.city || fallback || String(id ?? ''));
+export const regionPlace = id => {
+  const m = regionMeta(id);
+  if (!m) return '';
+  return localize(m.country) + (m.state ? ' · ' + localize(m.state) : '');
+};
 export function enrichRegion(region) {
   const base = typeof region === 'string' ? { id: region } : (region || {});
   const m = regionMeta(base.id);
   return {
     ...base,
-    city: m?.city || base.label || base.id || '',
-    country: m?.country || '',
-    state: m?.state || '',
+    city: localize(m?.city || base.label || base.id || ''),
+    country: localize(m?.country || ''),
+    state: localize(m?.state || ''),
     continent: m?.continent || inferContinent(base.id),
   };
 }

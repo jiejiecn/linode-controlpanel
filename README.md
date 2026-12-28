@@ -20,6 +20,12 @@
 
 开发者文档见 Wiki 的 [开发与测试](https://github.com/jiejiecn/linode-controlpanel/wiki/Development)。
 
+## 界面语言
+
+登录页和登录后的右上角均提供 **English / 中文** 切换链接。语言偏好保存在浏览器本地，登录、刷新或退出后仍会沿用；所有页面右下角展示 [项目 GitHub 仓库](https://github.com/jiejiecn/linode-controlpanel) 链接和 GitHub 图标。
+
+英文界面使用 Linode Cloud Manager 的产品术语（Linodes、NodeBalancers、Volumes、Images、Placement Groups 等）。翻译词典位于 `web/i18n-en.js`，运行时本地化与动态文案规则位于 `web/i18n.js`，无需构建步骤，也不依赖外部翻译服务。
+
 ## 部署
 
 环境要求：Node.js 18+，现代浏览器。无需 `npm install`。

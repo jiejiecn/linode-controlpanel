@@ -122,7 +122,7 @@ export default {
       const map = new Map();
       for (const e of filtered.value) {
         if (!map.has(e.day)) {
-          const label = e.day === today ? '今天' : e.day === yest ? '昨天' : `${e.d.getMonth() + 1} 月 ${e.d.getDate()} 日`;
+      const label = e.day === today ? '今天' : e.day === yest ? '昨天' : (window.LumI18n?.isEnglish ? `${e.d.getMonth() + 1}/${e.d.getDate()}` : `${e.d.getMonth() + 1} 月 ${e.d.getDate()} 日`);
           map.set(e.day, { key: e.day, label, sub: `${e.day} ${WEEK[e.d.getDay()]}`, items: [] });
         }
         map.get(e.day).items.push(e);

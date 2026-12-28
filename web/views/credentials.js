@@ -28,7 +28,7 @@ function whenText(iso) {
   if (same(d, n)) return '今天 ' + hm;
   const y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
   if (same(d, y)) return '昨天 ' + hm;
-  return `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+    return window.LumI18n?.isEnglish ? `${d.getMonth() + 1}/${d.getDate()} ${hm}` : `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
 }
 function whenShort(iso) {
   if (!iso) return '—';

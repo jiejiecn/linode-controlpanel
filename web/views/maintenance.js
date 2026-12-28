@@ -8,10 +8,11 @@ const pad = n => String(n).padStart(2, '0');
 const fmtShort = s => { const d = toDate(s); return d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}` : '-'; };
 function span(ms) {
   const m = Math.max(0, Math.round(ms / 60000));
-  if (m < 60) return `${m} 分钟`;
+  const en = typeof window !== 'undefined' && window.LumI18n?.isEnglish;
+  if (m < 60) return en ? `${m}m` : `${m} 分钟`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} 小时 ${m % 60} 分`;
-  return `${Math.floor(h / 24)} 天 ${h % 24} 小时`;
+  if (h < 24) return en ? `${h}h ${m % 60}m` : `${h} 小时 ${m % 60} 分`;
+  return en ? `${Math.floor(h / 24)}d ${h % 24}h` : `${Math.floor(h / 24)} 天 ${h % 24} 小时`;
 }
 const GRAD = { active: GRADS.amber, upcoming: GRADS.blue, done: GRADS.green };
 

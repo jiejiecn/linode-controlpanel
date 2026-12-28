@@ -814,10 +814,11 @@ export default {
     const footerNote = computed(() => {
       const n = items.value.length;
       const accs = stats.value.accounts;
+      const en = window.LumI18n?.isEnglish;
       let rateText;
-      if (rates.value.length === 1) rateText = fmtRate(rates.value[0]) + '/小时';
-      else if (baseHourly.value != null) rateText = fmtRate(baseHourly.value) + '/小时起';
-      else rateText = '区域单价';
+      if (rates.value.length === 1) rateText = fmtRate(rates.value[0]) + (en ? '/hour' : '/小时');
+      else if (baseHourly.value != null) rateText = fmtRate(baseHourly.value) + (en ? '/hour and up' : '/小时起');
+      else rateText = en ? 'regional rate' : '区域单价';
       if (totalMonthly.value == null) return '共 ' + n + ' 个地址 · 由 ' + accs + ' 个账号聚合 · 当前定价暂不可用，最终以 Linode 账单为准';
       return '共 ' + n + ' 个地址 · 由 ' + accs + ' 个账号聚合 · 月费为按 ' + rateText + ' × 730h 的估算，最终以 Linode 账单为准';
     });

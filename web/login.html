@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>登录 · Linode Console</title>
   <meta name="theme-color" content="#eef3ef" />
+  <script src="./i18n-en.js"></script>
+  <script src="./i18n.js"></script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%2314271e'/%3E%3Crect x='6' y='6' width='12' height='3' rx='1.5' fill='white'/%3E%3Crect x='6' y='10.5' width='9' height='3' rx='1.5' fill='white' opacity='.65'/%3E%3Crect x='6' y='15' width='6' height='3' rx='1.5' fill='%23ff7444'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./fonts.css" />
@@ -84,19 +86,20 @@
     .lp-meter.s2 i:nth-child(-n+2) { background: #de8b51; }
     .lp-meter.s3 i:nth-child(-n+3) { background: #1c946b; }
     .lp-meter.s4 i { background: #1c946b; }
-    .lp-ver { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; color: #829a8c; font: 400 var(--fs-caption)/var(--lh-caption) var(--lum-cn); letter-spacing: .15px; }
-    .lp-ver .mono { font-size: var(--fs-caption); color: #91a79a; margin-left: 6px; letter-spacing: 1px; }
+    .lp-ver { position: absolute; right: 32px; bottom: 24px; display: flex; justify-content: flex-end; color: #829a8c; font: 400 var(--fs-caption)/var(--lh-caption) var(--lum-cn); letter-spacing: .15px; }
+    .lp-lang { position: absolute; top: 25px; right: 32px; z-index: 5; }
     .lp-card .alert { padding: 9px 11px; border-radius: 12px; margin-bottom: 13px; font-size: var(--fs-caption); }
     .lp-card .alert .ico { width: 14px; height: 14px; margin-top: 1px; }
     .lp-card #loading .skel { height: 43px !important; border-radius: 13px; margin-bottom: 14px !important; }
     @media (max-width: 1180px) { .lp-visual { padding-left: 38px; padding-right: 38px; } .lp-hero h1 { font-size: var(--fs-page); } .lp-hero h1 em { font-size: var(--fs-page); } .lp-main { padding-left: 30px; padding-right: 30px; } }
-    @media (max-width: 960px) { .lp-shell { display: block; } .lp-visual { display: none; } .lp-main { min-height: 100vh; padding: 80px 24px 70px; } .lp-main:before { display: none; } }
+    @media (max-width: 960px) { .lp-shell { display: block; } .lp-visual { display: none; } .lp-main { min-height: 100vh; padding: 80px 24px 70px; } .lp-main:before { display: none; } .lp-lang { top: 20px; right: 20px; } .lp-ver { right: 24px; } }
   </style>
   <link rel="stylesheet" href="./login-2fa.css" />
   <link rel="stylesheet" href="./typography.css" />
 </head>
 <body class="lp-body">
 <main class="lp-shell">
+  <a class="lang-link lp-lang" data-lang-switch href="?lang=en" hreflang="en" data-i18n-skip><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span data-lang-label>English</span></a>
   <section class="lp-visual">
     <div class="lp-brand">
       <span class="lp-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
@@ -257,7 +260,7 @@
         <div class="recovery-note">重置 2FA 绑定后，这些恢复码会立即全部作废；关闭配置中的 2FA 不会删除已保存的恢复码。</div>
       </section>
     </div>
-    <div class="lp-ver">仅限授权人员使用 · Linode Console</div>
+    <div class="lp-ver"><a class="gh-link" href="https://github.com/jiejiecn/linode-controlpanel" target="_blank" rel="noopener noreferrer" aria-label="GitHub: jiejiecn/linode-controlpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>jiejiecn/linode-controlpanel</span></a></div>
   </section>
 </main>
 <script src="./vendor/qrcode.js"></script>

@@ -311,19 +311,25 @@ async function readBody(req, maxBytes = 1_000_000) {
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 // files the login page needs before signing in
-const PUBLIC_FILES = new Set(['/login.html', '/login.js', '/login-2fa.css', '/typography.css', '/styles.css', '/lumen.css', '/fonts.css', '/vendor/qrcode.js']);
+const PUBLIC_FILES = new Set(['/login.html', '/login.js', '/i18n.js', '/i18n-en.js', '/login-2fa.css', '/typography.css', '/styles.css', '/lumen.css', '/fonts.css', '/vendor/qrcode.js']);
 const isPublicFile = p => PUBLIC_FILES.has(p) || p.startsWith('/fonts/');
 function serveStatic(req, res) {
-  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const requestUrl = new URL(req.url, 'http://x');
+  let p = decodeURIComponent(requestUrl.pathname);
+  const requestedLang = requestUrl.searchParams.get('lang');
+  const langQuery = requestedLang === 'en' || requestedLang === 'zh' ? 'lang=' + requestedLang : '';
   if (p === '/') p = '/index.html';
   if (p === '/login') p = '/login.html';
   if (!isPublicFile(p) && !auth.session(req)) {
     // pages go to the login screen; other assets just refuse
-    if (p.endsWith('.html')) { res.writeHead(302, { Location: '/login.html' + (p === '/index.html' ? '' : '?next=' + encodeURIComponent(p)) }); return res.end(); }
+    if (p.endsWith('.html')) {
+      const target = '/login.html?' + (p === '/index.html' ? '' : 'next=' + encodeURIComponent(p) + '&') + langQuery;
+      res.writeHead(302, { Location: target.replace(/\?$/, '') }); return res.end();
+    }
     res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('请先登录');
   }
   // already signed in: skip the login page
-  if (p === '/login.html' && auth.session(req)) { res.writeHead(302, { Location: '/' }); return res.end(); }
+  if (p === '/login.html' && auth.session(req)) { res.writeHead(302, { Location: '/' + (langQuery ? '?' + langQuery : '') }); return res.end(); }
   const file = path.normalize(path.join(WEB_DIR, p));
   if (!file.startsWith(WEB_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404); return res.end('Not found');

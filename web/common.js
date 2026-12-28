@@ -63,7 +63,8 @@ const REGION_ZH = {
 export const regionName = k => {
   if (!k) return '-';
   const city = regionMeta(k)?.city || REGION_ZH[k] || store.meta.regions[k] || '';
-  return `${city} ${k}`.trim();
+  const localized = window.LumI18n?.isEnglish ? (window.LumI18n.lookup(city) || city) : city;
+  return `${localized} ${k}`.trim();
 };
 export const typeName = k => store.meta.types[k] || k || '-';
 
