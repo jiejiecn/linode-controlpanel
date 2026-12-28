@@ -74,7 +74,7 @@ export default {
       <div>
         <div v-for="dir in ['inbound', 'outbound']" :key="dir" class="panel">
           <div class="ph"><span :style="{ display: 'inline-flex', transform: dir === 'outbound' ? 'rotate(180deg)' : '' }"><Icon name="arrowr" size="s" /></span>{{ dir === 'inbound' ? '入站规则' : '出站规则' }}
-            <span class="sub">{{ dir === 'inbound' ? '外部 → 设备，自上而下匹配' : '设备 → 外部，自上而下匹配' }}</span><span class="sp"></span>
+            <span class="sp"></span>
             <span class="policy">默认策略 <span class="act" :class="pol(dir === 'inbound' ? s.inPolicy : s.outPolicy)[0]"><Icon :name="pol(dir === 'inbound' ? s.inPolicy : s.outPolicy)[2]" size="xs" />{{ pol(dir === 'inbound' ? s.inPolicy : s.outPolicy)[1] }}</span></span></div>
           <table v-if="s[dir].length" class="rtab fixed"><colgroup><col style="width:40px"><col style="width:84px"><col style="width:120px"><col><col style="width:90px"><col style="width:150px"><col style="width:180px"></colgroup>
             <thead><tr><th>#</th><th>协议</th><th>端口</th><th>{{ dir === 'inbound' ? '来源' : '目标' }}</th><th>动作</th><th>规则名称</th><th>说明</th></tr></thead>

@@ -147,7 +147,7 @@ export default {
     }
     function emptyCopy() {
       if (keywordLower.value || accountFilter.value !== 'all' || stateFilter.value !== 'all') return '换个关键词或筛选条件试试。';
-      return activeType.value === 'ssh' ? '上传 OpenSSH 公钥后，创建主机时就能直接选择并注入，不需要重复粘贴。' : '上传完整证书链和私钥，验证通过后即可在创建负载均衡的 HTTPS 监听中复用。';
+      return '';
     }
 
     async function refresh(quiet = true) {
@@ -270,8 +270,8 @@ export default {
   template: `
 <div class="boot-view cred-view">
   <div class="pagehead cv-head">
-    <div class="htitle"><div class="eyebrow"><i></i>SECURITY<span class="sl">/</span><span class="cn">凭据</span><span class="sl">/</span><span>CREDENTIAL CENTER</span></div><h1>凭据中心</h1><p>集中管理 SSH 公钥与 HTTPS 证书。创建云主机或负载均衡时直接引用，不再重复上传。</p></div>
-    <div class="headacts"><span class="cv-secure"><Icon name="lock" size="xs" />私钥 AES-256-GCM 加密 · 不可导出</span><button class="btn primary cv-uploadbtn" @click="openUpload"><Icon name="plus" size="xs" />{{ activeType === 'ssh' ? '上传 SSH 密钥' : '上传 HTTPS 证书' }}</button></div>
+    <div class="htitle"><div class="eyebrow"><i></i>SECURITY<span class="sl">/</span><span class="cn">凭据</span><span class="sl">/</span><span>CREDENTIAL CENTER</span></div><h1>凭据中心</h1></div>
+    <div class="headacts"><button class="btn primary cv-uploadbtn" @click="openUpload"><Icon name="plus" size="xs" />{{ activeType === 'ssh' ? '上传 SSH 密钥' : '上传 HTTPS 证书' }}</button></div>
   </div>
 
   <div class="kpis cv-kpis">
@@ -291,7 +291,7 @@ export default {
 
   <div class="cv-tablepanel">
     <template v-if="activeType === 'tls' && (stats.tls.expiring > 0 || stats.tls.expired > 0)">
-      <div class="cv-notice"><span class="bell"><Icon name="alert" size="xs" /></span><span><b>{{ stats.tls.expiring ? stats.tls.expiring + ' 张证书将在 30 天内到期' : '有证书已经过期' }}</b><template v-if="stats.tls.expiring"> · 即将到期的证书仍可用于新建，但会带出橙色提醒。</template><template v-if="stats.tls.expired"> · 已过期证书不会出现在创建页，但仍保留在凭据中心。</template></span><button class="link" type="button" @click="stateFilter = stats.tls.expiring ? 'expiring' : 'expired'">查看并替换 <Icon name="arrowr" size="xs" /></button></div>
+      <div class="cv-notice"><span class="bell"><Icon name="alert" size="xs" /></span><span><b>{{ stats.tls.expiring ? stats.tls.expiring + ' 张证书将在 30 天内到期' : '有证书已经过期' }}</b></span><button class="link" type="button" @click="stateFilter = stats.tls.expiring ? 'expiring' : 'expired'">查看并替换 <Icon name="arrowr" size="xs" /></button></div>
     </template>
     <div v-if="selectedIds.size" class="cv-bulkbar"><b>已选 {{ selectedIds.size }} 项</b><button type="button" @click="bulkStatus('disabled')">停用</button><button type="button" @click="bulkStatus('active')">重新启用</button><button type="button" class="danger" @click="requestDelete(activeType, [...selectedIds])">删除</button><span class="sp"></span><button type="button" class="cancel" @click="selectedIds.clear()">取消选择</button></div>
 
@@ -313,7 +313,7 @@ export default {
             <div class="rowacts"><button type="button" class="ic-btn" title="复制公钥" @click="copyText(k.publicKey)"><Icon name="copy" size="xs" /></button><button type="button" class="ic-btn" title="更多操作" @click.stop="openMenu($event, k)"><span class="cv-more">•••</span></button></div>
           </div>
         </template>
-        <div v-else class="cv-empty"><span class="cei"><Icon :name="keyword || accountFilter !== 'all' || stateFilter !== 'all' ? 'search' : 'key'" size="l" /></span><h3>{{ emptyTitle() }}</h3><p>{{ emptyCopy() }}</p><button v-if="!(keyword || accountFilter !== 'all' || stateFilter !== 'all')" class="btn primary" @click="openUpload"><Icon name="plus" size="xs" />上传 SSH 密钥</button></div>
+        <div v-else class="cv-empty"><span class="cei"><Icon :name="keyword || accountFilter !== 'all' || stateFilter !== 'all' ? 'search' : 'key'" size="l" /></span><h3>{{ emptyTitle() }}</h3><p v-if="emptyCopy()">{{ emptyCopy() }}</p><button v-if="!(keyword || accountFilter !== 'all' || stateFilter !== 'all')" class="btn primary" @click="openUpload"><Icon name="plus" size="xs" />上传 SSH 密钥</button></div>
       </template>
       <!-- HTTPS table -->
       <template v-else>
@@ -330,18 +330,11 @@ export default {
             <div class="rowacts"><button type="button" class="minilink ghost" @click="openDetail(c)">详情 <Icon name="arrowr" size="xs" /></button></div>
           </div>
         </template>
-        <div v-else class="cv-empty"><span class="cei"><Icon :name="keyword || accountFilter !== 'all' || stateFilter !== 'all' ? 'search' : 'cert'" size="l" /></span><h3>{{ emptyTitle() }}</h3><p>{{ emptyCopy() }}</p><button v-if="!(keyword || accountFilter !== 'all' || stateFilter !== 'all')" class="btn primary" @click="openUpload"><Icon name="plus" size="xs" />上传 HTTPS 证书</button></div>
+        <div v-else class="cv-empty"><span class="cei"><Icon :name="keyword || accountFilter !== 'all' || stateFilter !== 'all' ? 'search' : 'cert'" size="l" /></span><h3>{{ emptyTitle() }}</h3><p v-if="emptyCopy()">{{ emptyCopy() }}</p><button v-if="!(keyword || accountFilter !== 'all' || stateFilter !== 'all')" class="btn primary" @click="openUpload"><Icon name="plus" size="xs" />上传 HTTPS 证书</button></div>
       </template>
     </template>
-    <div class="tfoot"><span v-if="activeType === 'ssh'">共 {{ stats.ssh.total }} 把公钥 · {{ stats.ssh.active }} 把可用于新建 · {{ stats.ssh.disabled }} 把已停用<span class="dot"></span>勾选后可批量停用或删除</span><span v-else>共 {{ stats.tls.total }} 张证书 · {{ stats.tls.valid }} 张有效 · {{ stats.tls.expiring }} 张即将到期 · {{ stats.tls.expired }} 张已过期<span class="dot"></span>过期与停用证书不会出现在创建页</span><span class="mono">LUMEN · CREDENTIALS / {{ payload.serverTime ? whenShort(payload.serverTime) : '—' }}</span></div>
+    <div class="tfoot"><span v-if="activeType === 'ssh'">共 {{ stats.ssh.total }} 把公钥 · {{ stats.ssh.active }} 把可用于新建 · {{ stats.ssh.disabled }} 把已停用</span><span v-else>共 {{ stats.tls.total }} 张证书 · {{ stats.tls.valid }} 张有效 · {{ stats.tls.expiring }} 张即将到期 · {{ stats.tls.expired }} 张已过期</span><span class="mono">LUMEN · CREDENTIALS / {{ payload.serverTime ? whenShort(payload.serverTime) : '—' }}</span></div>
   </div>
-
-  <div class="cv-info-strip">
-    <div class="cv-info-card"><span class="ic"><Icon :name="activeType === 'ssh' ? 'shield' : 'clock'" size="s" /></span><div v-if="activeType === 'ssh'"><b>删除有守卫，停用不伤存量</b><p>仍被主机、开机任务或模板引用的公钥不能直接删除；停用只影响之后的新建，不会回收已注入的公钥。</p></div><div v-else><b>有效期自动计算，续期不靠记忆</b><p>剩余不足 30 天标记为“即将到期”，过期后退出可选列表；平台不会自动续期，也不会自动删除证书。</p></div></div>
-    <div class="cv-info-card"><span class="ic"><Icon :name="activeType === 'ssh' ? 'layers' : 'lock'" size="s" /></span><div v-if="activeType === 'ssh'"><b>选择即注入，不需要二次上传</b><p>创建主机时选择 1–N 把公钥写入 authorized_keys；刚上传的密钥会即时出现在可选列表。</p></div><div v-else><b>私钥只进不出</b><p>上传后用 AES-256-GCM 加密保存，仅在创建负载均衡时由服务端解密；界面不回显，也不提供下载或导出。</p></div></div>
-  </div>
-
-  <div class="footnote cv-foot"><span>凭据保存在本机数据目录；SSH 仅保存公钥，HTTPS 私钥加密存储；所有创建操作都会再次校验权限与引用关系。</span><span class="mono">LUMEN · CREDENTIAL CENTER / LOCAL VAULT</span></div>
 
   <!-- SSH more menu -->
   <div v-if="menu" class="cv-menu" :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @mousedown.stop>

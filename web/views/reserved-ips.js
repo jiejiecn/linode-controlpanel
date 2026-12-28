@@ -65,7 +65,7 @@ export default {
   </Teleport>
 
   <div class="kpis rsv-kpis">
-    <Kpi icon="globe" label="Reserved IP" :value="kpiReady ? stats.count : '—'" :small="kpiReady ? (stats.count ? stats.accounts + ' 个账号 · ' + stats.regions + ' 个地域 · 全部为公网 IPv4' : '还没有保留地址') : kpiPendingText" small-tone="d" :grad="GRADS.blue" :parts="accountParts" />
+    <Kpi icon="globe" label="Reserved IP" :value="kpiReady ? stats.count : '—'" :small="kpiReady ? (stats.count ? stats.accounts + ' 个账号 · ' + stats.regions + ' 个地域' : '还没有保留地址') : kpiPendingText" small-tone="d" :grad="GRADS.blue" :parts="accountParts" />
     <Kpi icon="link" label="已绑定" :value="kpiReady ? stats.bound : '—'" :small="kpiReady ? boundSmall : kpiPendingText" small-tone="d" :grad="GRADS.green" :parts="boundParts" />
     <Kpi icon="plus" label="待分配" :value="kpiReady ? stats.unbound : '—'" :small="kpiReady ? unboundSmall : kpiPendingText" :small-tone="stats.unbound ? 'o' : 'd'" :grad="stats.unbound ? GRADS.amber : GRADS.gray" :parts="unboundParts" />
     <Kpi icon="dollar" label="预计月费" :value="kpiReady ? (totalMonthly == null ? '—' : '≈ $' + totalMonthly.toFixed(2)) : '—'" :small="feeSmall" small-tone="d" :grad="GRADS.cyan" :parts="feeParts" />
@@ -178,8 +178,7 @@ export default {
     </template>
   </GroupList>
 
-  <div v-if="kpiReady && items.length" class="rsv-note"><Icon name="info" size="xs" /><span>{{ footerNote }}</span></div>
-</template>
+  </template>
 
 <template v-else>
   <div v-if="!d && listLoading" class="grp rsv-skel"><div v-for="i in 5" :key="i" class="skel" :style="{ width: (92 - i * 11) + '%', margin: '14px 0' }"></div></div>
@@ -252,14 +251,13 @@ export default {
               </template>
             </div>
           </div>
-          <div class="rsv-secnote"><Icon name="info" size="xs" /><span>{{ bindNote }}</span></div>
         </div>
 
         <div class="panel rsv-card">
           <div class="rsv-card-hd">
             <div class="rsv-card-hdmain">
               <div class="rsv-card-title"><Icon name="globe" size="s" />反向 DNS（RDNS）</div>
-              <div class="rsv-card-desc">给公网 IPv4 配置 PTR 记录；与标签分开保存，互不影响。</div>
+
             </div>
             <Pill :tone="rdnsEditable ? 'ok' : 'off'">{{ rdnsEditable ? '可编辑' : '只读' }}</Pill>
           </div>
@@ -282,7 +280,7 @@ export default {
           <div class="rsv-card-hd">
             <div class="rsv-card-hdmain">
               <div class="rsv-card-title"><Icon name="tag" size="s" />标签</div>
-              <div class="rsv-card-desc">用标签标记用途、环境或负责人；标签不参与路由，只用于检索和列表分组。</div>
+
             </div>
             <button type="button" class="btn sm rsv-savebtn" :disabled="!tagsEditable || !tagsDirty || tagsSaving" :title="tagsEditable ? (tagsDirty ? '保存标签（整组替换）' : '没有未保存的修改') : WRITE_DENY" @click="saveTags"><span v-if="tagsSaving" class="spin-ring"></span><Icon v-else name="check" size="xs" />{{ tagsSaving ? '保存中…' : '保存标签' }}</button>
           </div>
@@ -300,7 +298,7 @@ export default {
           <div class="rsv-card-hd">
             <div class="rsv-card-hdmain">
               <div class="rsv-card-title"><Icon name="layers" size="s" />生命周期</div>
-              <div class="rsv-card-desc">地址归账号所有，不跟随 Linode 的创建或删除而自动消失。</div>
+
             </div>
             <span class="chip">{{ lifeStatusText }}</span>
           </div>
@@ -311,7 +309,6 @@ export default {
               <p>{{ s.desc }}</p>
             </li>
           </ol>
-          <div class="rsv-life-note"><Icon name="info" size="xs" /><span>{{ lifeNote }}</span></div>
         </div>
       </div>
 
@@ -337,7 +334,7 @@ export default {
           <div class="rsv-billline"><span>估算月费（730h）</span><b>{{ priceMonthlyText }}</b></div>
           <div class="rsv-billline"><span>已绑定是否影响计费</span><b>否，始终计费</b></div>
           <div class="rsv-billline"><span>释放后</span><b>立即停止计费</b></div>
-          <div class="rsv-billnote">按 730 小时估算，最终以 Linode 账单为准。</div>
+
           <div v-if="options.error || options.pricingError" class="rsv-pricewarn"><Icon name="alert" size="xs" /><span>{{ options.error || options.pricingError }}</span><button type="button" class="btn link" :disabled="options.loading" @click="loadOptions(true)">重试</button></div>
         </div>
 
@@ -368,7 +365,7 @@ export default {
       <div v-else-if="!options.loaded" class="rsv-optload"><span class="spin-ring"></span>正在读取账号、区域与定价…</div>
 
       <div class="rsv-ressec">
-        <div class="rsv-ressec-hd"><span class="rsv-stepno">01</span><h3>归属账号</h3><span class="rsv-sidehint">地址与账号绑定，不可转移</span></div>
+        <div class="rsv-ressec-hd"><span class="rsv-stepno">01</span><h3>归属账号</h3></div>
         <div class="rsv-acctgrid" role="radiogroup" aria-label="归属账号">
           <button v-for="a in reserveAccounts" :key="a.id" type="button" class="rsv-acct" :class="{ on: reserve.accountId === a.id, ro: !a.canWrite }" :disabled="reserve.submitting || !a.canWrite" role="radio" :aria-checked="reserve.accountId === a.id ? 'true' : 'false'" @click="pickReserveAccount(a)">
             <span class="rsv-acct-av" :style="{ background: accountColor(a.id) }">{{ initial(a.name) }}</span>
@@ -385,7 +382,7 @@ export default {
       </div>
 
       <div class="rsv-ressec">
-        <div class="rsv-ressec-hd"><span class="rsv-stepno">02</span><h3>保留区域</h3><span class="rsv-sidehint">创建后不可更改 · 只能绑定同区域资源</span></div>
+        <div class="rsv-ressec-hd"><span class="rsv-stepno">02</span><h3>保留区域</h3><span class="rsv-sidehint">创建后不可更改</span></div>
         <RegionPicker v-if="optionRegions.length" :model-value="reserve.region" :regions="optionRegions" badge="可保留" hint="区域创建后不可更改，只能绑定同区域资源；地址从所选地域的公网池分配。" @update:model-value="pickReserveRegion" />
         <div v-else-if="!options.error && options.loading" class="rsv-optload"><span class="spin-ring"></span>正在读取可用区域…</div>
         <div v-else-if="!options.error" class="rsv-hint warn">当前没有可保留的地域，请稍后重试。</div>
@@ -393,13 +390,13 @@ export default {
       </div>
 
       <div class="rsv-ressec">
-        <div class="rsv-ressec-hd"><span class="rsv-stepno">03</span><h3>标签</h3><span class="rsv-sidehint">可选 · 仅用于检索与分组</span></div>
+        <div class="rsv-ressec-hd"><span class="rsv-stepno">03</span><h3>标签</h3></div>
         <div class="rsv-tagbox" :class="{ err: !!reserve.tagError }">
           <span v-for="(t, i) in reserve.tags" :key="t" class="chip b rsv-tag">{{ t }}<button type="button" class="rsv-tagx" :aria-label="'移除标签 ' + t" :disabled="reserve.submitting" @click="removeReserveTag(i)"><Icon name="x" size="xs" /></button></span>
           <input v-if="reserve.tags.length < tagsMax" v-model="reserve.tagInput" class="rsv-taginput" placeholder="+ 添加标签" aria-label="添加标签" :disabled="reserve.submitting" @keydown.enter.prevent="commitReserveTag" @blur="commitReserveTag" @input="reserve.tagError = ''" />
         </div>
         <div v-if="reserve.tagError" class="rsv-errline"><Icon name="alert" size="xs" />{{ reserve.tagError }}</div>
-        <div v-else class="rsv-hint">Reserved IP 没有名称 / 描述字段；用标签整理地址，便于在列表中检索与分组。按 Enter 或逗号添加，最多 {{ tagsMax }} 个；仅支持字母、数字、_ . : -。</div>
+        <div v-else class="rsv-hint">按 Enter 或逗号添加，最多 {{ tagsMax }} 个；仅支持字母、数字、_ . : -。</div>
         <div v-if="tagSuggestions.length" class="rsv-tagsuggest"><span>已有标签</span><button v-for="t in tagSuggestions" :key="t" type="button" class="rsv-suggest" :disabled="reserve.submitting || reserve.tags.includes(t)" @click="addReserveTag(t)">{{ t }}</button></div>
       </div>
     </div>
@@ -415,12 +412,11 @@ export default {
       </div>
       <div class="rsv-price">
         <div class="rsv-pricemain"><b>{{ reserveMonthly != null ? '≈ $' + reserveMonthly.toFixed(2) : '—' }}</b><span>/ 个 / 月（估算）</span></div>
-        <small v-if="reserveMonthly != null">按 {{ fmtRate(reserveHourly) }}/小时 × 730h 估算；未绑定同样计费，释放后立即停止。</small>
-        <small v-else>定价暂不可用，最终以 Linode 账单为准。</small>
+        <small v-if="reserveMonthly != null">未绑定同样计费，释放后立即停止。</small>
+        <small v-else>定价暂不可用</small>
       </div>
       <div v-if="options.pricingError" class="rsv-alertline orange"><Icon name="alert" size="xs" /><span>定价读取失败：{{ options.pricingError }} <button type="button" class="btn link" :disabled="options.loading" @click="loadOptions(true)">重试</button></span></div>
       <div class="rsv-alertline"><Icon name="alert" size="xs" /><span><b>区域创建后不可更改。</b>删除绑定资源不会释放地址；只有「释放」会停止保留（已绑定时转为临时 IP）。</span></div>
-      <div class="rsv-alertline green"><Icon name="check" size="xs" /><span>保留成功后可在列表与详情立即分配；无需等待资源创建或重启。</span></div>
     </aside>
   </div>
 
@@ -462,7 +458,7 @@ export default {
             </span>
           </button>
         </div>
-        <div class="rsv-hint">转换接口只接受 reserved 状态：地址、区域、绑定关系与 RDNS 均保持不变；转换成功后可在详情添加标签。已有 Reserved IP 不会出现在此列表；只读账号的地址不可转换。</div>
+
       </template>
     </div>
 
@@ -478,7 +474,7 @@ export default {
       <div class="rsv-price">
         <div class="rsv-pricemain"><b>{{ convMonthly != null ? '≈ $' + convMonthly.toFixed(2) : '—' }}</b><span>/ 个 / 月（估算）</span></div>
         <small v-if="convMonthly != null">按 {{ fmtRate(convHourly) }}/小时 × 730h 估算；转换后立即开始计费。</small>
-        <small v-else>定价暂不可用，最终以 Linode 账单为准。</small>
+        <small v-else>定价暂不可用</small>
       </div>
       <div class="rsv-alertline"><Icon name="alert" size="xs" /><span>转换后<b>立即开始按小时计费</b>；地址仍附加在原资源上，不会重启资源；绑定关系不变。</span></div>
       <div class="rsv-alertline blue"><Icon name="info" size="xs" /><span>转换没有标签字段；成功后可在详情中为地址添加标签。只支持公网 IPv4；私有 IP 不会出现在可选列表。</span></div>
@@ -800,16 +796,14 @@ export default {
       const s = stats.value;
       if (!s.count) return '暂无待分配地址';
       if (!s.unbound) return '所有地址都已绑定';
-      return '未绑定也计费' + (s.unboundRo ? ' · 其中 ' + s.unboundRo + ' 个来自只读账号' : '');
+      return '未绑定也计费';
     });
     const rates = computed(() => [...new Set(items.value.map(ip => priceOf(ip.region).hourly).filter(v => v != null))]);
     const feeSmall = computed(() => {
       if (listLoadFailed.value) return '加载失败';
       if (!kpiReady.value) return '正在读取…';
-      if (!items.value.length) return '估算 · 暂无地址';
-      if (totalMonthly.value == null) return options.loaded ? '估算 · 定价暂不可用' : '估算 · 正在读取定价';
-      if (rates.value.length === 1) return '估算 · ' + items.value.length + ' × ' + fmtRate(rates.value[0]) + '/小时 × 730h';
-      return '估算 · 按区域单价 × 730h';
+      if (totalMonthly.value == null) return '估算';
+      return '估算';
     });
     const footerNote = computed(() => {
       const n = items.value.length;

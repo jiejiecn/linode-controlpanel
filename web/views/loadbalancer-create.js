@@ -148,7 +148,7 @@ export default {
   <div class="boot-view lbcreate">
     <div class="pagehead lbhead">
       <button type="button" class="lb-back" title="返回负载均衡" @click="close"><Icon name="back" size="s" /></button>
-      <div class="htitle"><div class="eyebrow"><i></i>NETWORK<span class="sl">/</span><span class="cn">负载均衡</span><span class="sl">/</span><span>CREATE NODEBALANCER</span></div><h1>创建负载均衡</h1><p>配置监听规则与后端节点；HTTPS 证书直接引用平台凭据中心，不再临时上传。</p></div>
+      <div class="htitle"><div class="eyebrow"><i></i>NETWORK<span class="sl">/</span><span class="cn">负载均衡</span><span class="sl">/</span><span>CREATE NODEBALANCER</span></div><h1>创建负载均衡</h1></div>
       <div class="headacts"><span class="ver gray"><i></i>HTTPS 终止 · NodeBalancer</span></div>
     </div>
 
@@ -156,7 +156,7 @@ export default {
     <div class="lbgrid">
       <div class="lbflow">
         <section class="lbsec">
-          <div class="lbsec-head"><span class="stepno">01</span><h2>基础信息</h2><span class="desc">名称、账号、区域与类型；创建后可调整名称与连接限速</span></div>
+          <div class="lbsec-head"><span class="stepno">01</span><h2>基础信息</h2></div>
           <div class="basicros">
             <div class="lb-field"><label>负载均衡名称</label><div class="lb-input"><input v-model.trim="form.label" maxlength="64" spellcheck="false" placeholder="例如 lb-checkout-prod" /></div></div>
             <div class="lb-field"><label>账号</label><div class="lb-input selectwrap"><span class="acctdot" :style="{ background: accountColor(form.accountId) }"></span><select v-model="form.accountId" aria-label="账号" :disabled="submitting" @change="onAccountChange"><option v-for="a in store.accounts" :key="a.id" :value="a.id">{{ a.name }}</option></select><Icon name="chev" size="xs" /></div></div>
@@ -167,21 +167,21 @@ export default {
         </section>
 
         <section class="lbsec">
-          <div class="lbsec-head"><span class="stepno">02</span><h2>转发规则与后端节点</h2><span class="desc">选择同账号、同地域且带私网 IPv4 的主机</span><span class="sp"></span><label class="lb-mini"><span>HTTPS 后端端口</span><input type="number" min="1" max="65535" v-model.number="form.backendPort" /></label><label class="lb-mini"><span>健康检查路径</span><input v-model.trim="form.healthPath" maxlength="120" spellcheck="false" /></label></div>
+          <div class="lbsec-head"><span class="stepno">02</span><h2>转发规则与后端节点</h2><span class="sp"></span><label class="lb-mini"><span>HTTPS 后端端口</span><input type="number" min="1" max="65535" v-model.number="form.backendPort" /></label><label class="lb-mini"><span>健康检查路径</span><input v-model.trim="form.healthPath" maxlength="120" spellcheck="false" /></label></div>
           <div class="lb-nodes" v-if="optionsLoading"><span class="dim">正在读取账号内的云主机…</span></div>
           <div class="lb-nodes" v-else-if="!regionInstances.length"><span class="dim">这个区域还没有云主机；请先创建带私网 IP 的主机，或更换区域。</span></div>
           <div class="lb-nodes" v-else><button v-for="i in regionInstances" :key="i.id" type="button" class="lb-node" :class="{ on: form.nodes.includes(String(i.id)), dis: !i.privateIPv4 }" :disabled="!i.privateIPv4" :title="i.privateIPv4 ? '点击选择 / 取消后端节点' : '这台主机没有私网 IPv4，不能作为 NodeBalancer 后端'" @click="toggleNode(i)"><span class="ndot"></span><b>{{ i.label }}</b><small>{{ i.privateIPv4 || '无私网 IP' }}</small><em v-if="i.status !== 'running'">{{ i.status }}</em></button></div>
           <div class="lbrules">
             <div class="lbrule"><span class="lbpill https">HTTPS</span><b class="port">443</b><span class="fa"><Icon name="arrowr" size="xs" /></span><div class="lbdest"><template v-if="selectedNodes.length"><span v-for="n in selectedNodes" :key="n.id" class="lbnodechip"><i></i>{{ n.label }}:{{ form.backendPort }}</span></template><span v-else class="dim">尚未选择后端节点</span></div><div class="lbpolicy"><b>轮询 · {{ selectedNodes.length }} 个后端节点</b><small>健康检查 GET {{ form.healthPath }} · TLS 在负载均衡终止</small></div></div>
-            <div class="lbrule" v-if="form.httpEnabled"><span class="lbpill http">HTTP</span><b class="port">80</b><span class="fa"><Icon name="arrowr" size="xs" /></span><div class="lbdest"><span class="lbredirect"><em>转发</em>到后端 :80（HTTP→HTTPS 请在后端应用处理）</span></div><div class="lbpolicy"><b>HTTP 转发</b><small>不提供自动 301；避免在 LB 层误标为重定向</small></div></div>
+            <div class="lbrule" v-if="form.httpEnabled"><span class="lbpill http">HTTP</span><b class="port">80</b><span class="fa"><Icon name="arrowr" size="xs" /></span><div class="lbdest"><span class="lbredirect">转发到后端 :80</span></div><div class="lbpolicy"><b>HTTP 转发</b></div></div>
           </div>
-          <label class="lb-httptoggle"><input type="checkbox" v-model="form.httpEnabled" /><span>同时创建 HTTP 80 转发监听</span><small>Linode NodeBalancer 不提供自动 HTTP→HTTPS 重定向，需要由后端应用返回 301。</small></label>
+          <label class="lb-httptoggle"><input type="checkbox" v-model="form.httpEnabled" /><span>同时创建 HTTP 80 转发监听</span><small>不自动跳转 HTTPS</small></label>
         </section>
 
         <section class="lbsec lbcertsec">
-          <div class="lbsec-head"><span class="stepno">03</span><h2>HTTPS 终止</h2><span class="desc">从凭据中心选择已通过验证的证书，不在此处粘贴私钥</span><span class="sp"></span><button type="button" class="rightlink" @click="goCredentials">管理证书 <Icon name="arrowr" size="xs" /></button></div>
-          <div class="lbsourcebar"><span class="srctab on">使用平台证书 <i>{{ certs.length }}</i></span><span class="hint">仅显示适用于「{{ accountName }}」且未过期的证书</span></div>
-          <div v-if="certsLoading" class="lbcertgrid"><div v-for="i in 2" :key="i" class="lbcert skelcert"><div class="skel" style="width:72%"></div><div class="skel" style="width:48%;margin-top:10px"></div><div class="skel" style="width:90%;margin-top:16px"></div></div><div class="lbcert upload"><span class="upico"><Icon name="upload" size="s" /></span><b>上传新证书</b><small>还没有合适的证书？直接上传并验证</small><span class="uplink">打开凭据上传 →</span></div></div>
+          <div class="lbsec-head"><span class="stepno">03</span><h2>HTTPS 终止</h2><span class="sp"></span><button type="button" class="rightlink" @click="goCredentials">管理证书 <Icon name="arrowr" size="xs" /></button></div>
+          <div class="lbsourcebar"><span class="srctab on">使用平台证书 <i>{{ certs.length }}</i></span></div>
+          <div v-if="certsLoading" class="lbcertgrid"><div v-for="i in 2" :key="i" class="lbcert skelcert"><div class="skel" style="width:72%"></div><div class="skel" style="width:48%;margin-top:10px"></div><div class="skel" style="width:90%;margin-top:16px"></div></div><div class="lbcert upload"><span class="upico"><Icon name="upload" size="s" /></span><b>上传新证书</b><span class="uplink">打开凭据上传 →</span></div></div>
           <div v-else class="lbcertgrid">
             <div v-for="c in certsUsable" :key="c.id" class="lbcert" :class="{ on: form.certificateId === c.id }" role="button" tabindex="0" @click="selectCert(c)" @keydown.enter.prevent="selectCert(c)">
               <div class="lctop"><span class="cmark"><Icon name="cert" size="s" /></span><div class="lcname"><b>{{ c.name }}</b><small>{{ c.issuer }} · {{ c.keyType }}</small></div><span v-if="form.certificateId === c.id" class="seldot"><Icon name="check" size="xs" /></span></div>
@@ -189,13 +189,10 @@ export default {
               <div class="lcrows"><div class="lcrow"><span>适用账号</span><b>{{ certAccounts(c) }}</b></div><div class="lcrow"><span>当前引用</span><b>{{ c.usage?.refs?.length ? c.usage.refs.length + ' 个 LB 引用' : '尚未被引用' }}</b></div></div>
               <div class="lcbottom"><span class="pill" :class="c.state === 'expiring' ? 'warn' : 'ok'"><i></i>{{ c.state === 'expiring' ? '即将到期' : '有效' }} · {{ certDays(c) }}</span><span class="ctag">{{ form.certificateId === c.id ? '已选' : '可选' }}</span></div>
             </div>
-            <div class="lbcert upload" role="button" tabindex="0" @click="openUploadCert" @keydown.enter.prevent="openUploadCert"><span class="upico"><Icon name="upload" size="s" /></span><b>上传新证书</b><small>自动解析域名、签发机构与有效期</small><span class="uplink">打开凭据上传 →</span></div>
+            <div class="lbcert upload" role="button" tabindex="0" @click="openUploadCert" @keydown.enter.prevent="openUploadCert"><span class="upico"><Icon name="upload" size="s" /></span><b>上传新证书</b><span class="uplink">打开凭据上传 →</span></div>
           </div>
           <div class="certsummary" v-if="selectedCert"><span class="csic"><Icon name="shield" size="s" /></span><div class="cscopy"><b>已选：{{ selectedCert.name }}</b><small>{{ selectedCert.primaryDomain }}{{ selectedCert.sans?.length > 1 ? ' 等 ' + selectedCert.sans.length + ' 个名称' : '' }} · 私钥与证书配对已验证</small></div><button type="button" class="cslink" @click="openDetailCert">查看详情 <Icon name="arrowr" size="xs" /></button></div>
           <div class="certsummary empty" v-else><span class="csic"><Icon name="cert" size="s" /></span><div class="cscopy"><b>尚未选择 HTTPS 证书</b><small>选择一张可用证书，或上传新证书后再创建。</small></div></div>
-          <div class="tlssetrow"><div class="tlsset"><span class="tic"><Icon name="lock" size="s" /></span><div class="tcopy"><b>TLS 推荐加密套件</b><small>cipher_suite = recommended，使用平台推荐的安全套件</small></div><span class="tval">recommended</span></div><div class="tlsset"><span class="tic"><Icon name="shield" size="s" /></span><div class="tcopy"><b>每个 HTTPS 监听 1 张证书</b><small>Linode NodeBalancer 不支持 SNI 多证书；多域名请使用一张 SAN 证书</small></div><span class="tval">不支持 SNI</span></div></div>
-          <div class="certnote"><span class="cnic"><Icon name="shield" size="s" /></span><div><b>仅用于本次创建的 {{ form.label || '负载均衡' }}</b><small>不会把证书推送到其他负载均衡；后续替换凭据后，也不会自动切换已运行的监听。</small></div></div>
-          <div class="certfoot"><Icon name="info" size="xs" />以下情况会自动阻止创建：证书已过期或停用、私钥无法解密，或证书不适用于当前账号。</div>
         </section>
       </div>
 
@@ -209,15 +206,12 @@ export default {
           <div class="lbcflow"><span class="lbpill">HTTPS 443</span><span class="fa"><Icon name="arrowr" size="xs" /></span><span class="dest"><b>{{ selectedNodes.length }} 个后端节点</b> :{{ form.backendPort }} · 轮询</span></div>
           <div class="lbcflow" v-if="form.httpEnabled"><span class="lbpill http">HTTP 80</span><span class="fa"><Icon name="arrowr" size="xs" /></span><span class="dest">转发到后端 :80</span><span class="smalltag">后端处理重定向</span></div>
         </div>
-        <div class="lbc-certbox"><div class="cbhead"><span class="cbic"><Icon name="cert" size="s" /></span><div><b>{{ selectedCert?.name || '尚未选择证书' }}</b><small v-if="selectedCert">{{ selectedCert.issuer }} · {{ selectedCert.primaryDomain }}</small><small v-else>请选择可用证书或上传新证书</small></div><span class="exp" v-if="selectedCert">{{ certDays(selectedCert) }}</span></div><div class="cbchecks" v-if="selectedCert"><span><i>✓</i>证书有效</span><span><i>✓</i>私钥配对</span><span><i>✓</i>证书链完整</span><span style="margin-left:auto;color:#719180">recommended</span></div></div>
+        <div class="lbc-certbox"><div class="cbhead"><span class="cbic"><Icon name="cert" size="s" /></span><div><b>{{ selectedCert?.name || '尚未选择证书' }}</b><small v-if="selectedCert">{{ selectedCert.issuer }} · {{ selectedCert.primaryDomain }}</small><small v-else>请选择可用证书或上传新证书</small></div><span class="exp" v-if="selectedCert">{{ certDays(selectedCert) }}</span></div><div class="cbchecks" v-if="selectedCert"><span><i>✓</i>证书有效</span><span><i>✓</i>私钥配对</span><span><i>✓</i>证书链完整</span></div></div>
         <div class="lbc-checks"><div v-for="c in checks" :key="c.id" class="lbcheck" :class="{ bad: c.state === 'fail' }"><b>{{ c.state === 'ok' ? '✓' : c.state === 'info' ? 'i' : '!' }} {{ c.label }}</b><small>{{ c.detail }}</small></div></div>
-        <div class="lbc-auto"><div class="at">创建后自动完成<span>AUTOMATION</span></div><div class="alist"><div class="astep"><i>1</i><div><b>分配公网地址</b><small>自动完成</small></div></div><span class="aa">→</span><div class="astep"><i>2</i><div><b>配置监听与后端</b><small>{{ selectedNodes.length }} 个节点</small></div></div><span class="aa">→</span><div class="astep"><i>3</i><div><b>部署证书与规则</b><small>HTTPS 443</small></div></div><span class="aa">→</span><div class="astep final"><i>✓</i><div><b>就绪</b><small>可接管流量</small></div></div></div></div>
-        <div class="lbc-privacy"><span class="lpic"><Icon name="shield" size="s" /></span><div><b>证书只用于本次创建</b><small>私钥在服务端解密，不会出现在浏览器或操作日志中。</small></div></div>
         <div v-if="preflightErrors.length" class="lb-errors"><Icon name="alert" size="xs" /><div><span v-for="(e, i) in preflightErrors.slice(0, 4)" :key="i">{{ e }}</span></div></div>
-        <div class="lbc-costarea"><div class="lbc-cost"><div><small>估算费用 · {{ typeObj?.label }} NodeBalancer</small><b>{{ costValue }}<span v-if="form.type === 'common'">/ 月</span></b></div><div class="lbc-costside">按小时计费，可随时释放<br>{{ form.type === 'premium' ? '高级类型最终价格以 Linode 账单为准' : '最终以 Linode 实际账单为准' }}</div></div><button type="button" class="lbc-cta" :disabled="!canSubmit" @click="submit"><span v-if="submitting" class="spin-ring"></span><Icon v-else name="bolt" size="s" class="bolt" />{{ submitting ? '正在创建…' : '创建负载均衡' }}<Icon v-if="!submitting" name="arrowr" size="s" class="arrow" /></button><div class="lbc-foot">创建后自动分配公网地址；后端节点需与 LB 同账号同地域。</div></div>
+        <div class="lbc-costarea"><div class="lbc-cost"><div><small>估算费用 · {{ typeObj?.label }} NodeBalancer</small><b>{{ costValue }}<span v-if="form.type === 'common'">/ 月</span></b></div></div><button type="button" class="lbc-cta" :disabled="!canSubmit" @click="submit"><span v-if="submitting" class="spin-ring"></span><Icon v-else name="bolt" size="s" class="bolt" />{{ submitting ? '正在创建…' : '创建负载均衡' }}<Icon v-if="!submitting" name="arrowr" size="s" class="arrow" /></button></div>
       </aside>
     </div>
-    <div class="footnote lbcreate-foot"><span>HTTPS 在 NodeBalancer 终止；每个监听使用 1 张证书（不支持 SNI 多证书）。HTTP→HTTPS 跳转由后端应用配置，平台不会把未实现的能力写成自动 301。</span><span class="mono">LUMEN · CREATE NODEBALANCER</span></div>
   </div>
 </div>`,
 };

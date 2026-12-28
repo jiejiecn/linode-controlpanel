@@ -140,7 +140,7 @@ export default {
   template: `
 <div class="kpis k3">
   <Kpi icon="activity" label="本月出站流量" :value="fmtGB(tot.used)" :small="'配额 ' + fmtGB(tot.quota) + (tot.quota ? ' · ' + pctText(tot.used / tot.quota * 100) : '')" small-tone="d" :grad="GRADS.blue" />
-  <Kpi icon="gauge" label="月底预计" :value="tot.proj == null ? '—' : fmtGB(tot.proj)" :small="tot.proj == null ? '月初数据不足，第 3 天起估算' : '按本月日均估算'" small-tone="d" :grad="GRADS.cyan" />
+  <Kpi icon="gauge" label="月底预计" :value="tot.proj == null ? '—' : fmtGB(tot.proj)" :small="''" small-tone="d" :grad="GRADS.cyan" />
   <Kpi icon="dollar" :label="tot.projCost == null ? '已产生超额费用' : '预计超额费用'" :value="usd(tot.projCost ?? tot.cost)" :small="kpiCostSmall" :small-tone="(tot.projCost ?? tot.cost) > 0 ? 'r' : 'd'" :grad="GRADS.red" />
 </div>
 
@@ -228,7 +228,7 @@ export default {
   </div>
 
   <div class="panel">
-    <div class="ph"><Icon name="activity" size="s" />近 12 个月出站流量<span class="sub">红标为当月超额费用（$1 以上，悬停查看明细）</span><span class="sp"></span>
+    <div class="ph"><Icon name="activity" size="s" />近 12 个月出站流量<span class="sp"></span>
       <span v-if="hist.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-body);font-weight:400"><span class="spin-ring"></span>读取历史流量</span>
       <div class="legend2"><span v-for="s in chart.series" :key="s.id"><i :style="{ background: s.color }"></i>{{ s.name }}</span><span><i class="proj"></i>本月预计</span></div></div>
     <div v-if="hist.error" class="pb"><div class="alert r" style="margin:0"><Icon name="alert" size="s" /><span>历史流量加载失败：{{ hist.error }}</span><span class="sp"></span><a @click="loadHistory">重试</a></div></div>
@@ -236,7 +236,7 @@ export default {
     <template v-else>
       <div class="pb" style="padding:10px 16px 6px"><TransferChart :months="hist.data.months" :series="chart.series" :overage="chart.overage" :current="chart.current" :height="acc ? 230 : 240" /></div>
       <div v-if="hist.data.pending > 0" class="hnote" style="color:#8a6a2f"><Icon name="info" size="xs" /> 历史流量正在分批读取，剩余 {{ hist.data.pending }} 项，完成后会自动更新（已缓存 {{ Math.max(0, (hist.data.total || 0) - hist.data.pending) }} / {{ hist.data.total || 0 }}）</div>
-      <div class="hnote"><Icon name="info" size="xs" />历史月份按现有云主机的出站流量统计，不含已删除的主机；超额费用取自次月账单</div>
+
     </template>
   </div>
 </template>`,

@@ -92,7 +92,7 @@ export default {
       <div class="mdl-eyebrow"><i></i>CREATE <span>/</span> NAMESPACE</div>
       <div class="nsm-head">
         <span class="nsm-mark"><Icon name="layers" /></span>
-        <div class="nsm-copy"><h2>创建 Namespace</h2><p>在当前集群中创建命名空间，可用于隔离工作负载、配置和存储。</p></div>
+        <div class="nsm-copy"><h2>创建 Namespace</h2></div>
         <button type="button" class="nsm-close" title="关闭" aria-label="关闭创建 Namespace 弹窗" :disabled="submitting" @click="close"><Icon name="x" /></button>
       </div>
       <div class="nsm-field">
@@ -111,10 +111,10 @@ export default {
         </div>
         <div v-for="(problem, i) in labelProblems" :key="'e' + i" class="nsm-error">{{ problem }}</div>
       </div>
-      <div class="nsm-note"><Icon name="info" size="xs" /><span>创建成功后，Namespace 会立即出现在顶部命名空间选择器中。本版本只开放创建，不提供 Namespace 的编辑或删除。</span></div>
+        <div class="nsm-note"><Icon name="info" size="xs" /><span>本版本只开放创建，不提供 Namespace 的编辑或删除。</span></div>
       <div v-if="submitError" class="lk-error" role="alert">创建失败：{{ submitError }}</div>
       <div class="lk-foot">
-        <span class="nsm-footnote">集群级资源 · 需要 Kubernetes 创建权限</span>
+
         <button type="button" class="btn" :disabled="submitting" @click="close">取消</button>
         <button type="button" class="btn primary" :disabled="!canSubmit" @click="submit"><span v-if="submitting" class="lk-spin"></span><Icon v-else name="check" size="s" />{{ submitting ? '创建中…' : '创建 Namespace' }}</button>
       </div>

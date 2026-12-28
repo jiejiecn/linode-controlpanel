@@ -255,8 +255,8 @@ test('LKE UI omits developer API references while keeping product guidance and r
   assert.match(createSrc, /开启后无法关闭。若之后为已有集群开启，Linode 会逐台替换全部节点并清空节点本地存储/);
   assert.match(createSrc, /启用 ACL 是不可撤销的操作/);
   assert.match(lkeSrc, /节点本地存储（hostPath、local PV、emptyDir）会被清空/);
-  assert.match(createSrc, /创建成功后可查看集群详情、下载 kubeconfig 或使用 LKE Explorer/);
-  assert.match(createSrc, /控制平面与节点就绪通常需要 2–5 分钟/);
+  assert.match(createSrc, /kubeconfig 包含集群管理员凭据，下载需要/);
+  assert.match(createSrc, /异步创建 · 约 2–5 分钟/);
   assert.match(explorerSrc, /CPU \/ 内存为 requests 汇总，不是实时使用率/);
   assert.match(explorerSrc, /若回收策略为 Retain，PV 与底层 Linode 块存储仍可能保留并继续计费/);
   assert.match(serviceCreateSrc, /LoadBalancer 会由 Linode CCM 申请 NodeBalancer，可能产生独立费用/);

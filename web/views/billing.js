@@ -139,11 +139,11 @@ export default {
 <div class="kpis">
   <Kpi icon="dollar" label="近 12 个月合计" :value="usd0(sum.sum)" :small="months[0] + ' ~ ' + months[months.length - 1] + ' 账单'" small-tone="d" :grad="GRADS.amber"
     :parts="acc ? [] : okAccounts.map(a => ({ label: a.name, value: sum.accTotals[a.id] || 0, text: usd0(sum.accTotals[a.id] || 0), color: accountColor(a.id) }))" />
-  <Kpi icon="activity" label="月均费用" :value="usd0(sum.avg)" :small="sum.count ? (acc ? '最高 ' + usd0(sum.max) + ' · 最低 ' + usd0(sum.min) : '按 ' + sum.count + ' 期账单平均') : '暂无账单'" small-tone="d" :grad="GRADS.blue" />
+  <Kpi icon="activity" label="月均费用" :value="usd0(sum.avg)" :small="acc && sum.count ? '最高 ' + usd0(sum.max) + ' · 最低 ' + usd0(sum.min) : ''" small-tone="d" :grad="GRADS.blue" />
   <Kpi icon="calendar" :label="sum.last >= 0 ? '最近一期（' + monthLabel(months[sum.last]) + '账单）' : '最近一期'" :value="sum.last >= 0 ? usd0(sum.totals[sum.last]) : '-'"
     :small="lastChange == null ? '' : '环比 ' + fmtPct(lastChange)" :small-tone="lastChange == null ? 'd' : lastChange >= 0 ? 'r' : ''" :grad="GRADS.violet"
     :parts="acc || sum.last < 0 ? [] : okAccounts.map(a => ({ label: a.name, value: sum.byAccount[a.id][sum.last]?.total || 0, text: usd0(sum.byAccount[a.id][sum.last]?.total || 0), color: accountColor(a.id) }))" />
-  <Kpi icon="clock" label="本期未出账" :value="accruedTotal == null ? '-' : usd(accruedTotal)" :small="monthLabel(curMonth) + '用量 · ' + monthLabel(addMonths(curMonth, 1)) + ' 1 日出账'" small-tone="d" :grad="GRADS.green"
+  <Kpi icon="clock" label="本期未出账" :value="accruedTotal == null ? '-' : usd(accruedTotal)" :small="''" small-tone="d" :grad="GRADS.green"
     :parts="acc ? [] : okAccounts.filter(a => accrued(a.id) != null).map(a => ({ label: a.name, value: Math.max(0, accrued(a.id)), text: usd(accrued(a.id)), color: accountColor(a.id) }))" />
 </div>
 
@@ -169,7 +169,7 @@ export default {
 </div>
 <template v-else>
   <div class="panel">
-    <div class="ph bph"><Icon name="activity" size="s" /><span class="nowrap">月度费用趋势</span><span class="sub ell" :title="'按出账月份 · 每月 1 日出账，金额为上月用量（含税）'">{{ acc ? accName(acc) + ' · ' : '' }}按出账月份 · 每月 1 日出账，金额为上月用量（含税）</span><span class="sp"></span>
+<div class="ph bph"><Icon name="activity" size="s" /><span class="nowrap">月度费用趋势</span><span class="sp"></span>
       <div class="legend2"><span v-for="s in series" :key="s.id"><i :style="{ background: s.color }"></i>{{ acc ? '账单金额' : s.name }}</span><span v-if="accruedTotal != null"><i class="hatch"></i>本期未出账</span><span v-if="sum.avg"><i class="avg"></i>月均</span></div></div>
     <div class="pb" style="padding:10px 16px 6px">
       <BarChart :months="months" :series="series" :change="sum.change" :current="accruedTotal" :avg="sum.avg" :height="acc ? 270 : 300" :single="!!acc" :sel="acc ? null : selMonth" @pick="pickMonth" />
@@ -178,7 +178,7 @@ export default {
 
   <!-- all accounts: account x month matrix -->
   <div v-if="!acc" class="panel">
-    <div class="ph"><Icon name="layers" size="s" />账单明细<span class="sub">账号 × 月份 · 点击金额查看该期账单明细</span><span class="sp"></span><span class="dim" style="font-size:var(--fs-body);font-weight:400">共 {{ sum.invoiceCount }} 张账单</span></div>
+<div class="ph"><Icon name="layers" size="s" />账单明细<span class="sp"></span><span class="dim" style="font-size:var(--fs-body);font-weight:400">共 {{ sum.invoiceCount }} 张账单</span></div>
     <div class="tw"><table class="mx">
       <thead><tr><th style="width:150px">账号</th><th v-for="(m, i) in months" :key="m" :class="{ sel: selMonth === i }" class="clickh" @click="selMonth = selMonth === i ? null : i">{{ monthLabel(m) }}<div v-if="i === 0 || m.endsWith('-01')" class="mute" style="font-size:var(--fs-label)">{{ m.slice(0, 4) }}</div></th>
         <th>本期<div class="mute" style="font-size:var(--fs-label)">未出账</div></th><th>12 个月合计</th></tr></thead>
@@ -195,7 +195,6 @@ export default {
         <tr class="tot"><td>合计</td><td v-for="(t, i) in sum.totals" :key="i" :class="{ sel: selMonth === i }">{{ t == null ? '—' : usd0(t) }}</td>
           <td class="cur">{{ accruedTotal == null ? '-' : usd0(accruedTotal) }}</td><td>{{ usd0(sum.sum) }}</td></tr>
       </tbody></table></div>
-    <div class="mxfoot"><span>— 表示该月没有账单（账号尚未开通或当月没有出账）</span><span>$0 表示有账单但金额为 0</span><span>颜色越深表示该月费用在该账号 12 个月中越高</span></div>
   </div>
 
   <!-- one account: invoice list -->
@@ -214,7 +213,6 @@ export default {
         </tr>
         <tr v-if="!accInvoices.length"><td colspan="9" class="empty">近 12 个月没有账单</td></tr>
       </tbody></table></div>
-    <div v-if="accInvoices.length && missingMonths" class="mxfoot"><span>近 12 个月中有 {{ missingMonths }} 个月没有账单</span><span>环比按上一个月的账单计算，上月没有账单时显示 —</span></div>
   </div>
 </template>
 

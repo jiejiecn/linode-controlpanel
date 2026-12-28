@@ -63,21 +63,21 @@ export default {
 <div class="exp-backline">
   <button type="button" class="backb" title="返回 Services" @click="$emit('close')"><Icon name="back" /></button>
   <header class="exp-head">
-    <div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> SERVICE DISCOVERY <span class="slash">/</span> SERVICES <span class="slash">/</span> CREATE</div><h1>创建 Service</h1><p>选择 Service 类型、selector 与端口映射；右侧 YAML 随表单实时生成。</p></div>
+    <div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> SERVICE DISCOVERY <span class="slash">/</span> SERVICES <span class="slash">/</span> CREATE</div><h1>创建 Service</h1></div>
     <div class="head-actions"><span class="pill gray">v1 · Service</span><span v-if="!errors.length" class="pill ok"><i></i>配置有效</span><span v-else class="pill warn"><i></i>{{ errors.length }} 项待修正</span></div>
   </header>
 </div>
 <div class="dep-create-grid">
   <section class="card dep-form-card">
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><small>名称、命名空间与类型</small><span class="rt">METADATA</span></div>
+      <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><span class="rt">METADATA</span></div>
       <div class="form-stack">
         <div class="form-row"><div class="form-label"><b>名称与命名空间</b><small>DNS-1123 名称</small></div><div class="inline2"><div class="input"><input v-model="form.name" maxlength="63" placeholder="api-gateway-lb" autocomplete="off" aria-label="Service 名称" /><span class="counter">{{ form.name.length }} / 63</span></div><div class="input"><select v-model="form.namespace" class="lk-inline-select" aria-label="命名空间"><option v-for="n in namespaces" :key="n" :value="n">{{ n }}</option></select><Icon name="chev" class="caret" size="xs" /></div></div></div>
         <div class="form-row"><div class="form-label"><b>Service 类型</b><small>决定流量入口方式</small></div><div><div class="plan-picks"><button v-for="t in [['ClusterIP', '仅集群内部虚拟 IP', '内部服务发现'], ['NodePort', '每个节点开放固定端口', '30000–32767'], ['LoadBalancer', '自动申请公网负载均衡', 'Linode CCM · NodeBalancer']]" :key="t[0]" type="button" class="plan-pick" :class="{ on: form.type === t[0] }" @click="form.type = t[0]"><span class="radio"></span><b>{{ t[0] }}</b><span class="spec">{{ t[1] }}</span><span class="ptag">{{ t[2] }}</span></button></div><div v-if="form.type === 'ClusterIP'" class="lk-checkrow"><label><input type="checkbox" v-model="form.headless" /> Headless Service（clusterIP: None），用于直接发现每个 Pod 的 DNS 记录</label></div><div v-if="form.type === 'LoadBalancer'" class="callout warn" style="margin-top:8px"><Icon name="alert" size="xs" /><span><b>LoadBalancer 会创建 Linode NodeBalancer。</b> 由 LKE 的 Linode Cloud Controller Manager 完成配置和 External IP 回填，可能产生独立费用；创建后等待外部地址变为可用。</span></div><div v-if="form.type === 'NodePort'" class="callout info" style="margin-top:8px"><Icon name="info" size="xs" /><span>NodePort 会在每个工作节点开放端口；可留空 nodePort 让 Kubernetes 自动从范围内分配。</span></div></div></div>
       </div>
     </div>
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">02</span><b>Selector 与端口</b><small>匹配工作负载，暴露容器端口</small><span class="rt">ROUTING</span></div>
+      <div class="dep-sec-head"><span class="sno">02</span><b>Selector 与端口</b><span class="rt">ROUTING</span></div>
       <div class="container-block">
         <div class="container-top"><span class="cn">SEL</span><b>标签选择器</b><span class="rt">spec.selector</span></div>
         <div v-for="(row, i) in form.selector" :key="'s' + i" class="env-row"><div class="input"><input v-model="row.key" placeholder="app" aria-label="Selector key" /></div><div class="input"><input v-model="row.value" placeholder="api-gateway" aria-label="Selector value" /></div><button type="button" class="mini-remove" title="移除 selector" @click="form.selector.splice(i, 1)"><Icon name="x" size="xs" /></button></div>
@@ -88,7 +88,7 @@ export default {
       </div>
     </div>
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">03</span><b>访问与会话</b><small>会话保持与流量策略</small><span class="rt">POLICY</span></div>
+      <div class="dep-sec-head"><span class="sno">03</span><b>访问与会话</b><span class="rt">POLICY</span></div>
       <div class="inline2 tight"><div class="resource-cell"><small>SESSION AFFINITY</small><div class="rv"><select v-model="form.sessionAffinity" class="lk-inline-select" aria-label="会话亲和性"><option value="None">None · 不保持会话（默认）</option><option value="ClientIP">ClientIP · 按客户端 IP 保持</option></select></div></div><div class="resource-cell"><small>EXTERNAL TRAFFIC POLICY</small><div class="rv"><select v-model="form.externalTrafficPolicy" class="lk-inline-select" aria-label="外部流量策略" :disabled="form.type === 'ClusterIP'"><option value="Cluster">Cluster · 可转发到其他节点</option><option value="Local">Local · 仅使用本地 Pod</option></select></div></div></div>
       <div v-if="errors.length" class="lk-error">请修正：{{ errors[0] }}{{ errors.length > 1 ? '（共 ' + errors.length + ' 项）' : '' }}</div>
       <div v-if="submitError" class="lk-error">创建失败：{{ submitError }}</div>

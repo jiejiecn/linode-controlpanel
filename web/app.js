@@ -168,7 +168,6 @@ const App = {
     <div v-else class="lum-page-title">
       <div class="eyebrow"><i></i>LINODE<span class="slash">/</span><span class="cn">{{ sectionOf(tab) }}</span><span class="slash">/</span><span>{{ current.label }}</span></div>
       <h1>{{ current.label }}</h1>
-      <p>{{ SUBS[tab] }}</p>
     </div>
     <span class="sp"></span>
     <div class="lum-sync"><i></i><span>{{ syncText }}</span></div>

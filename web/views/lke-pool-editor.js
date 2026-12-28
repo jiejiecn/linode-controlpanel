@@ -77,7 +77,7 @@ export default {
         <div class="mdl-title">
           <div class="mdl-eyebrow"><i></i>NODE POOL <span>/</span> {{ mode === 'edit' ? 'EDIT POOL' : 'ADD POOL' }}</div>
           <h2>{{ mode === 'edit' ? '编辑节点池' : '添加节点池' }}</h2>
-          <p v-if="mode === 'edit'">修改数量、自动伸缩、标签与污点；节点规格不可更改。</p>
+          <p v-if="mode === 'edit'">节点规格不可更改。</p>
           <p v-else>选择节点规格与数量，设置标签和污点；稍后仍可在节点池中修改。</p>
         </div>
         <button type="button" class="mdl-close" @click="close"><Icon name="x" /></button>
@@ -85,7 +85,7 @@ export default {
       <div class="mdl-divider"></div>
 
       <div class="mdl-sec">
-        <div class="mdl-label">节点规格 <small>来自 <span class="mono">/linode/types</span>，价格按当前区域计算</small><span class="r">PLAN SIZE</span></div>
+        <div class="mdl-label">节点规格 <span class="r">PLAN SIZE</span></div>
         <div class="plan-picks lk-pool-planpicks">
           <button v-for="t in types" :key="t.id" type="button" class="plan-pick" :class="{ on: form.type === t.id }" :disabled="mode === 'edit' && form.type !== t.id" @click="mode === 'create' && (form.type = t.id)">
             <span class="radio"></span><b>{{ t.label }}</b><span class="spec">{{ t.vcpus }} vCPU · {{ memoryGB(t) }} GB · {{ diskGB(t) }} GB SSD</span><span class="pr">\${{ typeMonthly(t) }}<small>/ 节点 / 月</small></span>
@@ -95,7 +95,7 @@ export default {
       </div>
 
       <div class="mdl-sec">
-        <div class="mdl-label">数量与自动伸缩 <small>自动伸缩会在最小与最大节点数之间调整</small><span class="r">CAPACITY</span></div>
+        <div class="mdl-label">数量与自动伸缩 <span class="r">CAPACITY</span></div>
         <div class="pool-edit-row">
           <span class="mini-label">节点数</span><div class="stepper"><button type="button" @click="step(-1)">−</button><b>{{ form.count }}</b><button type="button" @click="step(1)">+</button></div>
           <span class="toggle" :class="{ on: form.auto }" role="switch" :aria-checked="form.auto" tabindex="0" @click="form.auto = !form.auto" @keydown.enter.prevent="form.auto = !form.auto"></span><span class="vt">{{ form.auto ? '开启自动伸缩' : '关闭自动伸缩' }}</span>
@@ -105,13 +105,13 @@ export default {
       </div>
 
       <div class="mdl-sec">
-        <div class="mdl-label">节点标签 <small>按 key / value 匹配工作负载</small><span class="r">LABELS · {{ form.labels.length }}</span></div>
+        <div class="mdl-label">节点标签 <span class="r">LABELS · {{ form.labels.length }}</span></div>
         <div v-for="(row, i) in form.labels" :key="'l' + i" class="kv-edit">
           <div class="sliminput"><input v-model="row.key" placeholder="key，例如 workload" aria-label="标签 key" /></div>
           <div class="sliminput"><input v-model="row.value" placeholder="value" aria-label="标签 value" /></div>
           <button type="button" class="kv-remove" @click="form.labels.splice(i, 1)"><Icon name="x" /></button>
         </div>
-        <div class="kvaddline"><button type="button" class="kvadd" @click="addLabel"><Icon name="plus" />添加标签</button><span class="kvhint">保存时会整组覆盖现有 labels 并原地更新节点。</span></div>
+          <div class="kvaddline"><button type="button" class="kvadd" @click="addLabel"><Icon name="plus" />添加标签</button></div>
       </div>
 
       <div class="mdl-sec">
@@ -122,10 +122,10 @@ export default {
           <div class="sliminput"><select v-model="row.effect" aria-label="污点效果"><option>NoSchedule</option><option>PreferNoSchedule</option><option>NoExecute</option></select></div>
           <button type="button" class="kv-remove" @click="form.taints.splice(i, 1)"><Icon name="x" /></button>
         </div>
-        <div class="kvaddline"><button type="button" class="kvadd" @click="addTaint"><Icon name="plus" />添加污点</button><span class="kvhint">效果可选 NoSchedule / PreferNoSchedule / NoExecute；保存时整组覆盖。</span></div>
+          <div class="kvaddline"><button type="button" class="kvadd" @click="addTaint"><Icon name="plus" />添加污点</button></div>
       </div>
 
-      <div class="mdl-note"><Icon name="info" /><span>标签与污点会原地更新现有节点，不需要回收；但每次保存都会覆盖整组设置。减少数量或删除节点池会删除实际 Linode 并清空本地存储。</span></div>
+        <div class="mdl-note"><Icon name="info" /><span>标签与污点每次保存整组覆盖；减少数量或删除节点池会删除实际 Linode 并清空本地存储。</span></div>
       <div v-if="localError || error" class="lk-error">{{ localError || error }}</div>
       <footer class="mdl-footer">
         <span class="price">按当前配置 <b>\${{ monthly.toLocaleString() }} / 月</b> · {{ form.count }} 台 × {{ selected?.label || '未选择规格' }}{{ form.auto ? '；自动伸缩最多 ' + form.max + ' 台' : '' }}</span>
@@ -137,4 +137,3 @@ export default {
   </div>
 </Teleport>`,
 };
-

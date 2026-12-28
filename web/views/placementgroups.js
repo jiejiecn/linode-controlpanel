@@ -29,7 +29,7 @@ export default {
         <td><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="ico rico violet" v-html="icons.grid"></span>
           <div style="min-width:0"><b class="ell" v-html="hl(p.label, list.keyword.value)"></b><div class="mono mute" style="font-size:var(--fs-label)">#{{ p.id }}</div></div></div></td>
         <td><Pill :tone="p.is_compliant ? 'ok' : 'err'">{{ p.is_compliant ? '合规' : '不合规' }}</Pill></td>
-        <td :title="PG_TYPE[p.placement_group_type]?.[1] || ''">{{ typeShort(p.placement_group_type) }}<span class="mute" style="font-size:var(--fs-label)">（{{ p.placement_group_type === 'affinity:local' ? '集中到同一宿主机' : p.placement_group_type === 'anti_affinity:local' ? '分散到不同宿主机' : p.placement_group_type }}）</span></td>
+      <td :title="PG_TYPE[p.placement_group_type]?.[1] || ''">{{ typeShort(p.placement_group_type) }}</td>
         <td><span class="chip" :class="policyOf(p.placement_group_policy)[1]" :title="policyOf(p.placement_group_policy)[2]">{{ policyOf(p.placement_group_policy)[0] }}</span></td>
         <td :class="{ dim: list.groupMode.value === 'region' }">{{ list.groupMode.value === 'region' ? p.accountName : regionName(p.region) }}</td>
         <td><span class="mono num">{{ (p.members || []).length }}</span> <span class="dim">台</span></td>
@@ -97,7 +97,7 @@ export default {
         <span class="k">策略</span><span class="mono">{{ d.placement_group_policy }}</span>
         <span class="k">合规</span><span><Pill :tone="d.is_compliant ? 'ok' : 'err'">{{ d.is_compliant ? '是' : '否' }}</Pill></span>
         <span class="k">成员数</span><span>{{ (d.members || []).length }}</span></div>
-        <div class="note b" style="margin-top:14px"><Icon name="info" size="s" /><span>在「编辑置放群组」中可修改名称并调整成员。账号、地域、类型与策略创建后不可更改。</span></div></div></div>
+      </div></div>
     </div>
   </template>
 </template>

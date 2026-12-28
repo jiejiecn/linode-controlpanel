@@ -29,7 +29,7 @@ export default {
   <Kpi icon="server" label="云主机" :value="items.length" :grad="GRADS.blue" :parts="byAccount" />
   <Kpi icon="power" label="运行中" :value="count.running" :small="items.length ? Math.round(count.running / items.length * 100) + '%' : ''" :grad="GRADS.green"
     :parts="[{ label: '运行中', value: count.running, color: '#1c946b' }, { label: '已关机', value: count.offline, color: '#9eb2a7' }, { label: '其他', value: count.other, color: '#d9884f' }]" />
-  <Kpi icon="stop" label="已关机" :value="count.offline" :small="count.other ? count.other + ' 台状态变化中' : '关机仍会计费'" :small-tone="count.other ? 'o' : 'd'" :grad="GRADS.gray" />
+  <Kpi icon="stop" label="已关机" :value="count.offline" :small="count.other ? count.other + ' 台状态变化中' : ''" :small-tone="count.other ? 'o' : 'd'" :grad="GRADS.gray" />
   <Kpi icon="disk" label="块存储" :value="volGB + ' GB'" :small="vols.length + ' 个卷'" :grad="GRADS.violet"
     :parts="[{ label: '已挂载', value: vols.filter(v => v.linode_id).length, color: '#6c95af' }, { label: '未挂载', value: vols.filter(v => !v.linode_id).length, color: '#e1eae5' }]" />
 </div>

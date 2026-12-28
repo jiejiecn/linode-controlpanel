@@ -304,10 +304,10 @@ export default {
               <div class="ichecks"><span><i>✓</i>公钥格式正确，可被 OpenSSH 读取</span><span><i>✓</i>加密算法受支持，长度充足</span><span><i>✓</i>保存时服务端会再次校验指纹</span></div>
             </template>
             <template v-else><div class="cm-inspector-empty"><Icon :name="ssh.parseError ? 'alert' : 'upload'" size="l" /><b>{{ ssh.parseError ? '暂时无法识别这把公钥' : '上传或粘贴公钥后自动解析' }}</b><span>{{ ssh.parseError || '这里会显示算法、位宽、SHA-256 指纹与注释。' }}</span></div></template>
-            <p class="ifoot"><i></i>保存后即可在创建主机时选择</p>
+
           </aside>
         </div>
-        <div class="cm-foot"><span class="cm-tip"><Icon name="lock" size="xs" />上传后可随时停用；不会影响已经运行的主机。</span><div class="cm-acts"><span v-if="ssh.saveError" class="cm-saveerr">{{ ssh.saveError }}</span><button type="button" class="cmbtn cancel" @click="close">取消</button><button type="button" class="cmbtn primary" :disabled="!sshCanSave" @click="saveSsh"><span v-if="ssh.saving" class="spin-ring"></span><Icon v-else :name="mode === 'edit' ? 'check' : 'upload'" size="xs" />{{ ssh.saving ? '保存中…' : mode === 'edit' ? '保存修改' : '上传并启用' }}</button></div></div>
+        <div class="cm-foot"><div class="cm-acts"><span v-if="ssh.saveError" class="cm-saveerr">{{ ssh.saveError }}</span><button type="button" class="cmbtn cancel" @click="close">取消</button><button type="button" class="cmbtn primary" :disabled="!sshCanSave" @click="saveSsh"><span v-if="ssh.saving" class="spin-ring"></span><Icon v-else :name="mode === 'edit' ? 'check' : 'upload'" size="xs" />{{ ssh.saving ? '保存中…' : mode === 'edit' ? '保存修改' : '上传并启用' }}</button></div></div>
       </template>
 
       <!-- HTTPS certificate: create / replace / edit -->
@@ -352,7 +352,7 @@ export default {
                 <div class="cm-field"><label>适用账号 <em>必填</em></label><div class="cm-acctchips compact"><button v-for="a in accounts" :key="a.id" type="button" class="cm-acctchip" :class="{ on: tls.accountIds.includes(a.id) }" @click="toggleAccount(tls, a.id)"><i :style="{ background: accountColor(a.id) }"></i>{{ a.name }}</button></div></div>
               </div>
               <div v-if="mode === 'create'" class="cm-field cm-desc"><label>用途备注 <span>可选</span></label><div class="cm-inp"><input v-model="tls.description" maxlength="200" placeholder="例如：生产环境通配符证书，2027 年续期" /><span>{{ tls.description.length }} / 200</span></div></div>
-              <div v-else class="cm-replace-note"><Icon name="info" size="xs" /><span>将生成 <b>v{{ (item?.version || 1) + 1 }}</b>；旧版本保留在服务端供回滚。已引用的负载均衡不会自动切换，本页也不会修改它们的监听配置。</span></div>
+              <div v-else class="cm-replace-note"><Icon name="info" size="xs" /><span>生成 <b>v{{ (item?.version || 1) + 1 }}</b>；旧版本保留，已引用的负载均衡不会自动切换。</span></div>
             </template>
           </div>
           <aside class="cm-profile">
@@ -364,12 +364,12 @@ export default {
               <div class="pgrid"><div><small>VALID UNTIL</small><b class="mono">{{ dateText(primary.notAfter) }}</b></div><div><small>DAYS LEFT</small><b class="good">{{ primary.daysLeft }} 天</b></div><div><small>CERT CHAIN</small><b>{{ primary.chainLength }} 张 · 完整</b></div><div><small>KEY MATCH</small><b class="good">配对成功</b></div><div><small>SERIAL NO.</small><b class="mono">{{ sliceFp(primary.serialNumber) }}</b></div><div><small>FINGERPRINT</small><b class="mono">{{ sliceFp(primary.fingerprint) }}</b></div></div>
               <div class="pchecks"><span><i>✓</i>覆盖 {{ primary.sans.length }} 个域名</span><span><i>✓</i>根证书受信任</span><span><i>✓</i>链长度 {{ primary.chainLength }}</span><span><i>✓</i>私钥可解密</span></div>
               <div class="pdomainlist"><small>INCLUDED DOMAINS</small><span v-for="d in primary.sans" :key="d">{{ d }}</span></div>
-              <p class="pfoot"><i></i>保存后即可在创建负载均衡的 HTTPS 监听中选择</p>
+
             </template>
             <div v-else class="cm-profile-empty"><Icon name="cert" size="l" /><b>等待证书与私钥</b><span>上传完整证书链和私钥并点击“验证”，这里会显示域名、签发机构、有效期与指纹。</span></div>
           </aside>
         </div>
-        <div class="cm-foot"><span class="cm-tip"><Icon name="lock" size="xs" />私钥将以 AES-256-GCM 加密保存；保存后不再回显，不支持下载或导出。</span><div class="cm-acts"><span v-if="tls.saveError" class="cm-saveerr">{{ tls.saveError }}</span><button type="button" class="cmbtn cancel" @click="close">取消</button><button type="button" class="cmbtn primary" :disabled="!tlsCanSave" @click="saveTls"><span v-if="tls.saving" class="spin-ring"></span><Icon v-else :name="mode === 'edit' ? 'check' : 'lock'" size="xs" />{{ tls.saving ? '保存中…' : mode === 'edit' ? '保存修改' : mode === 'replace' ? '验证通过，替换证书' : '保存并启用' }}</button></div></div>
+        <div class="cm-foot"><div class="cm-acts"><span v-if="tls.saveError" class="cm-saveerr">{{ tls.saveError }}</span><button type="button" class="cmbtn cancel" @click="close">取消</button><button type="button" class="cmbtn primary" :disabled="!tlsCanSave" @click="saveTls"><span v-if="tls.saving" class="spin-ring"></span><Icon v-else :name="mode === 'edit' ? 'check' : 'lock'" size="xs" />{{ tls.saving ? '保存中…' : mode === 'edit' ? '保存修改' : mode === 'replace' ? '验证通过，替换证书' : '保存并启用' }}</button></div></div>
       </template>
     </section>
   </div>

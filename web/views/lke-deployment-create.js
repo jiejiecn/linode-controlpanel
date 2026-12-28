@@ -189,7 +189,7 @@ export default {
 <div class="exp-backline">
   <button type="button" class="backb" title="返回 Deployments" @click="$emit('close')"><Icon name="back" /></button>
   <header class="exp-head">
-    <div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> WORKLOADS <span class="slash">/</span> DEPLOYMENTS <span class="slash">/</span> CREATE</div><h1>创建 Deployment</h1><p v-if="mode === 'form'">定义副本、容器镜像、端口与环境变量；右侧 YAML 随表单实时生成，提交前由服务端校验。</p><p v-else>上传或编辑单份 Deployment YAML；命名空间以清单或当前选择为准，校验通过后由服务端创建。</p></div>
+    <div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> WORKLOADS <span class="slash">/</span> DEPLOYMENTS <span class="slash">/</span> CREATE</div><h1>创建 Deployment</h1></div>
     <div class="head-actions"><span class="pill gray">apps/v1</span><template v-if="mode === 'form'"><span v-if="!errors.length" class="pill ok"><i></i>配置有效</span><span v-else class="pill warn"><i></i>{{ errors.length }} 项待修正</span></template><template v-else><span v-if="yamlCheck.empty" class="pill gray"><i></i>等待 YAML</span><span v-else-if="!yamlCheck.ok" class="pill warn"><i></i>YAML 待修正</span><span v-else class="pill ok"><i></i>格式有效 · 1 个 Deployment</span></template></div>
   </header>
 </div>
@@ -203,15 +203,15 @@ export default {
 <div class="dep-create-grid">
   <section v-if="mode === 'form'" class="card dep-form-card">
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><small>名称、命名空间与副本</small><span class="rt">METADATA</span></div>
+      <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><span class="rt">METADATA</span></div>
       <div class="form-stack">
         <div class="form-row"><div class="form-label"><b>名称与命名空间</b><small>创建后名称不可修改</small></div><div class="inline2"><div class="input"><input v-model="form.name" maxlength="253" placeholder="api-gateway" autocomplete="off" aria-label="Deployment 名称" /><span class="counter">{{ form.name.length }} / 253</span></div><div class="input"><select v-model="form.namespace" class="lk-inline-select" aria-label="命名空间"><option v-for="n in namespaces" :key="n" :value="n">{{ n }}</option></select><Icon name="chev" class="caret" size="xs" /></div></div></div>
-        <div class="form-row"><div class="form-label"><b>副本数</b><small>spec.replicas</small></div><div class="replicas-line"><div class="stepper"><button type="button" @click="step(-1)">−</button><input type="number" v-model.number="form.replicas" min="0" max="1000" aria-label="副本数" /><button type="button" @click="step(1)">+</button></div><span class="hint">期望副本数；设为 0 会停止所有 Pod，但保留 Deployment。</span></div></div>
+        <div class="form-row"><div class="form-label"><b>副本数</b></div><div class="replicas-line"><div class="stepper"><button type="button" @click="step(-1)">−</button><input type="number" v-model.number="form.replicas" min="0" max="1000" aria-label="副本数" /><button type="button" @click="step(1)">+</button></div><span class="hint">期望副本数；设为 0 会停止所有 Pod，但保留 Deployment。</span></div></div>
         <div class="form-row"><div class="form-label"><b>Pod 标签</b><small>必须匹配 selector</small></div><div><div v-for="(row, i) in form.labels" :key="i" class="lk-kvrow"><div class="input"><input v-model="row.key" placeholder="key（例如 app）" aria-label="Pod 标签 key" /></div><div class="input"><input v-model="row.value" :placeholder="row.key === 'app' ? '默认与 Deployment 名称相同' : 'value'" aria-label="Pod 标签 value" /></div><button type="button" class="mini-remove" title="移除标签" @click="removeLabel(i)"><Icon name="x" size="xs" /></button></div><button type="button" class="add-inline" @click="addLabel"><Icon name="plus" size="xs" />添加标签</button><div class="form-hint">selector 固定使用 app={{ effectiveLabels.app }}，与 Pod template labels 自动匹配。</div></div></div>
       </div>
     </div>
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">02</span><b>容器</b><small>镜像、端口、环境变量与资源</small><span class="rt">POD TEMPLATE · 1 CONTAINER</span></div>
+      <div class="dep-sec-head"><span class="sno">02</span><b>容器</b><span class="rt">POD TEMPLATE · 1 CONTAINER</span></div>
       <div class="container-block">
         <div class="container-top"><span class="cn">01</span><b>容器 · {{ form.cname || form.name || 'app' }}</b><span class="rt">containers[0]</span></div>
         <div class="cf-row"><label>容器名称</label><div class="input"><input v-model="form.cname" maxlength="63" placeholder="app" autocomplete="off" aria-label="容器名称" /></div></div>
@@ -222,7 +222,7 @@ export default {
       </div>
     </div>
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">03</span><b>更新策略</b><small>决定新版本 Pod 如何替换旧版本</small><span class="rt">STRATEGY</span></div>
+      <div class="dep-sec-head"><span class="sno">03</span><b>更新策略</b><span class="rt">STRATEGY</span></div>
       <div class="choice-row"><button type="button" class="acct-pick" :class="{ on: form.strategy === 'RollingUpdate' }" @click="form.strategy = 'RollingUpdate'"><span class="ad" style="background:#1e7f66">R</span><span><b>RollingUpdate · 滚动更新</b><small>maxSurge 25% · maxUnavailable 25%</small></span><span class="rad"></span></button><button type="button" class="acct-pick" :class="{ on: form.strategy === 'Recreate' }" @click="form.strategy = 'Recreate'"><span class="ad" style="background:#929f99">C</span><span><b>Recreate · 先停后启</b><small>删除全部旧 Pod 后再创建新版本</small></span><span class="rad"></span></button></div>
       <div v-if="errors.length" class="lk-error">请修正：{{ errors[0] }}{{ errors.length > 1 ? '（共 ' + errors.length + ' 项）' : '' }}</div>
       <div v-if="submitError" class="lk-error">创建失败：{{ submitError }}</div>
@@ -230,7 +230,7 @@ export default {
   </section>
   <section v-else class="card dep-form-card dep-import-card">
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">01</span><b>选择 YAML 文件</b><small>导入单份 Deployment 清单</small><span class="rt">YAML IMPORT</span></div>
+      <div class="dep-sec-head"><span class="sno">01</span><b>选择 YAML 文件</b><span class="rt">YAML IMPORT</span></div>
       <button type="button" class="dep-yaml-drop" :class="{ over: yamlDragOver, busy: yamlReading || submitting }" :disabled="yamlReading || submitting" aria-label="选择或拖入 Deployment YAML 文件" @click="openYamlPicker" @dragenter.prevent="yamlDragOver = true" @dragover.prevent="yamlDragOver = true" @dragleave.prevent="yamlDragOver = false" @drop.prevent="onYamlDrop">
         <span class="dep-drop-ic"><Icon name="upload" /></span>
         <b>{{ yamlReading ? '正在读取文件…' : '拖拽 YAML 文件到这里，或 点击选择文件' }}</b>

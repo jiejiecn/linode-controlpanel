@@ -83,14 +83,14 @@ export default {
 <div class="exp-backline">
   <button type="button" class="backb" title="返回 PVC" @click="$emit('close')"><Icon name="back" /></button>
   <header class="exp-head">
-    <div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> STORAGE <span class="slash">/</span> PERSISTENTVOLUMECLAIMS <span class="slash">/</span> CREATE</div><h1>创建 PVC</h1><p>声明持久存储：显式选择 StorageClass、访问模式与容量；右侧 YAML 随表单实时生成。</p></div>
+    <div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> STORAGE <span class="slash">/</span> PERSISTENTVOLUMECLAIMS <span class="slash">/</span> CREATE</div><h1>创建 PVC</h1></div>
     <div class="head-actions"><span class="pill gray">v1 · PersistentVolumeClaim</span><span v-if="!errors.length" class="pill ok"><i></i>配置有效</span><span v-else class="pill warn"><i></i>{{ errors.length }} 项待修正</span></div>
   </header>
 </div>
 <div class="dep-create-grid">
   <section class="card dep-form-card">
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><small>名称与命名空间</small><span class="rt">METADATA</span></div>
+      <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><span class="rt">METADATA</span></div>
       <div class="form-stack">
         <div class="form-row"><div class="form-label"><b>PVC 名称</b><small>DNS-1123 subdomain</small></div><div class="input"><input v-model="form.name" maxlength="253" placeholder="data-volume" autocomplete="off" spellcheck="false" aria-label="PVC 名称" /><span class="counter">{{ form.name.length }} / 253</span></div></div>
         <div class="form-row"><div class="form-label"><b>命名空间</b><small>PVC 是命名空间级对象</small></div><div class="input"><select v-model="form.namespace" class="lk-inline-select" aria-label="命名空间" :disabled="submitting"><option v-for="n in namespaces" :key="n" :value="n">{{ n }}</option></select><Icon name="chev" class="caret" size="xs" /></div></div>
@@ -99,7 +99,7 @@ export default {
     <div class="dep-sec">
       <div class="dep-sec-head"><span class="sno">02</span><b>StorageClass</b><small>必须显式选择；不会回退到默认 StorageClass</small><span class="rt">PROVISIONING</span></div>
       <div class="form-stack">
-        <div class="form-row"><div class="form-label"><b>StorageClass</b><small>动态供给模板</small></div><div>
+        <div class="form-row"><div class="form-label"><b>StorageClass</b></div><div>
           <div class="input"><select v-model="form.storageClassName" class="lk-inline-select" aria-label="StorageClass" :disabled="classesLoading || submitting || !classes.length"><option value="">{{ classesLoading ? '正在读取 StorageClass…' : (classes.length ? '请选择 StorageClass（必选）' : '当前集群没有可用 StorageClass') }}</option><option v-for="c in classes" :key="c.metadata.name" :value="c.metadata.name">{{ c.metadata.name }}</option></select><Icon name="chev" class="caret" size="xs" /></div>
           <div v-if="classesError" class="lk-error">无法读取 StorageClass：{{ classesError }} <button type="button" class="btn" style="margin-left:6px" @click="loadStorageClasses">重试</button></div>
           <div v-else-if="!classesLoading && !classes.length" class="callout warn" style="margin-top:8px"><Icon name="alert" size="xs" /><span><b>当前集群没有列出任何 StorageClass。</b> 本集群没有可用的默认 StorageClass；请先由集群管理员创建 StorageClass，再回来创建 PVC。此表单不会自动回退到默认值。</span></div>
@@ -115,7 +115,7 @@ export default {
       </div>
     </div>
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">03</span><b>访问模式与容量</b><small>按 StorageClass 实际能力选择；不保证所有模式都受支持</small><span class="rt">SPEC</span></div>
+      <div class="dep-sec-head"><span class="sno">03</span><b>访问模式与容量</b><span class="rt">SPEC</span></div>
       <div class="form-stack">
         <div class="form-row"><div class="form-label"><b>访问模式</b><small>spec.accessModes[]</small></div><div>
           <div class="pvc-modes"><label v-for="m in accessModeOptions" :key="m.value" class="pvc-mode" :class="{ on: form.accessModes.includes(m.value) }"><input type="checkbox" :value="m.value" v-model="form.accessModes" :aria-label="'访问模式 ' + m.value" /><span><b>{{ m.value }} <em>{{ m.short }}</em></b><small>{{ m.desc }}</small></span></label></div>

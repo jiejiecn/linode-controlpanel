@@ -203,7 +203,7 @@ export default {
         <div class="lk-tls-headcopy">
           <div class="mdl-eyebrow"><i></i>SERVICE TLS <span>/</span> CERTIFICATE INJECTION</div>
           <h2 id="lk-tls-title">配置 Service TLS</h2>
-          <p><span class="mono">{{ namespace }}/{{ serviceName }}</span> · LoadBalancer · 仅原地更新现有 Service 的 annotations 与 443 端口；不创建新 NodeBalancer，也不删除 Service。</p>
+          <p><span class="mono">{{ namespace }}/{{ serviceName }}</span> · LoadBalancer · 仅更新现有 Service 的 443 端口与 TLS 配置。</p>
         </div>
         <button type="button" class="mdl-close" aria-label="关闭 TLS 配置" :disabled="submitting" @click="close"><Icon name="x" /></button>
       </div>
@@ -224,7 +224,7 @@ export default {
           <template v-else>
             <div class="input"><select v-model="form.certificateId" class="lk-inline-select" aria-label="平台证书" :disabled="submitting"><option value="" disabled>请选择平台证书</option><option v-for="c in certs" :key="c.id" :value="c.id">{{ c.name }}</option></select><Icon name="chev" class="caret" size="xs" /></div>
             <div v-if="selectedCert" class="tls-cert-info"><span class="pill" :class="selectedCert.state === 'expiring' ? 'warn' : 'ok'"><i></i>{{ selectedCert.state === 'expiring' ? '即将到期' : '有效' }} · 剩余 {{ selectedCert.daysLeft }} 天</span><span>主域名 <b class="mono">{{ selectedCert.primaryDomain }}</b></span><span>签发机构 {{ selectedCert.issuer || '—' }}</span><span>到期 {{ fmtDay(selectedCert.notAfter) }}</span><span v-if="selectedCert.sans?.length > 1">SAN {{ selectedCert.sans.length }} 个</span></div>
-            <div class="callout info" style="margin-top:8px"><Icon name="info" size="xs" /><span>浏览器只提交 <span class="mono">certificateId</span>；服务端从凭据中心解密私钥后写入 Kubernetes Secret，私钥与 Secret 的 <span class="mono">data</span> 不会返回浏览器，也不会出现在本次请求的响应中。</span></div>
+
           </template>
         </div>
         <div class="mdl-sec">

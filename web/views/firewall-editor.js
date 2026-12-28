@@ -109,10 +109,7 @@ export default {
           <section class="fw-sec fw-basics">
             <div class="fw-sechead">
               <span class="fw-stepno">01</span><h2>基本信息</h2>
-              <span class="fw-secdesc">{{ isEdit ? '名称、标签与启停状态' : '名称、标签与归属账号' }}</span>
               <span class="sp"></span>
-              <span v-if="!isEdit" class="fw-sechint"><Icon name="edit" size="xs" />名称和标签创建后仍可修改</span>
-              <span v-else class="fw-sechint"><Icon name="lock" size="xs" />所属账号创建后不可更换</span>
             </div>
 
             <template v-if="!isEdit">
@@ -135,7 +132,7 @@ export default {
               </div>
               <div class="fw-acctlabel">
                 <label class="fw-fieldlabel">归属账号 <em class="fw-req">*</em></label>
-                <span class="fw-accounthint">决定 Token、设备范围与写入权限；创建后不可更换。</span>
+                <span class="fw-accounthint">创建后不可更换。</span>
               </div>
               <div class="fw-acctrow">
                 <button v-for="a in accounts" :key="a.id" type="button" class="fw-acct" :class="{ on: form.accountId === a.id, ro: !a.canWrite }" :disabled="submitting || !a.canWrite" :aria-pressed="form.accountId === a.id ? 'true' : 'false'" @click="selectAccount(a)">
@@ -165,7 +162,7 @@ export default {
                 <div class="fw-field">
                   <label class="fw-fieldlabel">状态 <span class="fw-optional">可启停</span></label>
                   <button type="button" class="fw-control fw-statuscontrol" :class="{ locked: submitting }" role="switch" :aria-checked="form.status === 'enabled' ? 'true' : 'false'" :disabled="submitting" @click="toggleStatus">
-                    <span class="fw-switch" :class="{ on: form.status === 'enabled', off: form.status === 'disabled' }"><i></i></span><b>{{ STATUS_NAME[form.status] }}</b><span class="fw-controlsub">保存后生效</span>
+                    <span class="fw-switch" :class="{ on: form.status === 'enabled', off: form.status === 'disabled' }"><i></i></span><b>{{ STATUS_NAME[form.status] }}</b>
                   </button>
                   <div class="fw-hint">停用后规则保留但不生效。</div>
                 </div>
@@ -185,7 +182,7 @@ export default {
           <section class="fw-sec fw-rules">
             <div class="fw-sechead">
               <span class="fw-stepno">02</span><h2>规则与默认策略</h2>
-              <span class="fw-secdesc">按顺序匹配 · 命中第一条后停止</span>
+
               <span class="sp"></span>
               <div class="fw-tabs" role="tablist" aria-label="规则方向">
                 <button v-for="tab in ['inbound', 'outbound']" :key="tab" type="button" role="tab" class="fw-tab" :class="{ on: direction === tab }" :aria-selected="direction === tab ? 'true' : 'false'" :disabled="submitting" @click="direction = tab">
@@ -255,14 +252,9 @@ export default {
               <span v-if="entities.length > deviceTags.length" class="fw-devicetag">+{{ entities.length - deviceTags.length }}</span>
             </template>
             <span v-else class="fw-rsnote">暂未关联任何设备</span>
-            <span class="fw-rsnote">共 {{ entities.length }} 个 · 关联设备增删不在本次编辑范围</span>
+
           </div>
 
-          <div v-else class="fw-afterstrip">
-            <div class="fw-afteritem"><span class="fw-afi"><Icon name="shield" size="s" /></span><div><b>创建后立即启用</b><small>规则版本从 v1 开始；停用需进入编辑。</small></div></div>
-            <div class="fw-afteritem"><span class="fw-afi"><Icon name="link" size="s" /></span><div><b>绑定设备后才生效</b><small>关联设备不在本表单内修改，创建后单独绑定。</small></div></div>
-            <div class="fw-afteritem"><span class="fw-afi"><Icon name="layers" size="s" /></span><div><b>只写入本防火墙</b><small>不改动其它规则组、标签或账号下的资源。</small></div></div>
-          </div>
         </div>
 
         <!-- 右侧摘要 -->
@@ -284,12 +276,6 @@ export default {
               <div class="fw-boxhead"><span>风险检查</span><em>EXPOSURE CHECK</em><span class="sp"></span><span class="sum" :class="{ warn: riskCheck.warn }"><i></i>{{ riskCheck.summary }}</span></div>
               <div v-for="c in riskCheck.items" :key="c.id" class="fw-check" :class="{ warn: c.warn }"><span class="fw-checkico"><Icon :name="c.warn ? 'alert' : 'check'" size="xs" /></span><span><b>{{ c.title }}</b><small>{{ c.detail }}</small></span></div>
             </div>
-            <div class="fw-flowsteps">
-              <div class="fw-boxhead"><span>创建后自动完成</span><em>NEXT</em></div>
-              <div class="fw-steps"><span class="fw-stepitem on"><b>1</b>创建防火墙</span><span class="fw-steparrow">→</span><span class="fw-stepitem"><b>2</b>立即启用</span><span class="fw-steparrow">→</span><span class="fw-stepitem"><b>3</b>绑定设备后生效</span></div>
-              <div class="fw-stepnote">规则会先写入，但在绑定设备前<b>不会拦截任何流量</b>。</div>
-            </div>
-            <div class="fw-saveorder"><Icon name="info" size="xs" /><span>写入前会检查公网 SSH / RDP 与全端口放行；创建后可在编辑中停用。</span></div>
             <div class="fw-ctaarea">
               <div v-if="errorLines.length" class="fw-side-errors"><Icon name="alert" size="xs" /><div><span v-for="(e, i) in errorLines.slice(0, 4)" :key="i">{{ e }}</span></div></div>
               <div class="fw-ctameta"><Icon :name="canSubmit ? 'check' : 'info'" size="xs" />{{ ctaMeta }}</div>
@@ -297,7 +283,6 @@ export default {
                 <button type="button" class="fw-cancel" :disabled="submitting" @click="requestClose">取消</button>
                 <button type="button" class="fw-primary" :disabled="!canSubmit" @click="submit"><span v-if="submitting" class="spin-ring"></span><Icon v-else name="plus" size="s" />{{ submitting ? '正在创建…' : '创建防火墙' }}<span v-if="!submitting" class="tailarrow"><Icon name="arrowr" size="s" /></span></button>
               </div>
-              <div class="fw-ctafoot">创建后立即启用 · <b>规则版本从 v1 开始</b></div>
             </div>
           </template>
 
@@ -328,7 +313,6 @@ export default {
               <div class="fw-boxhead"><span>风险检查</span><em>EXPOSURE CHECK</em><span class="sp"></span><span class="sum" :class="{ warn: riskCheck.warn }"><i></i>{{ riskCheck.summary }}</span></div>
               <div v-for="c in riskCheck.items" :key="c.id" class="fw-check" :class="{ warn: c.warn }"><span class="fw-checkico"><Icon :name="c.warn ? 'alert' : 'check'" size="xs" /></span><span><b>{{ c.title }}</b><small>{{ c.detail }}</small></span></div>
             </div>
-            <div class="fw-saveorder"><Icon name="info" size="xs" /><span v-if="hasChanges">保存顺序：<b>基本信息 → 规则整组替换</b>。只有实际变化的区块才会调用对应写接口；规则失败时页面会保留未保存内容并说明已生效部分。</span><span v-else>只有实际发生变化的区块才会写入 Linode；只改名称或标签不会递增规则版本。</span></div>
 
             <div class="fw-ctaarea">
               <div v-if="errorLines.length" class="fw-side-errors"><Icon name="alert" size="xs" /><div><span v-for="(e, i) in errorLines.slice(0, 4)" :key="i">{{ e }}</span></div></div>
@@ -337,14 +321,12 @@ export default {
                 <button type="button" class="fw-cancel" :disabled="submitting" @click="requestClose">取消</button>
                 <button type="button" class="fw-primary" :disabled="!canSubmit" @click="submit"><span v-if="submitting" class="spin-ring"></span><Icon v-else name="check" size="s" />{{ ctaLabel }}<span v-if="!submitting" class="tailarrow"><Icon name="arrowr" size="s" /></span></button>
               </div>
-              <div class="fw-ctafoot">{{ isEdit ? (hasChanges ? '写入前不会应用任何变更 · 保存后以 API 返回的版本与指纹为准' : '修改任意字段后即可保存') : '创建后立即启用 · 规则版本从 v1 开始' }}</div>
             </div>
           </template>
         </aside>
       </div>
 
-      <div class="fw-pagefoot"><span>页面数据通过面板服务读取自当前账号的 Linode API；实际写入结果以 Linode API 返回为准。</span><span class="sp"></span><span class="mono">{{ isEdit ? 'LUMEN · FIREWALLS · EDIT' : 'LUMEN · FIREWALLS · CREATE' }}</span></div>
-    </div>
+      </div>
   </div>
 
   <Modal :show="confirmLeave" title="放弃未保存的更改？" icon="alert" :width="460" @close="confirmLeave = false">
@@ -419,7 +401,7 @@ export default {
             <div class="fw-field">
               <label class="fw-fieldlabel" for="fw-rule-desc">说明 <span class="fw-optional">可选</span><span class="fw-count">{{ ruleDraft.description.trim().length }} / {{ FW_RULE_DESC_MAX }}</span></label>
               <div class="fw-control" :class="{ err: ruleErrors.description }"><input id="fw-rule-desc" v-model="ruleDraft.description" :maxlength="FW_RULE_DESC_MAX" placeholder="仅用于展示，不影响匹配" aria-label="说明" :disabled="submitting" /></div>
-              <div class="fw-hint" :class="{ err: ruleErrors.description }">{{ ruleErrors.description || '仅用于描述，不影响流量匹配。' }}</div>
+              <div class="fw-hint" :class="{ err: ruleErrors.description }">{{ ruleErrors.description }}</div>
             </div>
           </div>
 

@@ -25,21 +25,21 @@ export default {
 <section class="ov-ticket">
   <div class="ovt-head">
     <span class="ovt-icon"><Icon name="message" /></span>
-    <div class="ovt-title"><b>支持工单</b><span>Customer Support · 跨账号工单状态</span></div>
+    <div class="ovt-title"><b>支持工单</b></div>
     <span class="ovt-total"><b>{{ ticketSummary.total }}</b> 张工单</span>
     <button class="btn sm ovt-open" @click="store.goto('tickets', '')">查看全部工单<Icon name="arrowr" size="xs" /></button>
   </div>
   <div class="ovt-body">
     <div class="ovt-stats">
-      <button class="ovt-stat" :class="{ hot: ticketSummary.new > 0 }" @click="goTicketStatus('new')"><span>待处理</span><b>{{ ticketSummary.new }}</b><small>{{ ticketSummary.new ? '新提交，等待支持团队响应' : '没有等待响应的工单' }}</small></button>
-      <button class="ovt-stat" @click="goTicketStatus('open')"><span>处理中</span><b>{{ ticketSummary.open }}</b><small>正在跟进的工单</small></button>
-      <button class="ovt-stat" @click="goTicketStatus('closed')"><span>已关闭</span><b>{{ ticketSummary.closed }}</b><small>已解决并归档</small></button>
+      <button class="ovt-stat" :class="{ hot: ticketSummary.new > 0 }" @click="goTicketStatus('new')"><span>待处理</span><b>{{ ticketSummary.new }}</b></button>
+      <button class="ovt-stat" @click="goTicketStatus('open')"><span>处理中</span><b>{{ ticketSummary.open }}</b></button>
+      <button class="ovt-stat" @click="goTicketStatus('closed')"><span>已关闭</span><b>{{ ticketSummary.closed }}</b></button>
     </div>
     <div class="ovt-latest">
       <button v-if="ticketLatest" class="ovt-latest-main" @click="openTicket(ticketLatest)">
         <span class="ovt-latest-top"><span class="ovt-id">#{{ ticketLatest.id }}</span><Pill :tone="ticketStatus(ticketLatest.status).tone">{{ ticketStatus(ticketLatest.status).label }}</Pill><span class="ovt-acc"><i :style="{ background: accountColor(ticketLatest.accountId) }"></i>{{ ticketLatest.accountName }}</span></span>
         <b>{{ ticketLatest.summary }}</b>
-        <small>{{ ticketLatest.updated ? '最近更新 ' + fmtDate(ticketLatest.updated) : '刚刚创建' }} · 点击查看会话</small>
+        <small>{{ ticketLatest.updated ? '最近更新 ' + fmtDate(ticketLatest.updated) : '刚刚创建' }}</small>
       </button>
       <span v-else-if="tickets.loading" class="ovt-empty"><span class="spin-ring"></span>同步工单状态中…</span>
       <span v-else class="ovt-empty">还没有支持工单，<a @click="store.goto('tickets', '')">去支持工单创建一个</a></span>
@@ -47,7 +47,7 @@ export default {
   </div>
 </section>
 
-<div class="bar"><b style="font-size:var(--fs-body)">账号概况</b><span class="dim" style="font-size:var(--fs-body)">按账号显示资源数量与本期待付费用</span><span class="sp"></span>
+<div class="bar"><b style="font-size:var(--fs-body)">账号概况</b><span class="sp"></span>
   <span v-if="ov.loading" class="dim" style="display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-body)"><span class="spin-ring"></span>同步中</span>
   <span class="switch" :class="{ on: autoRefresh }" @click="toggleAuto"><i></i>每 60 秒自动刷新</span></div>
 
@@ -88,8 +88,7 @@ export default {
         <div class="l"><Icon :name="x.icon" />{{ x.label }}</div><div class="v">{{ x.value }}<small>{{ x.small }}</small></div></div>
     </div>
   </div>
-</div>
-<div class="dim" style="font-size:var(--fs-body);margin-top:12px;display:flex;align-items:center;gap:6px"><Icon name="info" size="xs" />待付账单取自 Linode 账户的 balance_uninvoiced（本期已产生、尚未出账的费用），最终金额以 Linode 账单为准。点击资源格可跳到对应列表并按该账号搜索。</div>`,
+</div>`,
   setup(props) {
     const ov = store.res.overview;
     const R = store.res;

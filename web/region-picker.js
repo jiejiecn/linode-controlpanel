@@ -103,7 +103,6 @@ export default {
     <div class="rp-panehead">
       <span class="rp-continent"><span>{{ paneTitle }}</span><small>{{ paneEn }}</small></span>
       <span class="rp-count">{{ visible.length }} 个可用地域</span>
-      <span class="rp-note">{{ paneNote }}</span>
     </div>
     <div class="rp-grid" role="listbox" aria-label="可用地域">
       <button v-for="r in visible" :key="r.id" type="button" class="rp-tile" :class="{ on: r.id === modelValue }" role="option" :aria-selected="r.id === modelValue" :title="r.label || r.api || r.id" @click="choose(r)">
@@ -120,7 +119,5 @@ export default {
     </div>
     <div v-if="!visible.length" class="rp-empty">当前大区暂无可用地域，试试其他大区或搜索条件。</div>
   </div>
-
-  <div class="rp-foot"><Icon name="info" /><span>{{ hint }}</span></div>
 </div>`,
 };

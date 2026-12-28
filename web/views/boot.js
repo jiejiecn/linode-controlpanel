@@ -68,7 +68,7 @@ export default {
   <!-- ================================================================ LIBRARY -->
   <template v-if="mode === 'list'">
     <div class="pagehead">
-      <div class="htitle"><div class="eyebrow"><i></i>LINODE<span class="sl">/</span><span class="cn">资源</span><span class="sl">/</span><span>BOOT TEMPLATES</span></div><h1>开机模板</h1><p>把 OS、登录方式、网络与防火墙封装成一套可复用的开机配方；选好即用，不必每次从头配置。</p></div>
+      <div class="htitle"><div class="eyebrow"><i></i>LINODE<span class="sl">/</span><span class="cn">资源</span><span class="sl">/</span><span>BOOT TEMPLATES</span></div><h1>开机模板</h1></div>
       <div class="headacts"><span class="ver"><i></i>{{ stats.presets }} 套预制模板可用</span><button class="btn primary" @click="newTemplate"><Icon name="plus" size="s" />新建模板</button></div>
     </div>
 
@@ -77,8 +77,8 @@ export default {
     <div class="kpis">
       <div class="kpi"><div class="t"><span class="ic"><Icon name="layers" /></span>模板总数</div><div class="v">{{ stats.total }}<small>套模板</small></div><div class="bar"><i v-if="stats.presets" :style="{ width: presetPct + '%', background: '#263d32' }"></i><i v-if="stats.custom" :style="{ width: (100 - presetPct) + '%', background: '#6c95af' }"></i></div><div class="leg"><span><b style="background:#263d32"></b>预制 {{ stats.presets }} 套</span><span><b style="background:#6c95af"></b>自定义 {{ stats.custom }} 套</span></div></div>
       <div class="kpi"><div class="t"><span class="ic blue"><Icon name="key" /></span>覆盖账号</div><div class="v">{{ stats.accounts }}<small>个账号</small></div><div class="bar"><i v-for="a in accountBreakdown" :key="a.id" :style="{ width: a.pct + '%', background: a.color }"></i></div><div class="leg"><span v-for="a in accountBreakdown" :key="a.id"><b :style="{ background: a.color }"></b>{{ a.name }} {{ a.count }}</span></div></div>
-      <div class="kpi"><div class="t"><span class="ic green"><Icon name="bolt" /></span>本月模板开机</div><div class="v">{{ stats.usedThisMonth }}<small>台</small><small style="color:#7b9487">来自已就绪主机</small></div><div class="bar"><i v-if="stats.usedThisMonth" style="width:100%;background:#1c946b"></i></div><div class="leg"><span><b style="background:#1c946b"></b>使用模板创建并已就绪的主机计入本月</span></div></div>
-      <div class="kpi"><div class="t"><span class="ic orange"><Icon name="clock" /></span>平均开机就绪</div><div class="v">{{ stats.avgReadySeconds === null ? '—' : stats.avgReadySeconds }}<small>秒</small><small>{{ stats.completedJobs ? stats.completedJobs + ' 个已完成任务' : '尚无已完成任务' }}</small></div><div class="bar"><i v-if="stats.avgReadySeconds !== null" style="width:100%;background:#ff8a60"></i></div><div class="leg"><span>从确认创建到全部主机就绪的平均耗时</span></div></div>
+      <div class="kpi"><div class="t"><span class="ic green"><Icon name="bolt" /></span>本月模板开机</div><div class="v">{{ stats.usedThisMonth }}<small>台</small></div><div class="bar"><i v-if="stats.usedThisMonth" style="width:100%;background:#1c946b"></i></div></div>
+      <div class="kpi"><div class="t"><span class="ic orange"><Icon name="clock" /></span>平均开机就绪</div><div class="v">{{ stats.avgReadySeconds === null ? '—' : stats.avgReadySeconds }}<small>秒</small></div><div class="bar"><i v-if="stats.avgReadySeconds !== null" style="width:100%;background:#ff8a60"></i></div></div>
     </div>
 
     <div class="toolbar">
@@ -112,21 +112,20 @@ export default {
               <div class="rc"><span class="k">ACCESS</span><b>{{ accessTitle(t) }}</b><small>{{ passwordText(t.passwordPolicy) }}</small></div>
               <div class="rc"><span class="k">IP / NETWORK</span><b>{{ ipTitle(t.ipMode) }}</b><small>{{ networkSub(t) }}</small></div>
               <div class="rc"><span class="k">FIREWALL</span><b>{{ t.labels?.firewall || '未绑定' }}</b><small>{{ firewallHint(t) }}</small></div>
-              <div class="rc"><span class="k">BOOTSTRAP</span><b>{{ t.labels?.bootstrap || 'none' }}</b><small>cloud-init · 自动执行</small></div>
+              <div class="rc"><span class="k">BOOTSTRAP</span><b>{{ t.labels?.bootstrap || 'none' }}</b></div>
             </div>
             <div class="tpl-foot"><span class="acct" :class="accountClass(t.accountId)"><i></i>{{ accountName(t.accountId) }}</span><span class="usage">· 已创建 {{ t.usageCount || 0 }} 台</span><div class="tools"><span class="minibtn" title="编辑模板" @click="editTemplate(t)"><Icon name="edit" size="xs" /></span><span class="minibtn" title="复制模板" @click="cloneTemplate(t)"><Icon name="copy" size="xs" /></span><span class="usebtn" @click="useTemplate(t)">用模板创建<Icon name="arrowr" size="xs" /></span></div></div>
           </article>
         </div>
       </section>
     </div>
-    <div class="footnote"><span>模板是“怎么开机”的配方，不绑定硬件大小；配置、数量（1–10 台）和区域在每次创建时决定。修改模板只影响之后新建的主机。</span><span class="mono">LINODE · BOOT TEMPLATES / {{ templates.length }} TOTAL</span></div>
   </template>
 
   <!-- ================================================================ EDITOR -->
   <template v-else-if="mode === 'edit'">
     <div class="pagehead">
       <span class="back" @click="backToList"><Icon name="back" size="s" /></span>
-      <div class="htitle"><div class="eyebrow"><i></i>LINODE<span class="sl">/</span><span class="cn">开机模板</span><span class="sl">/</span><span>EDIT RECIPE</span></div><h1>{{ editingId ? '编辑开机模板' : '新建开机模板' }}</h1><p>把常用开机方式沉淀成可复用的模板；修改只影响之后新建的主机。</p></div>
+      <div class="htitle"><div class="eyebrow"><i></i>LINODE<span class="sl">/</span><span class="cn">开机模板</span><span class="sl">/</span><span>EDIT RECIPE</span></div><h1>{{ editingId ? '编辑开机模板' : '新建开机模板' }}</h1></div>
       <div class="headacts"><span class="ver gray"><i></i>{{ editingId ? 'v' + editForm.version + ' · ' + (editingOrigin === 'preset' ? '预制模板' : '自定义') : '新模板' }}</span><button v-if="editingId && editingOrigin === 'custom'" class="btn ghost" @click="deleteCurrent"><Icon name="trash" size="s" />删除</button><button class="btn ghost" @click="backToList">取消</button><button class="btn primary" :disabled="saving || editOptionsLoading" @click="saveEdit(false)"><span v-if="saving" class="spin-ring"></span><Icon v-else name="check" size="s" />{{ saving ? '保存中' : '保存修改' }}</button></div>
     </div>
     <div v-if="editError" class="bv-error"><Icon name="alert" size="s" /><span>{{ editError }}</span></div>
@@ -139,7 +138,7 @@ export default {
         </div></section>
 
         <section class="ed-panel">
-          <div class="sec-head"><span class="idx">01</span><h3>操作系统</h3><span class="sub">镜像决定内核、包管理器与初始化方式</span><span class="right" v-if="editOptions">{{ selectedOsLabel }} · {{ selectedOsVersion }} · <span class="mono" style="font-size:var(--fs-caption)">{{ editForm.osId }}</span></span></div>
+          <div class="sec-head"><span class="idx">01</span><h3>操作系统</h3><span class="right" v-if="editOptions">{{ selectedOsLabel }} · {{ selectedOsVersion }} · <span class="mono" style="font-size:var(--fs-caption)">{{ editForm.osId }}</span></span></div>
           <div class="os-picker">
             <div v-for="o in (editOptions?.os || [])" :key="o.id" class="os-opt" :class="{ on: editForm.osId === o.id }" @click="editForm.osId = o.id"><span class="os" :class="o.family">{{ letterForFamily(o.family) }}</span><div><b>{{ o.label }}</b><small>{{ o.version }} · 官方镜像</small></div><span class="selected"><Icon name="check" size="xs" /></span></div>
           </div>
@@ -147,7 +146,7 @@ export default {
 
         <div class="two">
           <section class="ed-panel access-sec">
-            <div class="sec-head"><span class="idx">02</span><h3>访问与凭据</h3><span class="sub">登录这台主机的方式</span><span class="right">root@</span></div>
+            <div class="sec-head"><span class="idx">02</span><h3>访问与凭据</h3><span class="right">root@</span></div>
             <div class="fieldcaps">SSH 密钥 <span style="color:#1a775a;font-weight:600">· {{ editForm.sshKeyIds.length }} 把已选择</span></div>
             <div class="chipsrow"><span v-for="k in (editOptions?.sshKeys || [])" :key="k.id" class="keychip" :class="{ on: editForm.sshKeyIds.includes(String(k.id)) }" @click="toggleKey(k.id)"><span v-if="editForm.sshKeyIds.includes(String(k.id))" class="tick">✓</span>{{ k.label }}</span><span v-if="editOptions && !editOptions.sshKeys.length" class="addchip">此账号还没有 SSH 密钥，请改用自动生成密码</span></div>
             <div class="fieldcaps">平台 SSH 公钥 <span style="color:#1a775a;font-weight:600">· {{ editForm.credentialKeyIds.length }} 把已选择</span></div>
@@ -160,7 +159,7 @@ export default {
             <div class="mini-note"><i></i><span>密码不会明文保存在模板中；如选择自动生成，只在创建完成时显示一次，并加密写入本机凭据保险箱。</span></div>
           </section>
           <section class="ed-panel net-sec">
-            <div class="sec-head"><span class="idx">03</span><h3>网络与 IP</h3><span class="sub">公网可达性与 VPC 归属</span></div>
+            <div class="sec-head"><span class="idx">03</span><h3>网络与 IP</h3></div>
             <div class="ip-opts">
               <div v-for="m in IP_MODES" :key="m.id" class="ip-opt" :class="{ on: editForm.ipMode === m.id }" @click="setEditIpMode(m.id)"><span class="radio"></span>{{ m.label }}</div>
             </div>
@@ -174,11 +173,11 @@ export default {
 
         <div class="two">
           <section class="ed-panel">
-            <div class="sec-head"><span class="idx">04</span><h3>防火墙</h3><span class="sub">随主机一起创建并自动绑定</span></div>
+            <div class="sec-head"><span class="idx">04</span><h3>防火墙</h3></div>
             <div class="fw-card"><span class="shieldbox"><Icon name="shield" size="s" /></span><div class="fw-copy"><select v-model="editForm.firewallId" class="bv-inline-select"><option value="">请选择防火墙</option><option v-for="f in (editOptions?.firewalls || [])" :key="f.id" :value="f.id">{{ f.label }}{{ f.status !== 'enabled' ? '（已停用）' : '' }}</option></select><p>{{ editPreview.firewallSub }}</p></div><span class="fw-arrow">已归属账号</span></div>
           </section>
           <section class="ed-panel">
-            <div class="sec-head"><span class="idx">05</span><h3>初始化与标签</h3><span class="sub">cloud-init 会以 root 身份执行</span></div>
+            <div class="sec-head"><span class="idx">05</span><h3>初始化与标签</h3></div>
             <div class="initgrid">
               <div class="scriptbox"><span class="code"><Icon name="terminal" size="s" /></span><div style="min-width:0;flex:1"><select v-model="editForm.bootstrapId" class="bv-inline-select bv-script-select"><option v-for="s in (editOptions?.scripts || [])" :key="s.id" :value="s.id">{{ s.label }}</option></select><small>{{ editPreview.bootstrapSub }}</small></div></div>
               <div class="mini-field"><label>默认标签（逗号分隔）</label><div class="inp"><input v-model="editForm.tagsText" placeholder="role:web, managed:lumen" spellcheck="false" /></div></div>
@@ -208,18 +207,15 @@ export default {
           <div class="ing"><span class="num">05</span><div><small>初始化与标签</small><b>{{ editPreview.bootstrapLabel }} <em>· {{ editPreview.tagsLabel }}</em></b></div></div>
         </div>
         <div class="pv-next"><div class="pv-label">创建时再选择 <span>AT BOOT TIME</span></div><div class="nextrow"><div class="nextcell"><small>硬件配置</small><b>按需选择</b></div><div class="nextcell"><small>数量</small><b>1–10 台</b></div><div class="nextcell"><small>区域</small><b>按需选择</b></div></div></div>
-        <div class="pv-note"><Icon name="info" size="xs" /><span>保存后，模板会立即出现在开机模板库与快速创建主机中。已创建的主机不受影响。</span></div>
         <button class="pv-create" :disabled="saving || editOptionsLoading" @click="saveEdit(true)"><Icon name="bolt" size="s" />用此模板创建<Icon name="arrowr" size="s" /></button>
-        <div class="pv-mini"><b>无需重复配置：</b>OS、登录方式、IP、防火墙、初始化会一起生效</div>
       </aside>
     </div>
-    <div class="footnote"><span>模板是“怎么开机”的配方，不绑定硬件大小；配置、数量和区域在每次创建时决定。修改模板只影响之后新建的主机。</span><span class="mono">LINODE · EDIT RECIPE / v{{ editForm.version || 1 }}</span></div>
   </template>
 
   <!-- ================================================================ QUICK CREATE -->
   <template v-else-if="mode === 'create'">
     <div class="pagehead">
-      <div class="htitle"><div class="eyebrow"><i></i>LINODE<span class="sl">/</span><span class="cn">快速创建</span><span class="sl">/</span><span>QUICK PROVISION</span></div><h1>快速创建主机</h1><p>选一套开机模板，确认配置和区域，在右侧调整开机数量；一次确认，自动开机。</p></div>
+      <div class="htitle"><div class="eyebrow"><i></i>LINODE<span class="sl">/</span><span class="cn">快速创建</span><span class="sl">/</span><span>QUICK PROVISION</span></div><h1>快速创建主机</h1></div>
       <div class="headacts"><span class="head-badge"><span class="dot"></span>快速模式 · 无需逐台配置</span><span class="ver"><i></i>1 次确认 · {{ createState.quantity }} 台开机</span></div>
     </div>
 
@@ -228,7 +224,7 @@ export default {
     <div v-else class="create-grid">
       <div class="flow">
         <section class="step-panel">
-          <div class="stephead"><span class="stepno">01</span><h2>选择开机模板</h2><span class="desc">模板已经封装了 OS、登录方式、IP 策略、防火墙与初始化</span><span class="rightlink" @click="backToList">管理模板<Icon name="arrowr" size="xs" /></span></div>
+          <div class="stephead"><span class="stepno">01</span><h2>选择开机模板</h2><span class="rightlink" @click="backToList">管理模板<Icon name="arrowr" size="xs" /></span></div>
           <div class="bv-accountbar"><span class="bv-accountbar-label">模板归属</span><button v-for="a in createAccounts" :key="a.id" :class="{ on: createState.accountId === a.id }" @click="pickAccount(a.id)"><i :style="{ background: accountColor(a.id) }"></i>{{ a.name }}<b>{{ countForAccount(a.id) }}</b></button><span class="bv-accountbar-note">模板与账号内的 SSH 密钥、VPC、防火墙绑定</span></div>
           <div class="tpl-pick">
             <div v-for="t in createAccountTemplates" :key="t.id" class="tp" :class="{ on: createState.templateId === t.id }" @click="pickTemplate(t)">
@@ -240,7 +236,7 @@ export default {
           </div>
         </section>
         <section class="step-panel">
-          <div class="stephead"><span class="stepno">02</span><h2>选择配置</h2><span class="desc">硬件规格与磁盘容量；同一模板可以搭配不同配置</span><span class="rightlink" @click="selectConfig('custom')">自定义配置<Icon name="arrowr" size="xs" /></span></div>
+          <div class="stephead"><span class="stepno">02</span><h2>选择配置</h2><span class="rightlink" @click="selectConfig('custom')">自定义配置<Icon name="arrowr" size="xs" /></span></div>
           <div class="cfg-pick">
             <div v-for="c in (createOptions?.configs || [])" :key="c.id" class="cfg" :class="{ on: createState.configId === c.id, custom: c.isCustom }" @click="selectConfig(c.id)">
               <span class="cfg-radio"></span><div class="cline"><span class="cname">{{ c.name }}</span><span v-if="c.badge" class="rec">{{ c.badge }}</span></div>
@@ -251,23 +247,11 @@ export default {
           <div v-if="createState.configId === 'custom'" class="bv-custom-type"><span>选择 Linode 实例规格</span><select v-model="createState.customTypeId" class="bv-inline-native" @change="onCustomTypeChange"><option v-for="t in (createOptions?.types || [])" :key="t.id" :value="t.id">{{ t.label }} · {{ t.vcpus }} vCPU / {{ memGb(t.memoryMb) }} GB / {{ t.diskGb }} GB{{ t.priceMonthly != null ? ' · $' + t.priceMonthly + '/月' : '' }}</option></select></div>
         </section>
         <section class="step-panel">
-          <div class="stephead"><span class="stepno">03</span><h2>选择区域</h2><span class="desc">区域决定延迟与库存；每台主机将在所选区域按顺序自动编号</span></div>
+          <div class="stephead"><span class="stepno">03</span><h2>选择区域</h2></div>
           <div v-if="createRegionChoices.length" class="regionpick">
             <RegionPicker :model-value="createState.regionId" :regions="createRegionChoices" badge="模板可用" hint="仅显示当前模板可用的地域；地域创建后不可更改。切换大区不会改变已选地域。" @update:model-value="pickRegion" />
           </div>
           <div v-else class="bv-no-region">该模板的网络方案暂无可解析的可用区域，请更换模板或检查账号的 VPC / 子网。</div>
-        </section>
-        <section class="auto-strip">
-          <div class="auto-head"><span class="bolt"><Icon name="bolt" size="xs" /></span><span><b>一次确认，剩下交给平台。</b> 不用逐台选镜像，也不需要创建后再手动 Boot。</span><span class="r">模板的 5 类组件会自动应用到每一台</span></div>
-          <div class="autosteps">
-            <div class="astep"><span class="an">1</span><div><b>创建实例</b><small>配置 × {{ createState.quantity }} 台</small></div></div><span class="aarrow">→</span>
-            <div class="astep"><span class="an">2</span><div><b>注入访问凭据</b><small>SSH 密钥 / 随机密码</small></div></div><span class="aarrow">→</span>
-            <div class="astep"><span class="an">3</span><div><b>分配 IP 与防火墙</b><small>公网 / 私网 + 策略</small></div></div><span class="aarrow">→</span>
-            <div class="astep"><span class="an">4</span><div><b>自动开机</b><small>提交 cloud-init</small></div></div><span class="aarrow">→</span>
-            <div class="astep final"><span class="an">✓</span><div><b>就绪可用</b><small>直接 SSH 登录</small></div></div>
-          </div>
-          <div class="auto-foot"><Icon name="info" size="xs" />每台主机会自动带上模板的默认标签；创建记录写入操作日志。</div>
-          <div class="auto-trust"><span><i>✓</i>凭据加密传输</span><span><i>✓</i>提交后自动开机</span><span><i>✓</i>失败可单台重试</span><span><i>✓</i>完整写入操作日志</span></div>
         </section>
       </div>
 
@@ -307,14 +291,12 @@ export default {
             <div class="field-label"><label>即将创建</label><span>{{ createState.quantity }} HOSTS · QUEUED</span></div>
             <div class="hostlist"><div v-for="(n, i) in namesPreview" :key="i" class="hrow"><span class="hi">{{ pad2(i + 1) }}</span><span class="hn">{{ n }}</span><span class="hs"><i></i>{{ selectedTemplate.ipMode === 'private_only' ? '私网 IP 待分配' : '公网 IPv4 待分配' }}</span></div><div v-if="!namesPreview.length" class="bv-no-preview">提交前将在这里预览 {{ createState.quantity }} 台主机名</div></div>
           </div>
-          <div class="co-cost"><div><small>估算费用 · 按 {{ createState.quantity }} 台计算</small><b>{{ costLabel }}<span v-if="costLabel !== '—'">/ 月</span></b></div><div class="cost-side">{{ activeConfig?.name || '' }} {{ activeConfig?.priceMonthly != null ? fmtMoney(activeConfig.priceMonthly) + ' / 台 / 月' : '' }}<br>按小时计费，可随时释放</div></div>
+          <div class="co-cost"><div><small>估算费用 · 按 {{ createState.quantity }} 台计算</small><b>{{ costLabel }}<span v-if="costLabel !== '—'">/ 月</span></b></div><div class="cost-side">{{ activeConfig?.name || '' }} {{ activeConfig?.priceMonthly != null ? fmtMoney(activeConfig.priceMonthly) + ' / 台 / 月' : '' }}</div></div>
           <button class="co-cta" :disabled="!canSubmit" @click="submitCreate"><span v-if="submitting" class="spin-ring"></span><Icon v-else name="bolt" size="s" />{{ submitting ? '正在创建…' : '创建并开机 ' + createState.quantity + ' 台' }}<Icon v-if="!submitting" name="arrowr" size="s" /></button>
-          <div class="co-foot">创建即开机，无需再手动 Boot · 完成后自动出现在「云主机」列表</div>
         </template>
         <div v-else class="bv-checkout-empty">{{ createOptionsLoading ? '正在读取账号资源…' : '请选择一套开机模板' }}</div>
       </aside>
     </div>
-    <div class="footnote"><span>创建前会再次校验配额、区域与名称；估算费用以实际账单为准。可离开此页面，任务会继续在后台执行。</span><span class="mono">LINODE · QUICK PROVISION / {{ createState.quantity }} HOSTS</span></div>
   </template>
 
   <!-- ================================================================ JOB -->

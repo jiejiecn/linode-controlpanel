@@ -315,7 +315,7 @@ export default {
 
   <div class="dom-nscallout">
     <span class="dom-nscallout-ico"><Icon name="info" size="s" /></span>
-    <span class="dom-nscallout-text"><b>NS 委托提示：</b>请先将注册商处的 NS 指向 Linode，解析才会在公网生效。<span class="dom-nscallout-sub">Linode 不提供注册商服务，NS 委托需在注册商处完成。</span></span>
+                <span class="dom-nscallout-text"><b>NS 委托提示：</b>请先将注册商处的 NS 指向 Linode，解析才会在公网生效。</span>
     <span class="sp"></span>
     <span class="dom-nschips"><span v-for="n in nsHosts" :key="n" class="mono">{{ n }}</span></span>
     <a class="dom-nsguide" :href="nsGuideUrl" target="_blank" rel="noopener">NS 指引 <Icon name="external" size="xs" /></a>
@@ -366,7 +366,6 @@ export default {
               </template>
               <template v-else>
                 <span class="ell dom-soamain" :title="d.soa_email || ''">{{ d.soa_email || '—' }}</span>
-                <div class="dom-soasub">SOA 邮箱 · 主域权威</div>
               </template>
             </td>
             <td>
@@ -472,7 +471,7 @@ export default {
           <div class="panel dom-recpanel">
             <div class="ph dom-recph">
               <Icon name="file" size="s" />解析记录
-              <span class="sub">共 {{ d.records.length }} 条业务记录 · 按类型筛选或使用顶部搜索</span>
+                <span class="sub">{{ d.records.length }} 条业务记录</span>
               <span class="sp"></span>
               <span class="dom-lastupd">最近更新 · {{ latestUpdate }}</span>
             </div>
@@ -481,7 +480,6 @@ export default {
                 <button v-for="t in recordTypeTabs" :key="t.value" type="button" class="dom-rchip" :class="['dom-rchip', { on: recordTypeFilter === t.value }, t.value !== 'all' ? 'dom-rt-' + t.value : '']" :aria-pressed="recordTypeFilter === t.value ? 'true' : 'false'" @click="recordTypeFilter = t.value">{{ t.label }} <b>{{ t.count }}</b></button>
               </div>
               <span class="sp"></span>
-              <span class="dom-rechint">按类型筛选 · 在顶部搜索主机记录或目标</span>
             </div>
             <div v-if="!d.records.length" class="dom-recempty">
               <div class="ei"><Icon name="file" size="l" /></div>

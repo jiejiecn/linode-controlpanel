@@ -7,9 +7,9 @@ export const MSTATUS = {
 export const MTYPE = { reboot: '重启', cold_migration: '冷迁移', live_migration: '在线迁移', migrate: '迁移', auto: '自动维护', power_off_on: '关机后重启' };
 export const MPOLICY = { 'linode/power_off_on': '关机后重启', 'linode/migrate': '自动迁移' };
 export const MGROUPS = [
-  { key: 'active', label: '进行中', icon: 'refresh', desc: '主机正在维护，可能会短暂不可用' },
-  { key: 'upcoming', label: '待执行', icon: 'calendar', desc: '按计划时间先后排列，请提前安排业务' },
-  { key: 'done', label: '已完成', icon: 'check', desc: '按完成时间倒序，包含已取消的记录' },
+  { key: 'active', label: '进行中', icon: 'refresh' },
+  { key: 'upcoming', label: '待执行', icon: 'calendar' },
+  { key: 'done', label: '已完成', icon: 'check' },
 ];
 
 export function maintenanceGroup(m) {

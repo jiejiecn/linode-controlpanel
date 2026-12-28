@@ -22,9 +22,9 @@ export default {
 <div class="tickets-page">
   <div class="kpis tk-kpis">
     <div class="kpi"><div class="t"><span class="ico"><Icon name="ticket" /></span>全部工单</div><div class="v">{{ stats.total }}<small>个工单</small></div></div>
-    <div class="kpi"><div class="t"><span class="ico orange"><Icon name="message" /></span>待处理</div><div class="v">{{ stats.new }}<small :class="stats.new ? 'o' : ''">{{ stats.new ? '等待支持团队响应' : '没有新的工单' }}</small></div></div>
-    <div class="kpi"><div class="t"><span class="ico blue"><Icon name="activity" /></span>处理中</div><div class="v">{{ stats.open }}<small>正在跟进</small></div></div>
-    <div class="kpi"><div class="t"><span class="ico"><Icon name="check" /></span>已关闭</div><div class="v">{{ stats.closed }}<small>历史记录</small></div></div>
+    <div class="kpi"><div class="t"><span class="ico orange"><Icon name="message" /></span>待处理</div><div class="v">{{ stats.new }}</div></div>
+    <div class="kpi"><div class="t"><span class="ico blue"><Icon name="activity" /></span>处理中</div><div class="v">{{ stats.open }}</div></div>
+    <div class="kpi"><div class="t"><span class="ico"><Icon name="check" /></span>已关闭</div><div class="v">{{ stats.closed }}</div></div>
   </div>
 
   <div v-for="a in failedAccounts" :key="a.id" class="alert" :class="a.errorKind === 'scope' ? 'o' : 'r'">
@@ -53,7 +53,7 @@ export default {
       <div v-else-if="!filtered.length" class="tk-list-empty">
         <div class="ei"><Icon :name="keyword || accountFilter || statusFilter !== 'all' ? 'search' : 'message'" size="l" /></div>
         <h3>{{ keyword || accountFilter || statusFilter !== 'all' ? '没有符合条件的工单' : '还没有支持工单' }}</h3>
-        <p>{{ keyword || accountFilter || statusFilter !== 'all' ? '调整账号、状态或搜索关键词后再试。' : '遇到资源或计费问题时，可以直接在这里向 Linode 支持团队提交工单。' }}</p>
+        <p v-if="keyword || accountFilter || statusFilter !== 'all'">调整账号、状态或搜索关键词后再试。</p>
         <button v-if="!items.length && canCreate" class="btn p" @click="openCreate"><Icon name="plus" size="s" />新建工单</button>
       </div>
       <div v-else class="tk-list-body">
@@ -77,7 +77,7 @@ export default {
       </div>
       <div v-else-if="!detail" class="tk-detail-empty">
         <div class="ei"><Icon name="message" size="l" /></div>
-        <h3>选择一张工单查看会话</h3><p>左侧选择已提交的工单，查看问题描述、支持团队的回复以及处理进度。</p>
+        <h3>选择一张工单查看会话</h3>
       </div>
       <template v-else>
         <header class="tk-detail-head">
@@ -126,7 +126,7 @@ export default {
     </section>
   </div>
 
-  <Modal :show="showCreate" title="创建支持工单" icon="message" :width="640" @close="showCreate = false" sub="工单会以所选 Linode 账号的身份提交给官方支持团队">
+  <Modal :show="showCreate" title="创建支持工单" icon="message" :width="640" @close="showCreate = false">
     <div class="tk-form">
       <div class="tk-form-row">
         <div class="field"><label>提交账号 <em>*</em></label>
@@ -147,10 +147,9 @@ export default {
       </div>
       <div class="field"><label>问题描述 <em>*</em></label>
         <textarea v-model="form.description" class="tk-textarea" rows="6" maxlength="65000" :disabled="creating" placeholder="请描述现象、发生时间、已经尝试过的步骤，以及受影响的资源名称或 ID。信息越完整，支持团队越容易定位问题。"></textarea>
-        <div class="hint"><span>提示：同一账号下同一问题只需提交一张工单。</span><span>{{ form.description.length }} / 65000</span></div>
+        <div class="hint"><span>{{ form.description.length }} / 65000</span></div>
       </div>
       <div v-if="createError" class="alert r" style="margin:0"><Icon name="alert" size="s" /><span>{{ createError }}</span></div>
-      <div class="tk-form-note"><Icon name="info" size="xs" /><span>工单会出现在「支持工单」中，支持团队的回复也会同步到这里。创建后也可以继续回复和补充信息。</span></div>
     </div>
     <template #footer>
       <button class="btn" :disabled="creating" @click="showCreate = false">取消</button>

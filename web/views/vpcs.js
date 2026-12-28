@@ -166,7 +166,7 @@ export default {
 
     <div class="kgrid">
       <div class="panel">
-        <div class="ph"><Icon name="lb" size="s" />子网拓扑<span class="sub">VPC → 子网 → 主机</span><span class="sp"></span>
+        <div class="ph"><Icon name="lb" size="s" />子网拓扑<span class="sp"></span>
           <span v-if="loading" class="spin-ring" style="color:var(--b1)"></span>
           <span class="dim" style="font-size:var(--fs-body);font-weight:400">{{ s.subnetCount }} 个子网 · {{ s.hostCount }} 台主机</span></div>
         <div class="topo">
@@ -202,7 +202,7 @@ export default {
       </div>
 
       <div class="panel">
-        <div class="ph"><Icon name="gauge" size="s" />主机分布<span class="sub">各子网主机数</span></div>
+        <div class="ph"><Icon name="gauge" size="s" />主机分布</div>
         <div class="pb">
           <div v-for="(sn, i) in s.subnets" :key="sn.id" class="share" :style="{ '--pc': colorOf(sn, i) }"><span class="nm" :title="sn.label">{{ sn.label }}</span>
             <div class="pbar"><i :style="{ width: (s.hostCount ? sn.hostCount / s.hostCount * 100 : 0) + '%' }"></i></div><b class="mono" style="width:44px;text-align:right">{{ sn.hostCount }} 台</b></div>
@@ -237,7 +237,7 @@ export default {
           <div style="min-width:0"><b style="font-weight:600">{{ a.name }}</b><div class="dim ell" style="font-size:var(--fs-body)">{{ a.email || a.username || a.id }}</div></div>
         </div>
       </div>
-      <div class="hint" :class="{ err: create.tried && clientCheck.fields.accountId }">{{ (create.tried && clientCheck.fields.accountId) || '只列出 Token 具备 VPC 读写权限（vpc:read_write）的账号。' }}</div>
+      <div class="hint" :class="{ err: create.tried && clientCheck.fields.accountId }">{{ (create.tried && clientCheck.fields.accountId) || '仅显示可写账号。' }}</div>
     </div>
 
     <div class="row2">
@@ -300,7 +300,6 @@ export default {
       <Icon name="alert" size="s" /><div><div v-for="(x, i) in clientCheck.summary" :key="i">{{ x }}</div></div>
     </div>
     <div v-if="create.tried && clientCheck.count" class="hint err" style="margin-top:0">请先修正上方标出的 {{ clientCheck.count }} 处问题，再提交创建。</div>
-    <div class="note b" style="margin-top:10px"><Icon name="info" size="s" /><span>VPC 与子网创建后立即生效，不额外收费；未自定义时 VPC 默认允许网段为 10.0.0.0/8、172.16.0.0/12、192.168.0.0/17。创建成功后会刷新列表，并可在提示中直接打开新 VPC 详情。</span></div>
   </template>
   <template #footer-left><span class="dim" style="font-size:var(--fs-body);display:inline-flex;gap:5px;align-items:center"><Icon name="refresh" size="xs" />调用 Linode 官方 POST /vpcs</span></template>
   <template #footer>

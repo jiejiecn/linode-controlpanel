@@ -84,8 +84,8 @@ test('D-09: lke view prefetches, gates and disables Dashboard when the URL is em
   assert.match(src, /当前集群未返回 Dashboard 地址/);
 });
 
-test('D-08: firewall editor no longer claims data comes from a local Mock demo account', () => {
+test('D-08: firewall editor reads options from the current account API without local Mock demo copy', () => {
   const src = read('web/views/firewall-editor.js');
   assert.doesNotMatch(src, /Mock 演示/);
-  assert.match(src, /页面数据通过面板服务读取自当前账号的 Linode API/);
+  assert.match(src, /api\('\/firewall-options'\)/);
 });
