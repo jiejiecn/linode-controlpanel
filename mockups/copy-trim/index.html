@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COPY TRIM · LUMEN 辅助文案减法对照</title>
+<link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<header class="site-top">
+  <div class="brandline">
+    <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span>
+    <b>Linode</b><span>CONSOLE</span><span class="sep">/</span><span>COPY TRIM</span><span class="sep">/</span><span class="cn">页面辅助文案减法 · 设计提案</span>
+  </div>
+  <span class="top-note">2026.12.28 · COPY AUDIT · 4 REPRESENTATIVE PAGES</span>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <div class="kicker"><span class="bar"></span>LESS EXPLAINING <span class="cn">/ 只删解释，不动数据和控件</span></div>
+      <h1>少一点解释，<span>多一点留白。</span></h1>
+      <p class="lede">这次只处理类似图中红线标注的同类内容：页标题下的职责自述、字段与步骤旁的教程、默认值说明、重复限制，以及流程旁白、隐私保证、费用免责、按钮下补充句和页脚。数据、指标、表格、表单字段、校验、价格与操作保持不变。下面 4 个页面使用同一份 mock 数据、同一 1600 × 1000 画幅。</p>
+      <div class="hero-actions">
+        <a class="btn p" href="00-design-board.png">查看设计总览 <span class="arrow">↗</span></a>
+        <a class="btn" href="#all-boards">四屏对照长图 <span class="arrow">↓</span></a>
+        <a class="btn" href="README.md">查看整理说明</a>
+      </div>
+    </div>
+    <div class="hero-stats" aria-label="方案摘要">
+      <div><b class="accent">−1082字</b><span>删除 / 缩短的可见文案</span></div>
+      <div><b>33</b><span>条辅助说明</span></div>
+      <div><b>0</b><span>生产代码改动</span></div>
+    </div>
+  </section>
+
+  <section class="viewer-card" aria-label="修改前后互动对照">
+    <div class="viewer-top">
+      <div class="page-tabs" role="tablist" aria-label="选择代表页面">
+        <button class="page-tab on" role="tab" aria-selected="true"><span class="num">01</span>云主机<span class="delta">−27字</span></button>
+        <button class="page-tab" role="tab" aria-selected="false"><span class="num">02</span>防火墙<span class="delta">−16字</span></button>
+        <button class="page-tab" role="tab" aria-selected="false"><span class="num">03</span>创建负载均衡<span class="delta">−703字</span></button>
+        <button class="page-tab" role="tab" aria-selected="false"><span class="num">04</span>创建集群<span class="delta">−336字</span></button>
+      </div>
+      <div class="view-links">
+        <a href="compare-01-instances.png" id="link-compare">打开对照长图 <span class="out">↗</span></a>
+        <a href="01-instances-after.png" id="link-source">打开简化稿原图 <span class="out">↗</span></a>
+      </div>
+    </div>
+
+    <div class="viewer-meta">
+      <div>
+        <div class="kicker" id="page-kicker"><span class="bar"></span>01 / INSTANCES · 修改前后对照</div>
+        <h2 id="page-summary">标题已经说清楚，副标题可以退场。</h2>
+      </div>
+      <div class="stat-badge"><b id="page-stat">−27 字</b><span>删除的说明文案</span></div>
+    </div>
+
+    <div class="stage-labels">
+      <span class="tag left">BEFORE · 当前 LUMEN</span>
+      <span class="tag right"><i class="spark"></i>AFTER · 只动辅助文案</span>
+    </div>
+    <div class="compare-stage" id="stage" style="--split:50%" aria-label="左右拖动中线比较修改前后">
+      <img id="before-img" src="01-instances-before.png" alt="云主机 · 修改前" draggable="false">
+      <div class="after-layer"><img id="after-img" src="01-instances-after.png" alt="云主机 · 只删辅助文案" draggable="false"></div>
+      <div class="divider"><span class="handle">↔</span></div>
+    </div>
+
+    <div class="viewer-foot">
+      <span class="end">← 修改前</span>
+      <div class="range-wrap"><input class="compare-range" id="slider" type="range" min="0" max="100" value="50" step="1" aria-label="修改前后对比位置"><span class="hint">拖动中线，或用 ← → 键</span></div>
+      <span class="end right">修改后 →</span>
+    </div>
+  </section>
+
+  <section class="insights" id="insights" aria-label="本页的删改动作"></section>
+
+  <div class="section-head" id="all-boards">
+    <h2>四屏完整对照长图</h2>
+    <span>PNG · 2480 × 1080 · 适合放大评审或转发</span>
+  </div>
+  <section class="board-links" aria-label="全部对照长图">
+    <a class="board-link main" href="00-design-board.png"><div class="thumb"><img src="00-design-board.png" alt="COPY TRIM 设计总览"></div><div class="label"><b>设计总览</b><span>4 PAGES</span></div></a>
+    <a class="board-link" href="compare-01-instances.png"><div class="thumb"><img src="compare-01-instances.png" alt="云主机修改前后对照"></div><div class="label"><b>01 云主机</b><span>−27字</span></div></a>
+    <a class="board-link" href="compare-02-firewalls.png"><div class="thumb"><img src="compare-02-firewalls.png" alt="防火墙修改前后对照"></div><div class="label"><b>02 防火墙</b><span>−16字</span></div></a>
+    <a class="board-link" href="compare-03-loadbalancer-create.png"><div class="thumb"><img src="compare-03-loadbalancer-create.png" alt="创建负载均衡修改前后对照"></div><div class="label"><b>03 创建负载均衡</b><span>−703字</span></div></a>
+    <a class="board-link" href="compare-04-kubernetes-create.png"><div class="thumb"><img src="compare-04-kubernetes-create.png" alt="创建 Kubernetes 集群修改前后对照"></div><div class="label"><b>04 创建集群</b><span>−336字</span></div></a>
+  </section>
+
+  <footer class="gallery-foot">
+    <span>STATIC COPY PROPOSAL · 未改动生产代码 · 4 个页面均为 1600 × 1000 独立截图</span>
+    <span>字符量按 body.innerText 去除空白统计（含顶栏） · <a href="README.md">整理说明 README</a></span>
+  </footer>
+</main>
+<script src="gallery.js"></script>
+</body>
+</html>

@@ -1,0 +1,2072 @@
+{
+  "overview": {
+    "title": "概览",
+    "subtitle": "跨账号云资源总览、待付费用与支持工单状态",
+    "visibleChars": 1109,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "跨账号云资源总览、待付费用与支持工单状态"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "全部正常"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 测试账号 海外业务"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "24 运行中"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "运行中 24 其他 4"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "本计费周期 · 未出账"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 $186.42 测试账号 $12.80 海外业务 $97.15"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "配额 30.0 TB · 72%"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "已用 21.5 TB 剩余 8,531 GB"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "新提交，等待支持团队响应"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "正在跟进的工单"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "已解决并归档"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "最近更新 2026/12/28 05:34:56 · 点击查看会话"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "按账号显示资源数量与本期待付费用"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim nowrap",
+        "text": "ACME Cloud Ltd. · lumen-pr@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "USD"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "台 · 10 运行"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "GB"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "GB · 4 卷"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "集群 · 7 节点"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "个 · 16 子网"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim nowrap",
+        "text": "ACME Cloud Ltd. · lumen-de@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "台 · 8 运行"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "GB · 1 卷"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "集群 · 3 节点"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "个 · 1 子网"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim nowrap",
+        "text": "ACME Global Inc. · lumen-gl@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "台 · 6 运行"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "个 · 3 子网"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim",
+        "text": "待付账单取自 Linode 账户的 balance_uninvoiced（本期已产生、尚未出账的费用），最终金额以 Linode 账单为准。点击资源格可跳到对应列表并按该账号搜索。"
+      }
+    ],
+    "route": "?tab=overview"
+  },
+  "instances": {
+    "title": "云主机",
+    "subtitle": "管理 3 个账号下的云主机实例；查看规格、IP、流量与监控",
+    "visibleChars": 2566,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "管理 3 个账号下的云主机实例；查看规格、IP、流量与监控"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 12 测试账号 9 海外业务 7"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "86%"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "运行中 24 已关机 3 其他 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "1 台状态变化中"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "6 个卷"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "已挂载 3 未挂载 3"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2025/6/14"
+      }
+    ],
+    "route": "?tab=instances"
+  },
+  "boot": {
+    "title": "开机模板",
+    "subtitle": "",
+    "visibleChars": 2567,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "把 OS、登录方式、网络与防火墙封装成一套可复用的开机配方；选好即用，不必每次从头配置。"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "套模板"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "个账号"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "来自已就绪主机"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "尚无已完成任务"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "Debian 12 · Nginx，对外提供 HTTP(S) 的生产主机"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "禁用密码登录"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "prod-vpc · web"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "4 入站 · 默认拒绝"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "cloud-init · 自动执行"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "Ubuntu 24.04 LTS · Docker Engine + Compose v2"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "Rocky Linux 9 · 仅私网 VPC 的内部服务基础环境"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "prod-vpc · db"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "3 入站 · 默认拒绝"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "Ubuntu 22.04 LTS · GitLab Runner（Docker executor）"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "自动分配"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "staging-vpc · default"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "1 入站 · 默认拒绝"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "eu-vpc · edge"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "2 入站 · 默认拒绝"
+      },
+      {
+        "tag": "DIV",
+        "cls": "footnote",
+        "text": "模板是“怎么开机”的配方，不绑定硬件大小；配置、数量（1–10 台）和区域在每次创建时决定。修改模板只影响之后新建的主机。 LINODE · BOOT TEMPLATES / 12 TOTAL"
+      }
+    ],
+    "route": "?tab=boot"
+  },
+  "nodebalancers": {
+    "title": "负载均衡",
+    "subtitle": "管理公网入口、监听端口与后端节点健康状态",
+    "visibleChars": 568,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "管理公网入口、监听端口与后端节点健康状态"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "普通 3 高级 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "r",
+        "text": "3 个异常"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "正常 6 异常 3"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "入 23.8 GB 出 55.5 GB"
+      }
+    ],
+    "route": "?tab=nodebalancers"
+  },
+  "volumes": {
+    "title": "块存储",
+    "subtitle": "管理块存储卷、挂载关系与容量",
+    "visibleChars": 771,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "管理块存储卷、挂载关系与容量"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 4 测试账号 1 海外业务 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "50%"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "已挂载 3 未挂载 3"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "已挂载 350 GB 未挂载 490 GB"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mute",
+        "text": "未挂载"
+      }
+    ],
+    "route": "?tab=volumes"
+  },
+  "lke": {
+    "title": "Kubernetes 集群",
+    "subtitle": "",
+    "visibleChars": 782,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "创建与管理 Linode Kubernetes Engine 集群；节点池、升级与控制平面访问边界都在这里。"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "个 · 3 个账号"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "GB"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "prod-admin@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "#312451 · 创建于 2025-08-02"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "6 / 7 Ready"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "dev-ops@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "#298811 · 创建于 2025-08-02"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "3 / 3 Ready"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "global-admin@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "#330124 · 创建于 2025-08-02"
+      }
+    ],
+    "route": "?tab=lke"
+  },
+  "images": {
+    "title": "镜像",
+    "subtitle": "管理私有镜像、地域副本与公共镜像",
+    "visibleChars": 740,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "管理私有镜像、地域副本与公共镜像"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "3 个账号"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "手动 5 自动 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "≈ $3.20/月"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "2 个复制中"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "r",
+        "text": "最近一个 5 天后删除"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim",
+        "text": "Nginx + Node 22 基础镜像，含监控 agent"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/11/3"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim",
+        "text": "PostgreSQL 16 + pgbouncer"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/9/20"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim",
+        "text": "删除主机时自动生成"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "5 天后过期"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/11/24"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim",
+        "text": "GitHub Actions self-hosted runner"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/12/28"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim",
+        "text": "Envoy 1.31 边缘代理"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/7/14"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim",
+        "text": "旧版业务镜像，待迁移"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2025/12/30"
+      }
+    ],
+    "route": "?tab=images"
+  },
+  "credentials": {
+    "title": "凭据中心",
+    "subtitle": "",
+    "visibleChars": 687,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "集中管理 SSH 公钥与 HTTPS 证书。创建云主机或负载均衡时直接引用，不再重复上传。"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "把公钥"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "可用 0 · 停用 0"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "张证书"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "有效 1 · 需关注 0"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "处引用"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "覆盖 3 个账号"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "条提醒"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "cv-attention-link",
+        "text": "查看 →"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "上传 OpenSSH 公钥后，创建主机时就能直接选择并注入，不需要重复粘贴。"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "仍被主机、开机任务或模板引用的公钥不能直接删除；停用只影响之后的新建，不会回收已注入的公钥。"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "创建主机时选择 1–N 把公钥写入 authorized_keys；刚上传的密钥会即时出现在可选列表。"
+      },
+      {
+        "tag": "DIV",
+        "cls": "footnote cv-foot",
+        "text": "凭据保存在本机数据目录；SSH 仅保存公钥，HTTPS 私钥加密存储；所有创建操作都会再次校验权限与引用关系。 LUMEN · CREDENTIAL CENTER / LOCAL VAULT"
+      }
+    ],
+    "route": "?tab=credentials"
+  },
+  "vpcs": {
+    "title": "VPC",
+    "subtitle": "跨地域虚拟私有网络与子网",
+    "visibleChars": 1115,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "跨地域虚拟私有网络与子网"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "4 个地域"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 4 测试账号 1 海外业务 2"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "15 个子网未接入主机"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "有主机 5 空子网 15"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "占全部主机 25%"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "已接入 VPC 7 未接入 21"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "IPv4 地址范围"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "10.0.0.0/8 6 172.16.0.0/12 1 192.168.0.0/17 1"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ell",
+        "text": "生产业务内网"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "4 个子网"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/6/1"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ell",
+        "text": "生产业务内网（区域网络方案）"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/11/25"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ell",
+        "text": "#851120"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "1 个子网"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/8/14"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ell",
+        "text": "欧洲边缘"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/7/8"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ell",
+        "text": "#852077"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "2 个子网"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/10/20"
+      }
+    ],
+    "route": "?tab=vpcs"
+  },
+  "firewalls": {
+    "title": "防火墙",
+    "subtitle": "统一管理云端防火墙规则与设备绑定",
+    "visibleChars": 796,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "统一管理云端防火墙规则与设备绑定"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "1 个已停用"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "已启用 5 已停用 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "1 个防火墙未绑定"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "云主机 8 负载均衡 1 网络接口 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "入站 13 · 出站 2"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "入站 13 出站 2"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "r",
+        "text": "对公网开放全部端口 / 远程登录端口"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "全部放行 1 SSH 对公网 1"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "入站"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "出站"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/11/27 18:12"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/11/2 00:40"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mono mute",
+        "text": "#173119001"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mute",
+        "text": "未绑定任何设备"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/5/10 18:00"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mono mute",
+        "text": "#174200310"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "2026/10/17 22:22"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mono mute",
+        "text": "#175300450"
+      }
+    ],
+    "route": "?tab=firewalls"
+  },
+  "reservedips": {
+    "title": "Reserved IP",
+    "subtitle": "管理独立的公网 IPv4 入口，与 Linode / NodeBalancer 生命周期解耦",
+    "visibleChars": 1307,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "管理独立的公网 IPv4 入口，与 Linode / NodeBalancer 生命周期解耦"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "3 个账号 · 3 个地域 · 全部为公网 IPv4"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 3 测试账号 2 海外业务 2"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "2 个 Linode · 2 个 NodeBalancer"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "Linode 2 NodeBalancer 2"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "未绑定也计费"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "可写账号 3 只读账号 0"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "估算 · 7 × $0.0068/小时 × 730h"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 $14.89 测试账号 $9.93 海外业务 $9.93"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "mono",
+        "text": "ap-northeast"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "Linode · #101"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "mono",
+        "text": "255.255.255.0 · /24"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "自定义 PTR"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "NodeBalancer · #301"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "mono",
+        "text": "ap-south"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "Linode · #201"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "mono",
+        "text": "eu-central"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "NodeBalancer · #303"
+      }
+    ],
+    "route": "?tab=reservedips"
+  },
+  "domains": {
+    "title": "域名",
+    "subtitle": "管理 Linode DNS Manager 权威域名、解析记录与区域文件",
+    "visibleChars": 1055,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "管理 Linode DNS Manager 权威域名、解析记录与区域文件"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "3 个账号 · 主域 5 / 从域 1"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "主域 5 从域 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "1 个已停用 · 由 DNS Manager 渲染"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "活跃 5 已停用 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "主域 · 1 从域"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "不含系统 NS / SOA · 随列表懒加载"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "主域记录 44 从域记录 4"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "3600s"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "300s"
+      }
+    ],
+    "route": "?tab=domains"
+  },
+  "placementgroups": {
+    "title": "置放群组",
+    "subtitle": "通过亲和 / 反亲和策略控制实例的宿主机分布",
+    "visibleChars": 631,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "通过亲和 / 反亲和策略控制实例的宿主机分布"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "3 个地域"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 2 测试账号 1 海外业务 1"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "合规 3 不合规 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "r",
+        "text": "1 台主机未满足规则"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "占全部主机 18%"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "反亲和 5 亲和 0"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "#799628"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mute",
+        "text": "（分散到不同宿主机）"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "#799702"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "#801133"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mute",
+        "text": "（集中到同一宿主机）"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mute",
+        "text": "暂无成员"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "#803410"
+      }
+    ],
+    "route": "?tab=placementgroups"
+  },
+  "events": {
+    "title": "操作日志",
+    "subtitle": "回看跨账号的每一次电源、网络与存储操作",
+    "visibleChars": 8389,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "回看跨账号的每一次电源、网络与存储操作"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "最近 30 天"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 52 测试账号 33 海外业务 31"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "开机 · 关机 · 重启"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "3 次删除"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "r",
+        "text": "需要关注"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "2 小时前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "token_create"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "3 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode_reboot"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "4 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "firewall_rules_update"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "5 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode_snapshot"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "mute",
+        "text": "系统"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "6 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode_delete"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode_shutdown"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "7 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "8 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "9 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode_resize"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "10 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "11 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "12 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "nodebalancer_create"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "13 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "14 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "15 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "volume_create"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "18 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "vpc_create"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "20 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode_boot"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode_create"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "21 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "22 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "host_reboot"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "23 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "24 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "25 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "26 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "27 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "28 天前"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "29 天前"
+      }
+    ],
+    "route": "?tab=events"
+  },
+  "maintenance": {
+    "title": "维护日志",
+    "subtitle": "查看平台维护计划与主机影响范围",
+    "visibleChars": 1205,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "查看平台维护计划与主机影响范围"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "主机可能短暂不可用"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "最近一次 12-31 00:16"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "已排期 2 待安排 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "含 2 条已取消"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "已完成 2 已取消 2"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 4 测试账号 2 海外业务 2"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "主机正在维护，可能会短暂不可用"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "云主机"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ts",
+        "text": "计划 2026-12-28 05:46 · 已进行 21 分钟"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode/power_off_on"
+      },
+      {
+        "tag": "TD",
+        "cls": "dim",
+        "text": "平台维护"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "按计划时间先后排列，请提前安排业务"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mono mute",
+        "text": "linode/migrate"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "按完成时间倒序，包含已取消的记录"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ts",
+        "text": "开始 2026-12-17 06:16 · 用时 6 分钟"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ts",
+        "text": "开始 2026-12-09 06:16 · 用时 23 分钟"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute ts",
+        "text": "2026-10-20 07:16 取消"
+      }
+    ],
+    "route": "?tab=maintenance"
+  },
+  "tickets": {
+    "title": "支持工单",
+    "subtitle": "查看、回复并创建 Linode 支持工单",
+    "visibleChars": 1574,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "查看、回复并创建 Linode 支持工单"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "个工单"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "o",
+        "text": "等待支持团队响应"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "正在跟进"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "历史记录"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "收到 db-master 的计划维护通知，维护期间数据库会短暂重启。想确认 12 月 23 日 17:15 的窗口是否可以…"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "us-edge-ha 置放群组里 us-backup 被标记为不合规，当前策略是宽松，实例已经自动迁移过一次仍然显示不合规…"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "我们在雅加达有一台缓存主机，想确认它的出站流量是计入全局流量池还是独立计费，以及超额后的单价是多少。"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "prod-k8s 的 compute 节点池昨晚从 1 台扩到 2 台，新节点 lke312451-503-4eafb1 …"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "staging-api 从今天早上开始无法用原来的密钥 SSH 登录，控制台显示运行中。安全组没有改动，请问能否协助确认主…"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "ci-runner 经常在夜间自动关机，想确认是平台维护还是账户触发了自动关机策略。"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "想了解 jp-osa-1 到 eu-central 的对象复制一般需要多久，以及是否有办法查看单个对象的复制状态。"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "账号导出的金额列和页面显示不一致，请问 CSV 中的金额是否包含税费？"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "把 backup-vol 重新挂载到 web-prod-01 时提示设备忙，尝试先卸载后仍然失败，麻烦检查卷是否还在旧主机…"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "从新加坡访问法兰克福的 eu-gateway 时延从 180ms 升到 260ms，想确认是否为平台网络问题。"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "收到 db-master 的计划维护通知，维护期间数据库会短暂重启。想确认 12 月 23 日 17:15 的窗口是否可以保留，以及重启通常需要多久。"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "您好，维护预计在 17:15 UTC 开始，单次重启通常不超过 3 分钟。若窗口不合适，我们可以为您安排一次免费迁移到其他宿主机，请告知偏好的时间段。"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "谢谢。12 月 23 日 17:15 的窗口可以保留，我们会提前把只读副本切换到备用节点。"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "以 admin 的身份发送"
+      }
+    ],
+    "route": "?tab=tickets"
+  },
+  "billing": {
+    "title": "历史账单",
+    "subtitle": "按月查看各账号的账单金额、费用构成与环比变化",
+    "visibleChars": 973,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "按月查看各账号的账单金额、费用构成与环比变化"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "2026-01 ~ 2026-12 账单"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 $21,547 测试账号 $1,129 海外业务 $7,406"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "按 12 期账单平均"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "r",
+        "text": "环比 ▲ 4.3%"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 $2,106 测试账号 $125 海外业务 $978"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "12月用量 · 1月 1 日出账"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "生产账号 $186.42 测试账号 $12.80 海外业务 $97.15"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sub ell",
+        "text": "按出账月份 · 每月 1 日出账，金额为上月用量（含税）"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sub",
+        "text": "账号 × 月份 · 点击金额查看该期账单明细"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "dim",
+        "text": "共 35 张账单"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "2026"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mute",
+        "text": "未出账"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mxfoot",
+        "text": "— 表示该月没有账单（账号尚未开通或当月没有出账） $0 表示有账单但金额为 0 颜色越深表示该月费用在该账号 12 个月中越高"
+      }
+    ],
+    "route": "?tab=billing"
+  },
+  "transfer": {
+    "title": "流量使用",
+    "subtitle": "追踪各账号流量池使用、趋势与月底预测",
+    "visibleChars": 789,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "追踪各账号流量池使用、趋势与月底预测"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "配额 38 TB · 67%"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "d",
+        "text": "按本月日均估算"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "r",
+        "text": "1 个账号将超额"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim ell",
+        "text": "prod-admin@example.com"
+      },
+      {
+        "tag": "DIV",
+        "cls": "foot",
+        "text": "预计超额费用 $0.00 明细"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim ell",
+        "text": "dev-ops@example.com"
+      },
+      {
+        "tag": "DIV",
+        "cls": "dim ell",
+        "text": "global-admin@example.com"
+      },
+      {
+        "tag": "DIV",
+        "cls": "foot",
+        "text": "预计超额费用 $8.12 明细"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sub",
+        "text": "红标为当月超额费用（$1 以上，悬停查看明细）"
+      }
+    ],
+    "route": "?tab=transfer"
+  },
+  "lb-create": {
+    "title": "负载均衡",
+    "subtitle": "管理公网入口、监听端口与后端节点健康状态",
+    "visibleChars": 2589,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "管理公网入口、监听端口与后端节点健康状态"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "普通 3 高级 1"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "r",
+        "text": "3 个异常"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "正常 6 异常 3"
+      },
+      {
+        "tag": "DIV",
+        "cls": "kleg",
+        "text": "入 23.8 GB 出 55.5 GB"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "配置监听规则与后端节点；HTTPS 证书直接引用平台凭据中心，不再临时上传。"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "desc",
+        "text": "名称、账号、区域与类型；创建后可调整名称与连接限速"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "desc",
+        "text": "选择同账号、同地域且带私网 IPv4 的主机"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "10.0.1.2"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "10.0.1.3"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "10.0.2.2"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "10.0.2.3"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "192.168.138.11"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "192.168.130.12"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "192.168.131.13"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "192.168.132.14"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "192.168.133.15"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "192.168.134.16"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "192.168.135.17"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "健康检查 GET /healthz · TLS 在负载均衡终止"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "不提供自动 301；避免在 LB 层误标为重定向"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "Linode NodeBalancer 不提供自动 HTTP→HTTPS 重定向，需要由后端应用返回 301。"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "desc",
+        "text": "从凭据中心选择已通过验证的证书，不在此处粘贴私钥"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "hint",
+        "text": "仅显示适用于「生产账号」且未过期的证书"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "Lumen Test Intermediate CA · ECDSA P-256"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "PRIMARY DOMAIN / 主域名"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "自动解析域名、签发机构与有效期"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "*.wanshinet.cn 等 2 个名称 · 私钥与证书配对已验证"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "cipher_suite = recommended，使用平台推荐的安全套件"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "Linode NodeBalancer 不支持 SNI 多证书；多域名请使用一张 SAN 证书"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "不会把证书推送到其他负载均衡；后续替换凭据后，也不会自动切换已运行的监听。"
+      },
+      {
+        "tag": "DIV",
+        "cls": "copy",
+        "text": "lb-https-01 普通 NodeBalancer · Tokyo, JP ap-northeast"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "普通 NodeBalancer · Tokyo, JP ap-northeast"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "后端节点"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sub",
+        "text": "私网可达"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "监听规则"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sub",
+        "text": "HTTPS · HTTP"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "Lumen Test Intermediate CA · *.wanshinet.cn"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "lb-https-01 无冲突"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "2 个节点 · 私网可达 · VPC 10.0.1.244/30"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "wanshinet-cn-cert · 剩余 142 天"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "自动完成"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "2 个节点"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "HTTPS 443"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "可接管流量"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "私钥在服务端解密，不会出现在浏览器或操作日志中。"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "估算费用 · 普通 NodeBalancer"
+      },
+      {
+        "tag": "DIV",
+        "cls": "lbc-foot",
+        "text": "创建后自动分配公网地址；后端节点需与 LB 同账号同地域。"
+      },
+      {
+        "tag": "DIV",
+        "cls": "footnote lbcreate-foot",
+        "text": "HTTPS 在 NodeBalancer 终止；每个监听使用 1 张证书（不支持 SNI 多证书）。HTTP→HTTPS 跳转由后端应用配置，平台不会把未实现的能力写成自动 301。 LUMEN · CREATE NODEBALANCER"
+      }
+    ],
+    "route": "?tab=nodebalancers → 创建负载均衡"
+  },
+  "lke-create": {
+    "title": "创建 Kubernetes 集群",
+    "subtitle": "",
+    "visibleChars": 1209,
+    "items": [
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "选择基础信息；之后配置控制平面访问边界、节点池，并提交给 Linode 异步创建。"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "BASICS & VERSION"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "CONTROL PLANE"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "NODE POOLS"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "名称、归属账号、地域与 Kubernetes 版本；选项来自当前账号的 Linode API。"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "显示名称，可稍后修改"
+      },
+      {
+        "tag": "DIV",
+        "cls": "form-hint",
+        "text": "1–32 个字符；不能与当前账号下已有集群重名。"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "决定 Token、地域与配额"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "prod-admin@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "dev-ops@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "global-admin@example.com"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "集群运行位置，创建后不可更改"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "当前选择 · SELECTED REGION"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "ASIA"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "rp-note",
+        "text": "国家 / 州标注在区域名称旁"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "可用版本由 API 提供"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "创建时部署最新补丁"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "上一个可用次版本"
+      },
+      {
+        "tag": "DIV",
+        "cls": "form-hint",
+        "text": "只能升级到下一个次版本，不支持降级；实际升级目标以创建后 API 返回为准。"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "可选，用于组织与搜索"
+      },
+      {
+        "tag": "DIV",
+        "cls": "form-hint",
+        "text": "多个标签用逗号或空格分隔；仅允许字母、数字、点、短横线、下划线与冒号，每个最多 50 字符。"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "hint",
+        "text": "步骤 1 / 3 · 基础信息完整"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "生产账号 · 东京 2 ap-northeast"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "Kubernetes 版本"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "地域"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "归属账号"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "控制平面"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "单个控制平面副本"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "未启用 · 公网可访问 API Server"
+      },
+      {
+        "tag": "SMALL",
+        "cls": "",
+        "text": "估算费用"
+      },
+      {
+        "tag": "P",
+        "cls": "",
+        "text": "添加节点池后生成月费用估算；控制平面与节点按当前账号可见目录价格计算。"
+      }
+    ],
+    "route": "?tab=lke → 创建集群"
+  }
+}

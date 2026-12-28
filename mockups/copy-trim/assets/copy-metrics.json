@@ -1,0 +1,230 @@
+{
+  "capturedAt": "2026-12-28T14:20:10.132Z",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "pages": {
+    "instances": {
+      "file": "01-instances",
+      "route": "?tab=instances",
+      "state": "默认列表页",
+      "beforeChars": 2566,
+      "afterChars": 2539,
+      "removedChars": 27,
+      "reductionPct": 1.1,
+      "items": [
+        {
+          "action": "hide",
+          "group": "页面头副标题",
+          "text": "管理 3 个账号下的云主机实例；查看规格、IP、流量与监控"
+        }
+      ]
+    },
+    "firewalls": {
+      "file": "02-firewalls",
+      "route": "?tab=firewalls",
+      "state": "默认列表页",
+      "beforeChars": 796,
+      "afterChars": 780,
+      "removedChars": 16,
+      "reductionPct": 2,
+      "items": [
+        {
+          "action": "hide",
+          "group": "页面头副标题",
+          "text": "统一管理云端防火墙规则与设备绑定"
+        }
+      ]
+    },
+    "loadbalancer-create": {
+      "file": "03-loadbalancer-create",
+      "route": "?tab=nodebalancers",
+      "state": "创建负载均衡 · HTTPS 终止",
+      "beforeChars": 2589,
+      "afterChars": 1886,
+      "removedChars": 703,
+      "reductionPct": 27.2,
+      "items": [
+        {
+          "action": "hide",
+          "group": "页面头副标题",
+          "text": "配置监听规则与后端节点；HTTPS 证书直接引用平台凭据中心，不再临时上传。"
+        },
+        {
+          "action": "hide",
+          "group": "步骤说明",
+          "text": "名称、账号、区域与类型；创建后可调整名称与连接限速"
+        },
+        {
+          "action": "hide",
+          "group": "步骤说明",
+          "text": "选择同账号、同地域且带私网 IPv4 的主机"
+        },
+        {
+          "action": "hide",
+          "group": "步骤说明",
+          "text": "从凭据中心选择已通过验证的证书，不在此处粘贴私钥"
+        },
+        {
+          "action": "hide",
+          "group": "证书范围说明",
+          "text": "仅显示适用于「生产账号」且未过期的证书"
+        },
+        {
+          "action": "hide",
+          "group": "上传说明",
+          "text": "自动解析域名、签发机构与有效期"
+        },
+        {
+          "action": "hide",
+          "group": "不可编辑的平台默认值说明",
+          "text": "TLS 推荐加密套件 cipher_suite = recommended，使用平台推荐的安全套件 recommended 每个 HTTPS 监听 1 张证书 Linode NodeBalancer 不支持 SNI 多证书；多域名请使用一张 SAN 证书 不支持 SNI"
+        },
+        {
+          "action": "hide",
+          "group": "证书作用域与后续行为说明",
+          "text": "仅用于本次创建的 lb-https-01 不会把证书推送到其他负载均衡；后续替换凭据后，也不会自动切换已运行的监听。"
+        },
+        {
+          "action": "hide",
+          "group": "规则型校验说明（应在校验失败时出现）",
+          "text": "以下情况会自动阻止创建：证书已过期或停用、私钥无法解密，或证书不适用于当前账号。"
+        },
+        {
+          "action": "hide",
+          "group": "与左侧重复的凭据处理说明",
+          "text": "证书只用于本次创建 私钥在服务端解密，不会出现在浏览器或操作日志中。"
+        },
+        {
+          "action": "hide",
+          "group": "自动完成流程旁白",
+          "text": "创建后自动完成 AUTOMATION 1 分配公网地址 自动完成 → 2 配置监听与后端 2 个节点 → 3 部署证书与规则 HTTPS 443 → ✓ 就绪 可接管流量"
+        },
+        {
+          "action": "hide",
+          "group": "费用免责与计费方式旁白",
+          "text": "按小时计费，可随时释放 最终以 Linode 实际账单为准"
+        },
+        {
+          "action": "hide",
+          "group": "重复的创建后说明",
+          "text": "创建后自动分配公网地址；后端节点需与 LB 同账号同地域。"
+        },
+        {
+          "action": "hide",
+          "group": "重复的页脚说明",
+          "text": "HTTPS 在 NodeBalancer 终止；每个监听使用 1 张证书（不支持 SNI 多证书）。HTTP→HTTPS 跳转由后端应用配置，平台不会把未实现的能力写成自动 301。 LUMEN · CREATE NODEBALANCER"
+        },
+        {
+          "action": "shorten",
+          "group": "同一限制只保留一句短说明",
+          "text": "Linode NodeBalancer 不提供自动 HTTP→HTTPS 重定向，需要由后端应用返回 301。",
+          "replacement": "不自动跳转 HTTPS"
+        },
+        {
+          "action": "hide",
+          "group": "重复重定向说明",
+          "text": "不提供自动 301；避免在 LB 层误标为重定向"
+        },
+        {
+          "action": "shorten",
+          "group": "删除括号内解释",
+          "text": "转发 到后端 :80（HTTP→HTTPS 请在后端应用处理）",
+          "replacement": "转发到后端 :80"
+        },
+        {
+          "action": "hide",
+          "group": "重复的默认值标签",
+          "text": "recommended"
+        }
+      ]
+    },
+    "kubernetes-create": {
+      "file": "04-kubernetes-create",
+      "route": "?tab=lke",
+      "state": "创建 Kubernetes 集群 · 第一步",
+      "beforeChars": 1209,
+      "afterChars": 873,
+      "removedChars": 336,
+      "reductionPct": 27.8,
+      "items": [
+        {
+          "action": "hide",
+          "group": "页面头副标题",
+          "text": "选择基础信息；之后配置控制平面访问边界、节点池，并提交给 Linode 异步创建。"
+        },
+        {
+          "action": "hide",
+          "group": "章节说明",
+          "text": "名称、归属账号、地域与 Kubernetes 版本；选项来自当前账号的 Linode API。"
+        },
+        {
+          "action": "hide",
+          "group": "字段名已说明，标签下解释",
+          "text": "显示名称，可稍后修改"
+        },
+        {
+          "action": "hide",
+          "group": "字段名已说明，标签下解释",
+          "text": "决定 Token、地域与配额"
+        },
+        {
+          "action": "shorten",
+          "group": "只保留影响选择的约束",
+          "text": "集群运行位置，创建后不可更改",
+          "replacement": "创建后不可更改"
+        },
+        {
+          "action": "hide",
+          "group": "字段名已说明，标签下解释",
+          "text": "可用版本由 API 提供"
+        },
+        {
+          "action": "hide",
+          "group": "字段名已说明，标签下解释",
+          "text": "可选，用于组织与搜索"
+        },
+        {
+          "action": "hide",
+          "group": "地域选择器脚注",
+          "text": "仅显示当前账号可用且支持 Kubernetes 的地域；地域创建后不可更改。切换大区不会改变已选地域。"
+        },
+        {
+          "action": "hide",
+          "group": "对界面自身的注释",
+          "text": "国家 / 州标注在区域名称旁"
+        },
+        {
+          "action": "shorten",
+          "group": "版本说明缩短为影响决策的约束",
+          "text": "只能升级到下一个次版本，不支持降级；实际升级目标以创建后 API 返回为准。",
+          "replacement": "仅可逐次升级，不支持降级。"
+        },
+        {
+          "action": "shorten",
+          "group": "保留安全提醒，删掉功能介绍",
+          "text": "创建成功后可查看集群详情、下载 kubeconfig 或使用 LKE Explorer；kubeconfig 包含集群管理员凭据，下载需要 lke:read_write，请妥善保管。",
+          "replacement": "kubeconfig 包含集群管理员凭据，下载需要 lke:read_write，请妥善保管。"
+        },
+        {
+          "action": "hide",
+          "group": "空状态下的费用计算说明",
+          "text": "添加节点池后生成月费用估算；控制平面与节点按当前账号可见目录价格计算。"
+        },
+        {
+          "action": "hide",
+          "group": "与顶部「异步创建 · 约 2–5 分钟」重复",
+          "text": "提交后由 Linode 异步创建。创建开始后可返回列表；控制平面与节点就绪通常需要 2–5 分钟。"
+        }
+      ]
+    }
+  },
+  "total": {
+    "before": 7160,
+    "after": 6078,
+    "removed": 1082,
+    "items": 33,
+    "reductionPct": 15.1
+  }
+}

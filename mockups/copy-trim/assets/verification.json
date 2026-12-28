@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "name": "gallery images load",
+      "ok": true,
+      "images": 7
+    },
+    {
+      "name": "four page tabs",
+      "ok": true
+    },
+    {
+      "name": "initial metric",
+      "ok": true
+    },
+    {
+      "name": "tab switch updates page",
+      "ok": true
+    },
+    {
+      "name": "slider moves split",
+      "ok": true
+    },
+    {
+      "name": "source link points to PNG",
+      "ok": true
+    },
+    {
+      "name": "three insights per page",
+      "ok": true
+    },
+    {
+      "name": "00-design-board images load",
+      "ok": true
+    },
+    {
+      "name": "compare-01-instances images load",
+      "ok": true
+    },
+    {
+      "name": "compare-02-firewalls images load",
+      "ok": true
+    },
+    {
+      "name": "compare-03-loadbalancer-create images load",
+      "ok": true
+    },
+    {
+      "name": "compare-04-kubernetes-create images load",
+      "ok": true
+    }
+  ],
+  "metrics": {
+    "before": 7160,
+    "after": 6078,
+    "removed": 1082,
+    "items": 33,
+    "reductionPct": 15.1
+  },
+  "ok": true
+}
