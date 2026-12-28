@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1" />
+  <title>Linode Console · LUMEN — 核心功能社交媒体图</title>
+  <style>
+    @font-face {
+      font-family: "Instrument Sans";
+      src: url("assets/fonts/instrument-sans-var.woff2") format("woff2");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/geist-mono-var.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Noto Sans SC";
+      src: url("assets/fonts/NotoSansSC-VF.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    :root {
+      --ink: #11251b;
+      --deep: #14291f;
+      --sub: #2c4638;
+      --dim: #617c6e;
+      --accent: #ff5c29;
+      --accent-ink: #b94327;
+      --sans: "Instrument Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --cn: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --mono: "Geist Mono", "Instrument Sans", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #dce7e0; }
+    body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+    .sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 1080px; }
+
+    .card {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+      isolation: isolate;
+      color: var(--ink);
+      --g1: rgba(156, 197, 230, .38);
+      --g2: rgba(255, 176, 124, .12);
+      --g3: rgba(178, 224, 202, .18);
+      background:
+        radial-gradient(720px 520px at 88% -4%, var(--g1), transparent 70%),
+        radial-gradient(700px 500px at 0% 104%, var(--g2), transparent 68%),
+        radial-gradient(720px 540px at 46% 42%, var(--g3), transparent 74%),
+        linear-gradient(155deg, #f9fbf9 0%, #edf3ef 58%, #f1f5f1 100%);
+    }
+    .card.tone-2 { --g1: rgba(132, 197, 187, .36); --g2: rgba(156, 197, 230, .16); --g3: rgba(194, 226, 203, .22); }
+    .card.tone-3 { --g1: rgba(255, 184, 139, .28); --g2: rgba(164, 207, 228, .18); --g3: rgba(185, 224, 197, .20); }
+    .card.tone-4 { --g1: rgba(112, 191, 176, .34); --g2: rgba(157, 199, 227, .20); --g3: rgba(181, 224, 199, .22); }
+    .card.tone-5 { --g1: rgba(143, 185, 221, .38); --g2: rgba(255, 176, 124, .16); --g3: rgba(178, 224, 202, .18); }
+    .card.tone-6 { --g1: rgba(255, 186, 143, .31); --g2: rgba(164, 207, 228, .18); --g3: rgba(205, 226, 202, .20); }
+    .card.tone-7 { --g1: rgba(134, 188, 214, .34); --g2: rgba(180, 221, 197, .20); --g3: rgba(198, 218, 232, .18); }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(17, 37, 29, .026) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 37, 29, .026) 1px, transparent 1px);
+      background-size: 72px 72px;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .35) 58%, transparent 76%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .35) 58%, transparent 76%);
+    }
+    .orbit {
+      position: absolute;
+      z-index: -2;
+      right: -330px;
+      top: -410px;
+      width: 720px;
+      height: 720px;
+      border-radius: 50%;
+      border: 1px solid rgba(17, 37, 29, .06);
+      box-shadow:
+        0 0 0 82px rgba(17, 37, 29, .016),
+        0 0 0 164px rgba(17, 37, 29, .011);
+      pointer-events: none;
+    }
+    .orbit.bottom {
+      right: auto;
+      top: auto;
+      left: -460px;
+      bottom: -570px;
+      width: 820px;
+      height: 820px;
+      opacity: .78;
+    }
+    .glow-dot {
+      position: absolute;
+      z-index: -1;
+      width: 240px;
+      height: 240px;
+      right: 70px;
+      top: 255px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--g1), transparent 68%);
+      filter: blur(12px);
+      opacity: .85;
+      pointer-events: none;
+    }
+
+    /* ───────── top brand row ───────── */
+    .head {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 42px;
+      margin: 52px 64px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+    .brand-mark {
+      width: 41px;
+      height: 41px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--deep);
+      box-shadow: 0 11px 22px -13px rgba(15, 36, 26, .72), inset 0 1px 0 rgba(255, 255, 255, .12);
+    }
+    .brand-mark svg { display: block; width: 25px; height: 25px; }
+    .brand-name {
+      font: 700 28px/1 var(--sans);
+      letter-spacing: -.85px;
+      color: var(--ink);
+    }
+    .brand-pill {
+      margin-left: 2px;
+      padding: 5px 9px 4px;
+      border: 1px solid rgba(17, 37, 29, .16);
+      border-radius: 7px;
+      color: #597869;
+      background: rgba(255, 255, 255, .28);
+      font: 550 13.5px/1 var(--mono);
+      letter-spacing: 1.55px;
+    }
+    .series {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      color: #708a7c;
+      font: 500 14px/1 var(--mono);
+      letter-spacing: 1.55px;
+      white-space: nowrap;
+    }
+    .series .serif { font-family: var(--mono); }
+    .series b {
+      color: var(--ink);
+      font: 650 17px/1 var(--mono);
+      letter-spacing: .5px;
+    }
+    .series i { font-style: normal; color: #8da196; }
+    .series .sep { width: 22px; height: 1px; background: rgba(17, 37, 29, .24); align-self: center; margin: 0 3px; }
+
+    /* ───────── hero copy ───────── */
+    .hero { position: relative; z-index: 3; margin: 50px 64px 0; }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #546f61;
+      font: 520 15.5px/1 var(--mono);
+      letter-spacing: 1.8px;
+      white-space: nowrap;
+    }
+    .kicker .tick {
+      width: 8px;
+      height: 8px;
+      flex: none;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 3px 8px -3px rgba(255, 92, 41, .7);
+    }
+    .kicker .slash { color: #9aafa3; font-size: 15px; letter-spacing: 0; }
+    .kicker .cn {
+      font-family: var(--cn);
+      font-weight: 550;
+      font-size: 17px;
+      letter-spacing: .75px;
+      color: #395c49;
+    }
+    h1 {
+      margin: 19px 0 0;
+      color: var(--ink);
+      font-family: var(--cn);
+      font-size: 94px;
+      line-height: 1.04;
+      font-weight: 680;
+      letter-spacing: -2.8px;
+      text-wrap: nowrap;
+    }
+    h1 .line { display: block; }
+    .hl { position: relative; z-index: 0; display: inline-block; padding: 0 2px; }
+    .hl::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 0;
+      right: -3px;
+      bottom: 5px;
+      height: 15px;
+      border-radius: 8px 3px 8px 4px;
+      background: linear-gradient(90deg, rgba(255, 128, 78, .88) 0%, rgba(255, 92, 41, .94) 70%, rgba(255, 92, 41, .76) 100%);
+      transform: rotate(-.65deg);
+      transform-origin: left center;
+      opacity: .9;
+    }
+    .sub {
+      margin: 25px 0 0;
+      color: #4c6a5a;
+      font-family: var(--cn);
+      font-size: 27px;
+      line-height: 1.58;
+      font-weight: 430;
+      letter-spacing: .05px;
+    }
+    .caps {
+      display: inline-flex;
+      align-items: center;
+      height: 47px;
+      margin-top: 22px;
+      padding: 0 22px;
+      border: 1px solid rgba(255, 255, 255, .88);
+      border-radius: 999px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, .79), rgba(255, 255, 255, .42));
+      box-shadow:
+        0 0 0 1px rgba(17, 37, 29, .045),
+        0 16px 32px -28px rgba(20, 41, 31, .56);
+      white-space: nowrap;
+    }
+    .caps span {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #2f4f3e;
+      font: 520 19.5px/1 var(--cn);
+      letter-spacing: .1px;
+    }
+    .caps span::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      flex: none;
+      border-radius: 2px;
+      background: var(--accent);
+      opacity: .9;
+    }
+    .caps i {
+      width: 1px;
+      height: 17px;
+      margin: 0 16px;
+      background: rgba(17, 37, 29, .13);
+    }
+
+    /* ───────── real product screenshot ───────── */
+    .screen {
+      position: relative;
+      z-index: 2;
+      margin: 36px 48px 0;
+    }
+    .screen-mat {
+      position: absolute;
+      inset: 9px -11px -15px -11px;
+      border-radius: 34px;
+      background:
+        radial-gradient(540px 210px at 12% 0%, rgba(255, 255, 255, .12), transparent 72%),
+        linear-gradient(142deg, #1c3c2e 0%, #0e2018 62%, #132b20 100%);
+      box-shadow:
+        0 46px 76px -42px rgba(11, 32, 22, .70),
+        0 12px 24px -17px rgba(11, 32, 22, .36),
+        inset 0 1px 0 rgba(255, 255, 255, .15);
+      transform: rotate(-1.15deg);
+      transform-origin: 50% 50%;
+    }
+    .screen-mat::after {
+      content: "";
+      position: absolute;
+      left: 38px;
+      top: 0;
+      width: 112px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, var(--accent), rgba(255, 92, 41, .25));
+      opacity: .92;
+    }
+    .screen-frame {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .64);
+      border-radius: 25px;
+      background: #eef3ef;
+      box-shadow:
+        0 30px 54px -36px rgba(12, 35, 24, .62),
+        0 2px 0 rgba(255, 255, 255, .42);
+    }
+    .screen-frame img { display: block; width: 100%; height: auto; }
+
+    /* ───────── footer / carousel progress ───────── */
+    .foot {
+      position: absolute;
+      z-index: 3;
+      left: 64px;
+      right: 64px;
+      bottom: 43px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 30px;
+    }
+    .tagline {
+      color: var(--ink);
+      font: 620 21.5px/1.25 var(--cn);
+      letter-spacing: -.15px;
+      white-space: nowrap;
+    }
+    .meta {
+      margin-top: 7px;
+      color: #768f82;
+      font: 500 13.5px/1.25 var(--mono);
+      letter-spacing: .85px;
+      white-space: nowrap;
+    }
+    .meta .cn { font-family: var(--cn); font-weight: 450; letter-spacing: .25px; }
+    .meta .dot { display: inline-block; width: 4px; height: 4px; margin: 0 7px 2px; border-radius: 50%; background: #9bb0a5; }
+    .progress { display: flex; align-items: center; gap: 7px; padding-bottom: 9px; flex: none; }
+    .progress i {
+      display: block;
+      width: 14px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(17, 37, 29, .13);
+    }
+    .progress i.done { background: rgba(20, 41, 31, .32); }
+    .progress i.on {
+      width: 42px;
+      background: var(--accent);
+      box-shadow: 0 4px 9px -4px rgba(255, 92, 41, .58);
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet" id="sheet"></main>
+  <script>
+    const cards = [
+      {
+        id: "01-overview", tone: 1, no: "01", kicker: "OVERVIEW", category: "跨账号总览",
+        title: ["多账号，", '一屏<span class="hl">尽览</span>。'],
+        sub: ["账单、流量、资源与工单状态，", "多个 Linode 账号，一个界面看清。"],
+        caps: ["跨账号资源汇总", "待付账单 · 流量水位", "一键跳转资源"],
+        img: "screens/01-overview.png",
+      },
+      {
+        id: "02-lke", tone: 2, no: "02", kicker: "KUBERNETES", category: "LKE 集群",
+        title: ["集群脉络，", '一眼<span class="hl">看清</span>。'],
+        sub: ["从控制平面、节点池到工作负载，", "拓扑、版本与运行状态同屏展开。"],
+        caps: ["集群拓扑", "节点池与版本", "LKE Explorer"],
+        img: "screens/02-lke-detail.png",
+      },
+      {
+        id: "03-billing", tone: 3, no: "03", kicker: "BILLING", category: "历史账单",
+        title: ["每一笔云支出，", '都有<span class="hl">迹可循</span>。'],
+        sub: ["12 个月费用趋势、分账号对比与构成，", "把云成本看得明明白白。"],
+        caps: ["12 个月趋势", "分账号对比", "费用构成明细"],
+        img: "screens/03-billing.png",
+      },
+      {
+        id: "04-transfer", tone: 4, no: "04", kicker: "TRANSFER", category: "流量使用",
+        title: ["流量水位，", '<span class="hl">提前看见</span>。'],
+        sub: ["多账号流量池、月底预测与超额费用，", "用超之前，先做到心里有数。"],
+        caps: ["流量池水位", "月底预测", "超额费用提示"],
+        img: "screens/04-transfer.png",
+      },
+      {
+        id: "05-tickets", tone: 5, no: "05", kicker: "SUPPORT", category: "支持工单",
+        title: ["支持进度，", '不再<span class="hl">散落</span>。'],
+        sub: ["多账号工单聚合，会话、优先级与回复，", "都留在同一个地方。"],
+        caps: ["多账号聚合", "会话式跟进", "站内直接回复"],
+        img: "screens/05-tickets.png",
+      },
+      {
+        id: "06-accounts", tone: 6, no: "06", kicker: "ACCOUNTS", category: "多账户管理",
+        title: ["多账户，", '一处<span class="hl">管好</span>。'],
+        sub: ["账号、Token 尾号与接口权限集中管理，", "添加、更新或移除，都在一个面板完成。"],
+        caps: ["账号集中管理", "权限逐项可见", "Token 脱敏展示"],
+        img: "screens/06-accounts.png",
+      },
+      {
+        id: "07-events", tone: 7, no: "07", kicker: "ACTIVITY LOG", category: "操作日志",
+        title: ["谁做了什么，", '<span class="hl">一查便知</span>。'],
+        sub: ["跨账号操作日志按时间归档，", "按账号、时间与类别筛选，快速定位变更。"],
+        caps: ["跨账号时间线", "7 / 30 / 90 天", "按类别检索"],
+        img: "screens/07-events.png",
+      },
+    ];
+    window.__CARD_COUNT__ = cards.length;
+    const brandMark = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/>
+        <rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".92"/>
+        <rect x="5" y="15.2" width="6.6" height="3.4" rx="1.7" fill="#ff7444"/>
+      </svg>`;
+    const total = String(cards.length).padStart(2, "0");
+    const progress = n => cards.map((_, i) => `<i class="${i + 1 === n ? "on" : i + 1 < n ? "done" : ""}"></i>`).join("");
+    document.getElementById("sheet").innerHTML = cards.map((c, i) => `
+      <article class="card tone-${c.tone}" id="${c.id}" data-no="${c.no}">
+        <div class="orbit"></div>
+        <div class="orbit bottom"></div>
+        <div class="glow-dot"></div>
+        <header class="head">
+          <div class="brand">
+            <span class="brand-mark">${brandMark}</span>
+            <span class="brand-name">Linode Console</span>
+            <span class="brand-pill">LUMEN</span>
+          </div>
+          <div class="series">
+            <span>FEATURE SERIES</span><span class="sep"></span><b>${c.no}</b><i>/ ${total}</i>
+          </div>
+        </header>
+        <section class="hero">
+          <div class="kicker">
+            <span class="tick"></span><span>${c.kicker}</span><span class="slash">/</span><span class="cn">${c.category}</span>
+          </div>
+          <h1>
+            <span class="line">${c.title[0]}</span>
+            <span class="line">${c.title[1]}</span>
+          </h1>
+          <p class="sub">${c.sub[0]}<br/>${c.sub[1]}</p>
+          <div class="caps">${c.caps.map(x => `<span>${x}</span>`).join("<i></i>")}</div>
+        </section>
+        <section class="screen">
+          <div class="screen-mat"></div>
+          <div class="screen-frame"><img src="${c.img}" alt="" /></div>
+        </section>
+        <footer class="foot">
+          <div class="footer-copy">
+            <div class="tagline">一个界面，管好多个 Linode 账号。</div>
+            <div class="meta">LUMEN <span class="cn">/ 澄光</span><span class="dot"></span><span class="cn">界面数据来自演示环境</span></div>
+          </div>
+          <div class="progress" aria-label="${i + 1} / ${cards.length}">${progress(i + 1)}</div>
+        </footer>
+      </article>`).join("");
+  </script>
+</body>
+</html>
