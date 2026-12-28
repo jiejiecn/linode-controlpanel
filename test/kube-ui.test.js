@@ -9,6 +9,9 @@ const tlsSrc = read('../web/views/lke-service-tls.js');
 const pvcSrc = read('../web/views/lke-pvc-create.js');
 const explorerSrc = read('../web/views/lke-explorer.js');
 const cssSrc = read('../web/lke-console.css');
+const deploymentCreateSrc = read('../web/views/lke-deployment-create.js');
+const namespaceCreateSrc = read('../web/views/lke-namespace-create.js');
+const yamlImportSrc = read('../web/views/lke-yaml-import.js');
 
 // The pure merge helpers live in one dependency-free block so they can be exercised without Vue.
 const blockMatch = tlsSrc.match(/\/\* PURE_TLS_HELPERS_START \*\/([\s\S]*?)\/\* PURE_TLS_HELPERS_END \*\//);
@@ -214,7 +217,7 @@ test('D-09: openDashboard only opens an absolute http(s) URL and never pre-opens
 });
 
 test('all changed browser/server modules parse with node --check', () => {
-  const files = ['server/kube.js', 'test/mock-kube.js', 'web/views/lke-explorer.js', 'web/views/lke-pvc-create.js', 'web/views/lke-service-tls.js'];
+  const files = ['server/kube.js', 'test/mock-kube.js', 'web/views/lke-explorer.js', 'web/views/lke-pvc-create.js', 'web/views/lke-service-tls.js', 'web/views/lke-deployment-create.js', 'web/views/lke-namespace-create.js', 'web/views/lke-yaml-import.js'];
   for (const rel of files) {
     const r = spawnSync(process.execPath, ['--check', fileURLToPath(new URL('../' + rel, import.meta.url))], { encoding: 'utf8' });
     assert.equal(r.status, 0, rel + ' syntax error: ' + r.stderr);
@@ -257,4 +260,62 @@ test('LKE UI omits developer API references while keeping product guidance and r
   assert.match(explorerSrc, /CPU \/ 内存为 requests 汇总，不是实时使用率/);
   assert.match(explorerSrc, /若回收策略为 Retain，PV 与底层 Linode 块存储仍可能保留并继续计费/);
   assert.match(serviceCreateSrc, /LoadBalancer 会由 Linode CCM 申请 NodeBalancer，可能产生独立费用/);
+});
+
+test('shared create cards scroll internally and keep their action areas fixed', () => {
+  assert.match(cssSrc, /\.lke-app \.dep-form-card \{[^}]*overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin;/);
+  assert.match(cssSrc, /\.lke-app \.dep-yaml-card \.codebox \{[^}]*overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;/);
+  assert.match(cssSrc, /\.lke-app \.dep-yaml-card \.codebox\.yaml-edit \{[^}]*overflow: hidden;/);
+  assert.match(cssSrc, /\.lke-app \.dep-yaml-editor \{[^}]*overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;/);
+  const serviceSrc = read('../web/views/lke-service-create.js');
+  for (const src of [deploymentCreateSrc, serviceSrc, pvcSrc]) {
+    assert.match(src, /class="card dep-form-card/);
+    assert.match(src, /class="card dep-yaml-card"/);
+    assert.match(src, /class="codebox"/);
+  }
+});
+
+test('Namespace creation UI is writable-gated, validates DNS labels and posts only to the cluster-scoped collection', () => {
+  assert.match(explorerSrc, /import LkeNamespaceCreate from '\.\/lke-namespace-create\.js'/);
+  assert.match(explorerSrc, /<button v-if="activeView === 'namespaces' && writable"[^>]*@click="createMode = 'namespace'"><Icon name="plus" size="s" \/>创建 Namespace<\/button>/);
+  assert.match(explorerSrc, /<LkeNamespaceCreate v-if="createMode === 'namespace'" :account-id="cluster\.accountId" :cluster-id="cluster\.id" @close="createMode = null" @created="onNamespaceCreated" \/>/);
+  assert.match(explorerSrc, /async function onNamespaceCreated\(made\)[\s\S]*?await loadNamespaces\(true\)[\s\S]*?namespace\.value = name/);
+  assert.match(explorerSrc, /const READONLY_KINDS = new Set\(\['namespaces'/, 'namespaces must remain read-only for edit/delete');
+  assert.match(namespaceCreateSrc, /const DNS_LABEL = \/\^\[a-z0-9\]\(\[-a-z0-9\]\*\[a-z0-9\]\)\?\$\//);
+  assert.match(namespaceCreateSrc, /name\.length > 63 \|\| !DNS_LABEL\.test\(name\)/);
+  assert.match(namespaceCreateSrc, /api\(`\/kube\/\$\{encodeURIComponent\(props\.accountId\)\}\/\$\{encodeURIComponent\(props\.clusterId\)\}\/namespaces`, \{ method: 'POST', body: payload \}\)/);
+  assert.equal(namespaceCreateSrc.includes('/namespaces?namespace='), false, 'Namespace creation must not carry a namespaced route or query');
+  assert.match(namespaceCreateSrc, /本版本只开放创建，不提供 Namespace 的编辑或删除/);
+  assert.match(namespaceCreateSrc, /创建后名称不可修改/);
+  assert.match(cssSrc, /\.lke-app \.lk-ns-modal/);
+  assert.match(cssSrc, /\.lke-app \.dep-yaml-editor/);
+});
+
+test('Deployment YAML upload uses mode tabs, file/drop handling, an editable manifest and the complete parser', () => {
+  assert.match(deploymentCreateSrc, /import LkeConfirm from '\.\/lke-confirm\.js'/);
+  assert.match(deploymentCreateSrc, /import \{ decodeYamlBytes, yamlFileProblem, inspectDeploymentYaml \} from '\.\/lke-yaml-import\.js'/);
+  assert.match(yamlImportSrc, /import \{ LineCounter, parseAllDocuments \} from '\.\.\/vendor\/yaml\/browser\/index\.js'/);
+  assert.match(yamlImportSrc, /parseAllDocuments\(source, \{ lineCounter, prettyErrors: true, strict: true, uniqueKeys: true, maxAliasCount: MAX_YAML_ALIASES \}\)/);
+  assert.match(yamlImportSrc, /一次只能导入一个 Deployment 文档/);
+  assert.match(yamlImportSrc, /不支持 List/);
+  assert.match(yamlImportSrc, /metadata\.namespace/);
+  assert.match(deploymentCreateSrc, /role="tablist" aria-label="Deployment 创建方式"/);
+  assert.match(deploymentCreateSrc, /<button[^>]*@click="chooseMode\('form'\)">表单创建<\/button>/);
+  assert.match(deploymentCreateSrc, /<button[^>]*@click="chooseMode\('yaml'\)">上传 YAML<\/button>/);
+  assert.match(deploymentCreateSrc, /<input ref="fileInput" class="dep-yaml-input" type="file" accept="\.yaml,\.yml,application\/yaml,text\/yaml"/);
+  assert.match(deploymentCreateSrc, /@drop\.prevent="onYamlDrop"/);
+  assert.match(deploymentCreateSrc, /async function loadYamlFile\(file\)[\s\S]*?await file\.arrayBuffer\(\)[\s\S]*?decodeYamlBytes\(buffer\)/);
+  assert.match(deploymentCreateSrc, /function onYamlPick\(event\) \{[\s\S]*?event\.target\.value = '';[\s\S]*?loadYamlFile\(file\)/);
+  assert.match(deploymentCreateSrc, /function resetYamlDraft\(\) \{[\s\S]*?yamlText\.value = ''; yamlOriginal\.value = ''; yamlFileName\.value = '';/);
+  assert.match(deploymentCreateSrc, /class="dep-yaml-editor"[^>]*aria-label="Deployment YAML 编辑器"[^>]*placeholder=/);
+  assert.match(deploymentCreateSrc, /<textarea v-model="yamlText"/);
+  assert.match(deploymentCreateSrc, /v-else class="card dep-form-card dep-import-card"/);
+  assert.match(deploymentCreateSrc, /v-else class="card dep-yaml-card dep-yml-edit-card"/);
+  assert.match(deploymentCreateSrc, /<LkeConfirm :show="!!pendingMode" title="切换创建方式？"/);
+  assert.match(deploymentCreateSrc, /api\(`\/kube\/\$\{encodeURIComponent\(props\.accountId\)\}\/\$\{encodeURIComponent\(props\.clusterId\)\}\/deployments\?namespace=\$\{encodeURIComponent\(ns\)\}`, \{ method: 'POST', body \}\)/);
+  assert.match(deploymentCreateSrc, /const check = yamlCheck\.value;[\s\S]*?const body = check\.manifest;[\s\S]*?const ns = check\.summary\.namespace;/);
+  assert.match(cssSrc, /\.lke-app \.dep-modebar/);
+  assert.match(cssSrc, /\.lke-app \.dep-yaml-drop/);
+  assert.match(cssSrc, /\.lke-app \.dep-import-summary/);
+  assert.match(cssSrc, /\.lke-app \.dep-yml-edit-card/);
 });

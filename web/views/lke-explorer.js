@@ -5,6 +5,7 @@ import LkeConfirm from './lke-confirm.js';
 import LkeDeploymentCreate from './lke-deployment-create.js';
 import LkeServiceCreate from './lke-service-create.js';
 import LkePvcCreate from './lke-pvc-create.js';
+import LkeNamespaceCreate from './lke-namespace-create.js';
 import LkeServiceTls from './lke-service-tls.js';
 import { normalizeDashboardUrl } from '../lke-version.js';
 import { toYaml, parseYaml, ageText } from './lke-yaml.js';
@@ -59,7 +60,7 @@ const eventTime = ev => ev.eventTime || ev.lastTimestamp || ev.firstTimestamp ||
 const pct = (v, total) => total ? Math.max(0, Math.min(100, v / total * 100)).toFixed(2) + '%' : '0%';
 
 export default {
-  components: { Icon, LkeConfirm, LkeDeploymentCreate, LkeServiceCreate, LkePvcCreate, LkeServiceTls },
+  components: { Icon, LkeConfirm, LkeDeploymentCreate, LkeServiceCreate, LkePvcCreate, LkeServiceTls, LkeNamespaceCreate },
   props: { cluster: { type: Object, required: true } },
   emits: ['close'],
   template: `
@@ -103,7 +104,7 @@ export default {
       </template>
 
       <template v-else>
-        <header class="exp-head"><div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> {{ meta.group }} <span class="slash">/</span> {{ meta.title }}</div><h1 :class="{ en: activeView !== 'overview' }">{{ meta.title }}</h1><p>{{ meta.desc }}</p></div><div class="head-actions"><span class="sync"><i></i>{{ lastSyncText }}</span><button type="button" class="btn" :disabled="refreshing" @click="refreshAll"><span v-if="refreshing" class="lk-spin"></span><Icon v-else name="refresh" size="s" />刷新</button><button v-if="activeView === 'overview' || activeView === 'deployments'" type="button" class="btn primary" @click="createMode = 'deployment'"><Icon name="plus" size="s" />创建 Deployment</button><button v-if="activeView === 'services'" type="button" class="btn primary" @click="createMode = 'service'"><Icon name="plus" size="s" />创建 Service</button><button v-if="activeView === 'pvc' && writable" type="button" class="btn primary" @click="createMode = 'pvc'"><Icon name="plus" size="s" />创建 PVC</button><button v-if="activeView === 'nodes'" type="button" class="btn" @click="$emit('close')"><Icon name="server" size="s" />节点池管理</button></div></header>
+        <header class="exp-head"><div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> {{ meta.group }} <span class="slash">/</span> {{ meta.title }}</div><h1 :class="{ en: activeView !== 'overview' }">{{ meta.title }}</h1><p>{{ meta.desc }}</p></div><div class="head-actions"><span class="sync"><i></i>{{ lastSyncText }}</span><button type="button" class="btn" :disabled="refreshing" @click="refreshAll"><span v-if="refreshing" class="lk-spin"></span><Icon v-else name="refresh" size="s" />刷新</button><button v-if="activeView === 'overview' || activeView === 'deployments'" type="button" class="btn primary" @click="createMode = 'deployment'"><Icon name="plus" size="s" />创建 Deployment</button><button v-if="activeView === 'services'" type="button" class="btn primary" @click="createMode = 'service'"><Icon name="plus" size="s" />创建 Service</button><button v-if="activeView === 'pvc' && writable" type="button" class="btn primary" @click="createMode = 'pvc'"><Icon name="plus" size="s" />创建 PVC</button><button v-if="activeView === 'namespaces' && writable" type="button" class="btn primary" @click="createMode = 'namespace'"><Icon name="plus" size="s" />创建 Namespace</button><button v-if="activeView === 'nodes'" type="button" class="btn" @click="$emit('close')"><Icon name="server" size="s" />节点池管理</button></div></header>
         <div v-if="booting" class="card table-card"><div class="lk-loading"><span class="lk-spin"></span>正在通过服务端连接 Kubernetes API…</div></div>
         <template v-else>
           <div v-if="connError && activeView === 'overview'" class="conn-banner err"><span class="cbdot"></span><b>Kubernetes API 请求失败</b><span>·</span><span>{{ connError }}</span><button type="button" class="link" @click="refreshAll">重试</button></div>
@@ -161,6 +162,7 @@ export default {
     <div v-if="yamlState.show" class="lke-app lk-modal-layer" @mousedown.self="closeYaml"><section class="lk-yaml-modal" role="dialog" aria-modal="true"><div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><div class="mdl-eyebrow"><i></i>KUBERNETES MANIFEST <span>/</span> {{ yamlState.kind.toUpperCase() }}</div><h2>{{ yamlState.name }}</h2><p>{{ yamlState.namespace || '集群级对象' }} · {{ yamlState.kind }} · {{ yamlState.editable ? '直接编辑 YAML 后由服务端用 PUT 替换；metadata.name / namespace 不可修改。' : '只读对象。' }}</p></div><button type="button" class="mdl-close" @click="closeYaml" :disabled="yamlState.saving"><Icon name="x" /></button></div><div class="lk-yaml-toolbar"><button type="button" class="btn" @click="copyYaml"><Icon name="copy" size="xs" />复制 YAML</button><button type="button" class="btn" @click="downloadCurrentYaml"><Icon name="download" size="xs" />下载 .yaml</button><span class="pill gray">/api/kube/…/{{ yamlState.kind }}</span><span class="sp"></span><span v-if="yamlState.editable" class="pill blue">可编辑</span><span v-else class="pill gray"><Icon name="lock" size="xs" />只读</span></div><textarea v-if="yamlState.editable" v-model="yamlState.text" class="lk-yaml-editor" spellcheck="false" autocomplete="off" aria-label="YAML 编辑器"></textarea><pre v-else class="lk-yaml-view">{{ yamlState.text }}</pre><div v-if="yamlState.error" class="lk-error">{{ yamlState.error }}</div><div class="lk-foot"><span class="lk-muted" style="margin-right:auto">{{ yamlState.editable ? '编辑后点击「保存并应用」；语法或 Kubernetes 校验失败会保留编辑内容并显示错误。' : '此对象为只读，不能通过 Explorer 修改。' }}</span><button type="button" class="btn" :disabled="yamlState.saving" @click="closeYaml">关闭</button><button v-if="yamlState.editable" type="button" class="btn primary" :disabled="yamlState.saving || yamlState.text === yamlState.original" @click="saveYaml"><span v-if="yamlState.saving" class="lk-spin"></span><Icon v-else name="check" size="s" />{{ yamlState.saving ? '应用中…' : '保存并应用' }}</button></div></section></div>
   </Teleport>
   <LkeServiceTls v-if="tlsTarget" :account-id="cluster.accountId" :cluster-id="cluster.id" :service="tlsTarget" @close="closeServiceTls" @saved="onTlsSaved" />
+  <LkeNamespaceCreate v-if="createMode === 'namespace'" :account-id="cluster.accountId" :cluster-id="cluster.id" @close="createMode = null" @created="onNamespaceCreated" />
   <LkeConfirm :show="confirm.show" :title="confirm.title" :sub="confirm.sub" :items="confirm.items" :confirm-text="confirm.confirmText" :danger="confirm.danger" :icon="confirm.icon" :busy="confirm.busy" @close="closeConfirm" @confirm="runConfirm" />
 </div>`,
   setup(props, { emit }) {
@@ -209,6 +211,19 @@ export default {
       activeView.value = view; await loadData(view); mainEl.value?.scrollTo(0, 0);
     }
     async function onCreated() { createMode.value = null; listCache.clear(); await loadCounts(); await loadData(activeView.value); }
+    async function onNamespaceCreated(made) {
+      createMode.value = null;
+      listCache.clear();
+      const name = made?.metadata?.name;
+      await loadNamespaces(true);
+      if (name && namespaces.value.includes(name)) {
+        if (namespace.value === name) { await loadCounts(); await loadData(activeView.value); }
+        else namespace.value = name;
+      } else {
+        await loadCounts();
+        await loadData(activeView.value);
+      }
+    }
     function openServiceTls(s) { menuKey.value = ''; if (!writable.value || s?.spec?.type !== 'LoadBalancer') return; tlsTarget.value = s; }
     function closeServiceTls() { tlsTarget.value = null; }
     async function onTlsSaved() { tlsTarget.value = null; listCache.clear(); await loadCounts(); await loadData(activeView.value); }
@@ -385,7 +400,7 @@ export default {
     let logTimer, clockTimer;
     onMounted(() => { logTimer = setInterval(() => { if (podDetail.value && podTab.value === 'logs' && logState.auto && !document.hidden) loadPodLogs({ quiet: true }); }, 5000); const tick = () => { clock.value = fmtTime(Date.now()); }; tick(); clockTimer = setInterval(tick, 1000); });
     onUnmounted(() => { document.removeEventListener('click', onDocClick); clearInterval(logTimer); clearInterval(clockTimer); });
-    return { NAV, namespace, namespaces, namespaceNames, counts, data, activeView, createMode, tlsTarget, podDetail, podTab, podFilter, localSearch, depFilter, svcFilter, pvcFilter, nodeFilter, booting, refreshing, viewLoading, connError, menuKey, lastSync, clock, mainEl, writable, meta, fmtTime, lastSyncText, humanAge, eventTime, pct, go, refreshAll, onCreated, openServiceTls, closeServiceTls, onTlsSaved, openAlert, openPod, closePod,
+    return { NAV, namespace, namespaces, namespaceNames, counts, data, activeView, createMode, tlsTarget, podDetail, podTab, podFilter, localSearch, depFilter, svcFilter, pvcFilter, nodeFilter, booting, refreshing, viewLoading, connError, menuKey, lastSync, clock, mainEl, writable, meta, fmtTime, lastSyncText, humanAge, eventTime, pct, go, refreshAll, onCreated, onNamespaceCreated, openServiceTls, closeServiceTls, onTlsSaved, openAlert, openPod, closePod,
       deployments, deploymentsForHealth, depStats, latestRollout, visibleDeployments, deploymentKey, depState, depTone, deploymentImage, readyBars, scaleState, openScale, closeScale, submitScale, svcKey, serviceExternal, servicePorts, endpointsFor, svcStats, visibleServices, pvcKey, pvcStats, visiblePvc, nodeKey, nodeReady, nodeRole, nodeIp, nodeCapacity, nodeUsage, nodeStats, visibleNodes, fmtCpu, fmtMem, podKey, podStats, visiblePods, podReadyContainers, podRestarts, podOwner, containerReady, ov, recentEvents, alerts, genericColumns, genericCells, visibleGeneric, confirm, closeConfirm, runConfirm, toggleMenu, askDelete, askRestart, askPause, askDeletePod, loadPodLogs, setLogTail, toggleTimestamps, togglePrevious, downloadLogs, logState, logLines, podEvents, yamlState, openYaml, closeYaml, downloadYaml, downloadCurrentYaml, copyYaml, saveYaml, openDashboard, toYaml, fmtDate: s => s ? new Date(s).toLocaleString('zh-CN', { hour12: false }) : '—', labelsText, regionName, actionHelp: '' };
   },
 };

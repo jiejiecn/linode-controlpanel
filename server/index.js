@@ -1170,7 +1170,7 @@ async function handleApi(req, res, url) {
     if (!rest.length) {
       if (m === 'GET') return send(res, 200, await kubeSvc.list(accountId, clusterId, kind, { namespace: url.searchParams.get('namespace') || '' }));
       if (m === 'POST') {
-        if (def.clusterScoped) return send(res, 405, { error: '此资源为集群级对象，不支持从此入口创建' });
+        if (def.clusterScoped && !def.creatable) return send(res, 405, { error: '此资源为集群级对象，不支持从此入口创建' });
         return send(res, 201, await kubeSvc.create(accountId, clusterId, kind, url.searchParams.get('namespace') || '', await readBody(req, 2_000_000)));
       }
       return send(res, 405, { error: '不支持的请求方法' });

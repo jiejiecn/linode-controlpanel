@@ -308,3 +308,52 @@ test('PVC creation through kube.js posts to the existing PVC route and requires 
     assert.equal(k.store().pvc.some(c => c.metadata.name === 'smoke-pvc'), false);
   } finally { await k.close(); }
 });
+
+test('Namespace creation is create-only, cluster-scoped and preserves validated labels/annotations', async () => {
+  const k = await startKube();
+  try {
+    const input = {
+      apiVersion: 'v1', kind: 'Namespace',
+      metadata: { name: 'payments-prod', labels: { env: 'payments' }, annotations: { owner: 'platform' } },
+    };
+    const made = await k.svc.create('prod-account', CLUSTER, 'namespaces', 'prod', input);
+    assert.equal(made.resource.metadata.name, 'payments-prod');
+    assert.equal(made.resource.metadata.namespace, undefined);
+    assert.deepEqual(made.resource.metadata.labels, { env: 'payments' });
+    assert.deepEqual(made.resource.metadata.annotations, { owner: 'platform' });
+    const post = k.calls.find(c => c.method === 'POST');
+    assert.equal(post.path, `/kube/${CLUSTER}/api/v1/namespaces`);
+    assert.equal(post.query.namespace, undefined, 'cluster-scoped Namespace ignores a namespace query');
+    assert.equal(post.body.metadata.namespace, undefined, 'the request body must not gain metadata.namespace');
+    const listed = await k.svc.list('prod-account', CLUSTER, 'namespaces');
+    assert.ok(listed.items.some(n => n.metadata.name === 'payments-prod'));
+
+    await rejection(k.svc.create('prod-account', CLUSTER, 'namespaces', '', input), 409, /already exists/);
+    await rejection(k.svc.replace('prod-account', CLUSTER, 'namespaces', '', 'payments-prod', input), 405, /只读/);
+    await rejection(k.svc.deleteResource('prod-account', CLUSTER, 'namespaces', '', 'payments-prod'), 405, /不支持在面板中删除/);
+    await rejection(k.svc.create('prod-account', CLUSTER, 'nodes', '', { apiVersion: 'v1', kind: 'Node', metadata: { name: 'node-1' } }), 405, /不支持在面板中创建/);
+  } finally { await k.close(); }
+});
+
+test('Namespace creation rejects malformed objects, unsupported fields and invalid label data before calling Kubernetes', async () => {
+  const k = await startKube();
+  try {
+    const valid = { apiVersion: 'v1', kind: 'Namespace', metadata: { name: 'safe-ns' } };
+    const cases = [
+      [{ ...valid, apiVersion: 'v2' }, /apiVersion 必须为 v1/],
+      [{ ...valid, kind: 'Service' }, /kind 必须为 Namespace/],
+      [{ ...valid, metadata: { name: 'Bad_Name' } }, /DNS-1123 label/],
+      [{ ...valid, metadata: { name: 'a'.repeat(64) } }, /DNS-1123 label/],
+      [{ ...valid, metadata: { name: 'safe-ns', namespace: 'prod' } }, /metadata 不支持字段/],
+      [{ ...valid, metadata: { name: 'safe-ns', uid: 'fixed' } }, /metadata 不支持字段/],
+      [{ ...valid, status: { phase: 'Active' } }, /创建不支持字段/],
+      [{ ...valid, metadata: { name: 'safe-ns', labels: ['env=prod'] } }, /标签必须是键值对象/],
+      [{ ...valid, metadata: { name: 'safe-ns', labels: { env: 'bad value!' } } }, /label value/],
+      [{ ...valid, metadata: { name: 'safe-ns', labels: { 'bad key': 'prod' } } }, /标签的 key/],
+      [{ ...valid, metadata: { name: 'safe-ns', annotations: { owner: 123 } } }, /注解「owner」的值必须是字符串/],
+    ];
+    for (const [body, pattern] of cases) await rejection(k.svc.create('prod-account', CLUSTER, 'namespaces', '', body), 400, pattern);
+    assert.equal(k.calls.filter(c => c.method === 'POST').length, 0, 'invalid Namespace requests never reach the cluster');
+    await rejection(k.svc.create('ro-account', CLUSTER, 'namespaces', '', valid), 403, /读写权限/);
+  } finally { await k.close(); }
+});

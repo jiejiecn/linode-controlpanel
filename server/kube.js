@@ -155,7 +155,9 @@ function kubeHttp(cred, method, apiPath, { body, contentType = 'application/json
 }
 
 export const KUBE_KINDS = {
-  namespaces: { apiVersion: 'v1', kind: 'Namespace', base: '/api/v1/namespaces', clusterScoped: true, label: 'Namespaces' },
+  // Namespaces are create-only in the panel. `readonly` blocks update/delete; `creatable` is the
+  // single exception that lets the dedicated create branch accept a validated Namespace body.
+  namespaces: { apiVersion: 'v1', kind: 'Namespace', base: '/api/v1/namespaces', clusterScoped: true, label: 'Namespaces', readonly: true, creatable: true },
   nodes: { apiVersion: 'v1', kind: 'Node', base: '/api/v1/nodes', clusterScoped: true, label: 'Nodes', readonly: true },
   events: { apiVersion: 'v1', kind: 'Event', base: '/api/v1/events', template: '/api/v1/namespaces/{namespace}/events', label: 'Events' },
   deployments: { apiVersion: 'apps/v1', kind: 'Deployment', base: '/apis/apps/v1/deployments', template: '/apis/apps/v1/namespaces/{namespace}/deployments', label: 'Deployments', writable: true },
@@ -193,6 +195,8 @@ const clean = (kind, obj) => kind === 'secrets' ? sanitizeSecret(obj) : obj;
 
 const DNS_LABEL = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/;
 const DNS_SUBDOMAIN = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$/;
+const LABEL_NAME = /^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$/;
+const LABEL_VALUE = /^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$/;
 function dnsLabel(value, what) {
   const s = String(value ?? '');
   if (!s || s.length > 63 || s !== s.trim() || !DNS_LABEL.test(s)) throw new LinodeError(400, `${what}需要符合 Kubernetes DNS-1123 label 规则（最多 63 个小写字母、数字或 -）`);
@@ -277,6 +281,48 @@ export function createKubeService({ loadAccounts, fetchKubeconfig } = {}) {
     return { resource: clean(key, await request(a, clusterId, 'GET', one(key, namespace, name))) };
   }
   function objectName(body) { const n = String(body?.metadata?.name || body?.name || ''); if (!/^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$/.test(n) || n.length > 253) throw new LinodeError(400, '资源名称需要符合 Kubernetes DNS-1123 规则'); return n; }
+  function qualifiedMetadataKey(value, what) {
+    if (typeof value !== 'string' || !value) throw new LinodeError(400, `${what}的 key 必须是非空字符串`);
+    const slash = value.indexOf('/');
+    let prefix = '', name = value;
+    if (slash >= 0) {
+      if (value.indexOf('/', slash + 1) >= 0) throw new LinodeError(400, `${what}的 key「${value}」只能包含一个 /`);
+      prefix = value.slice(0, slash); name = value.slice(slash + 1);
+      if (!prefix || prefix.length > 253 || !DNS_SUBDOMAIN.test(prefix)) throw new LinodeError(400, `${what}的 key 前缀「${prefix}」需要符合 DNS-1123 子域名规则`);
+    }
+    if (!name || name.length > 63 || !LABEL_NAME.test(name)) throw new LinodeError(400, `${what}的 key「${value}」需要符合 Kubernetes 标签 key 规则（名称最多 63 个字符）`);
+    return value;
+  }
+  function metadataMap(value, what, labels) {
+    if (value === undefined) return {};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new LinodeError(400, `${what}必须是键值对象`);
+    const entries = Object.entries(value);
+    if (entries.length > 1000) throw new LinodeError(400, `${what}条目过多`);
+    for (const [key, item] of entries) {
+      qualifiedMetadataKey(key, what);
+      if (typeof item !== 'string') throw new LinodeError(400, `${what}「${key}」的值必须是字符串`);
+      if (labels) {
+        if (item.length > 63 || !LABEL_VALUE.test(item)) throw new LinodeError(400, `标签「${key}」的值需要符合 Kubernetes label value 规则（最多 63 个字符）`);
+      } else if (item.length > 256 * 1024) throw new LinodeError(400, `注解「${key}」的值过大`);
+    }
+    return value;
+  }
+  // Namespace creation is deliberately narrower than generic Kubernetes writes: only identity
+  // and descriptive metadata are accepted, and the object stays cluster-scoped on the wire.
+  function validateNamespace(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new LinodeError(400, '请求体必须是 Kubernetes Namespace 对象');
+    if (input.apiVersion !== 'v1' || input.kind !== 'Namespace') throw new LinodeError(400, 'Namespace 的 apiVersion 必须为 v1，kind 必须为 Namespace');
+    for (const key of Object.keys(input)) if (!['apiVersion', 'kind', 'metadata'].includes(key)) throw new LinodeError(400, `Namespace 创建不支持字段「${key}」`);
+    const metadata = input.metadata;
+    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) throw new LinodeError(400, 'Namespace 需要 metadata 对象');
+    for (const key of Object.keys(metadata)) if (!['name', 'labels', 'annotations'].includes(key)) throw new LinodeError(400, `Namespace metadata 不支持字段「${key}」`);
+    if (typeof metadata.name !== 'string') throw new LinodeError(400, 'Namespace 名称必须是字符串');
+    const name = dnsLabel(metadata.name, 'Namespace 名称');
+    const labels = metadataMap(metadata.labels, '标签', true);
+    const annotations = metadataMap(metadata.annotations, '注解', false);
+    if (Buffer.byteLength(JSON.stringify({ labels, annotations })) > 256 * 1024) throw new LinodeError(400, 'Namespace 标签与注解总大小不能超过 256 KB');
+    return { name, labels, annotations };
+  }
   function validateDeployment(body) {
     const spec = body.spec || {};
     const labels = spec.template?.metadata?.labels || {};
@@ -288,6 +334,7 @@ export function createKubeService({ loadAccounts, fetchKubeconfig } = {}) {
     if (!Array.isArray(containers) || !containers.length) throw new LinodeError(400, '至少需要配置一个容器');
     for (const c of containers) {
       if (!c?.name || !c?.image) throw new LinodeError(400, '每个容器都需要 name 与 image');
+      if (c.ports !== undefined && c.ports !== null && !Array.isArray(c.ports)) throw new LinodeError(400, '容器的 ports 必须是数组');
       for (const p of (c.ports || [])) if (!Number.isInteger(p.containerPort) || p.containerPort < 1 || p.containerPort > 65535) throw new LinodeError(400, '容器端口必须是 1–65535');
     }
   }
@@ -304,16 +351,35 @@ export function createKubeService({ loadAccounts, fetchKubeconfig } = {}) {
   }
   async function create(accountId, clusterId, key, namespace, input) {
     const a = account(accountId); const d = kindOf(key);
-    if (d.readonly || ['pods', 'namespaces', 'nodes'].includes(key)) throw new LinodeError(405, '此资源类型不支持在面板中创建');
+    const canCreate = d.creatable === true || (!d.readonly && !['pods', 'namespaces', 'nodes'].includes(key));
+    if (!canCreate) throw new LinodeError(405, '此资源类型不支持在面板中创建');
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new LinodeError(400, '请求体必须是 Kubernetes 对象');
+    if (key === 'namespaces' && d.creatable !== true) throw new LinodeError(405, '此资源类型不支持在面板中创建');
     const ns = d.clusterScoped ? '' : namespace;
     if (!d.clusterScoped) assertNamespace(key, ns);
-    const name = objectName(input);
+    if (key === 'deployments') {
+      if (!input.metadata || typeof input.metadata !== 'object' || Array.isArray(input.metadata)) throw new LinodeError(400, 'Deployment 需要 metadata 对象');
+      if (input.apiVersion !== undefined && input.apiVersion !== d.apiVersion) throw new LinodeError(400, 'Deployment 的 apiVersion 必须为 apps/v1');
+      if (input.kind !== undefined && input.kind !== d.kind) throw new LinodeError(400, '资源类型必须为 Deployment，不能通过此入口创建其他 kind');
+      if (input.metadata.namespace !== undefined && input.metadata.namespace !== ns) throw new LinodeError(400, `Deployment 的 metadata.namespace 与目标命名空间「${ns}」不一致`);
+    }
+    const namespaceFields = key === 'namespaces' ? validateNamespace(input) : null;
+    const name = namespaceFields ? namespaceFields.name : objectName(input);
     const body = { ...input, apiVersion: d.apiVersion, kind: d.kind, metadata: { ...(input.metadata || {}), name, ...(d.clusterScoped ? {} : { namespace: ns }) } };
     delete body.status;
     if (body.metadata) { delete body.metadata.managedFields; delete body.metadata.resourceVersion; delete body.metadata.uid; delete body.metadata.creationTimestamp; }
     if (key === 'deployments') validateDeployment(body);
     if (key === 'services') validateService(body, ns);
+    if (key === 'deployments') {
+      // Keep the target explicit: never let a missing namespace turn into a different deployment
+      // location. A 403 on the namespace read may be legitimate RBAC separation, so only a
+      // confirmed 404 blocks here; Kubernetes still performs the final check on create.
+      try { await request(a, clusterId, 'GET', `/api/v1/namespaces/${enc(ns)}`); }
+      catch (e) {
+        if (e.status === 404) throw new LinodeError(400, `目标命名空间「${ns}」不存在，请先创建 Namespace 或修改 YAML`);
+        if (e.status !== 403) throw e;
+      }
+    }
     const out = await request(a, clusterId, 'POST', base(key, ns), { body });
     return { resource: clean(key, out) };
   }

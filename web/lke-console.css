@@ -865,7 +865,7 @@
 .lke-app .ev-time { color: #92a69a; font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); white-space: nowrap; flex: none; }
 .lke-app /* ---------- create Deployment -------- */
 .dep-create-grid { display: grid; grid-template-columns: minmax(0, 1fr) 484px; gap: 13px; margin-top: 12px; flex: 1; min-height: 0; align-items: stretch; }
-.lke-app .dep-form-card { padding: 14px 18px 13px; border-radius: 20px; overflow: hidden; min-height: 0; }
+.lke-app .dep-form-card { padding: 14px 18px 13px; border-radius: 20px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; min-height: 0; }
 .lke-app .dep-sec + .dep-sec { margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(17, 37, 29, .07); }
 .lke-app .dep-sec-head { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
 .lke-app .dep-sec-head .sno { width: 21px; height: 21px; border-radius: 6px; background: #183426; color: #f6fbf7; font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); display: grid; place-items: center; flex: none; }
@@ -913,7 +913,7 @@
 .lke-app .dep-yml-head p { margin: 2px 0 0; color: #7e9788; font: 400 var(--fs-body)/var(--lh-body) var(--cn); white-space: nowrap; }
 .lke-app .dep-yml-meta { display: flex; align-items: center; gap: 5px; margin-top: 9px; flex-wrap: wrap; }
 .lke-app .dep-yml-meta .pill { height: 20px; font-size: var(--fs-caption); }
-.lke-app .dep-yaml-card .codebox { margin-top: 10px; flex: 1; min-height: 0; padding: 11px 12px; border-radius: 14px; }
+.lke-app .dep-yaml-card .codebox { margin-top: 10px; flex: 1; min-height: 0; padding: 11px 12px; border-radius: 14px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .lke-app .dep-yaml-card .codehead { padding-bottom: 8px; font-size: var(--fs-caption); }
 .lke-app .dep-yaml-card pre { font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); margin-top: 8px; color: #c9dfd2; }
 .lke-app .dep-yaml-card .ycomment { color: #6e9481; }
@@ -1211,3 +1211,85 @@
 .lke-app .lk-tls-modal .callout { margin-top: 6px; }
 .lke-app .lk-tls-modal .lk-textbtn { color: #2f7057; font-family: inherit; font-size: var(--fs-label); line-height: var(--lh-label); }
 .lke-app .svc-ports { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- Namespace create modal -------- */
+.lke-app .lk-ns-modal { margin-top: 6vh; padding: 22px 24px 18px; }
+.lke-app .nsm-head { display: flex; align-items: flex-start; gap: 11px; margin-top: 8px; }
+.lke-app .nsm-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; background: #173426; color: #ff9a72; }
+.lke-app .nsm-mark .ico { width: 18px; height: 18px; }
+.lke-app .nsm-copy { flex: 1; min-width: 0; }
+.lke-app .lk-ns-modal .nsm-copy h2 { margin: 0; font: 600 var(--fs-title)/var(--lh-title) var(--sans); letter-spacing: -.25px; }
+.lke-app .lk-ns-modal .nsm-copy p { margin: 4px 0 0; color: #6f897a; font: 400 var(--fs-body)/var(--lh-body) var(--cn); }
+.lke-app .nsm-close { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #708b7b; background: rgba(20, 41, 31, .045); }
+.lke-app .nsm-close:hover { background: rgba(20, 41, 31, .085); color: #294b39; }
+.lke-app .nsm-close .ico { width: 12px; height: 12px; }
+.lke-app .nsm-field { margin-top: 17px; }
+.lke-app .nsm-fieldhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.lke-app .nsm-fieldhead b, .lke-app .nsm-labelhead b { color: #315743; font: 600 var(--fs-label)/var(--lh-label) var(--cn); }
+.lke-app .nsm-fieldhead em, .lke-app .nsm-labelhead em { margin-left: 3px; color: #98a99d; font: 500 var(--fs-caption)/var(--lh-caption) var(--cn); font-style: normal; }
+.lke-app .nsm-fieldhead small, .lke-app .nsm-labelhead small { color: #8a9f92; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .nsm-inputwrap { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 11px; border-radius: 10px; border: 1px solid rgba(17, 37, 29, .13); background: rgba(255, 255, 255, .78); transition: border-color .15s, box-shadow .15s; }
+.lke-app .nsm-inputwrap:focus-within { border-color: rgba(28, 148, 107, .65); box-shadow: 0 0 0 3px rgba(28, 148, 107, .10); background: #fff; }
+.lke-app .nsm-inputwrap.invalid { border-color: rgba(191, 81, 50, .55); box-shadow: 0 0 0 3px rgba(191, 81, 50, .07); }
+.lke-app .nsm-inputwrap input { flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; outline: 0; background: transparent; color: #173725; font: 500 var(--fs-control)/var(--lh-control) var(--sans); }
+.lke-app .nsm-inputwrap input::placeholder { color: #9baea2; }
+.lke-app .nsm-counter { flex: none; color: #8da295; font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); }
+.lke-app .nsm-help { margin-top: 5px; color: #7f9789; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .nsm-error { margin-top: 5px; color: #aa4d34; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .nsm-labelhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.lke-app .nsm-labelhead > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.lke-app .nsm-add { display: inline-flex; align-items: center; gap: 4px; height: 27px; padding: 0 9px; border-radius: 8px; border: 1px dashed rgba(17, 37, 29, .18); color: #3d7259; background: rgba(255, 255, 255, .38); font: 500 var(--fs-label)/var(--lh-label) var(--cn); flex: none; }
+.lke-app .nsm-add:hover { background: rgba(255, 255, 255, .8); }
+.lke-app .nsm-add .ico { width: 9px; height: 9px; }
+.lke-app .nsm-empty { padding: 9px 11px; border-radius: 10px; border: 1px dashed rgba(17, 37, 29, .12); color: #8da295; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .nsm-labelrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px; align-items: center; gap: 6px; margin-top: 5px; }
+.lke-app .nsm-labelrow:first-of-type { margin-top: 0; }
+.lke-app .nsm-labelrow .nsm-inputwrap { height: 33px; padding: 0 8px; border-radius: 8px; background: rgba(255, 255, 255, .64); }
+.lke-app .nsm-labelrow .nsm-inputwrap input { font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); }
+.lke-app .nsm-remove { width: 24px; height: 24px; color: #9b725f; }
+.lke-app .nsm-note { display: flex; align-items: flex-start; gap: 6px; margin-top: 16px; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(78, 125, 157, .16); background: rgba(237, 246, 251, .7); color: #567489; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .nsm-note .ico { width: 10px; height: 10px; margin-top: 2px; flex: none; }
+.lke-app .lk-ns-modal .nsm-footnote { margin-right: auto; color: #81988b; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .lk-ns-modal .lk-foot { align-items: center; }
+.lke-app .lk-ns-modal .lk-foot .btn { height: 35px; padding: 0 15px; flex: none; }
+.lke-app .lk-ns-modal .lk-foot .btn.primary { min-width: 148px; }
+.lke-app .lk-ns-modal .lk-error { margin-top: 12px; }
+
+/* ---------- Deployment create modes / YAML import -------- */
+.lke-app .dep-modebar { display: flex; align-items: center; gap: 10px; margin-top: 10px; min-height: 31px; flex: none; }
+.lke-app .dep-modebar .seg { flex: none; }
+.lke-app .dep-modebar .seg button:disabled { opacity: .55; cursor: default; }
+.lke-app .dep-mode-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #81988b; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .dep-modebar + .dep-create-grid { margin-top: 9px; }
+.lke-app .dep-yaml-drop { width: 100%; min-height: 126px; padding: 15px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; border-radius: 14px; border: 1px dashed rgba(28, 148, 107, .42); background: radial-gradient(360px 100px at 50% 0%, rgba(225, 244, 235, .8), transparent 80%), rgba(251, 254, 252, .58); color: #315c47; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
+.lke-app .dep-yaml-drop:hover, .lke-app .dep-yaml-drop.over { border-color: rgba(28, 148, 107, .78); background-color: rgba(241, 250, 245, .9); box-shadow: 0 10px 24px -22px rgba(20, 74, 49, .7); }
+.lke-app .dep-yaml-drop:disabled { opacity: .62; cursor: default; }
+.lke-app .dep-drop-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: #173a2a; color: #fff; box-shadow: 0 8px 18px -12px rgba(13, 42, 28, .75); }
+.lke-app .dep-drop-ic .ico { width: 16px; height: 16px; }
+.lke-app .dep-yaml-drop b { font: 600 var(--fs-body)/var(--lh-body) var(--cn); }
+.lke-app .dep-yaml-drop small { color: #829b8d; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .dep-yaml-input { display: none; }
+.lke-app .dep-yaml-file { display: flex; align-items: center; gap: 7px; min-width: 0; margin-top: 8px; padding: 8px 9px; border-radius: 12px; border: 1px solid rgba(17, 37, 29, .08); background: rgba(255, 255, 255, .58); }
+.lke-app .dep-file-ic { width: 29px; height: 29px; border-radius: 9px; display: grid; place-items: center; flex: none; background: #e8f4ed; color: #27785b; }
+.lke-app .dep-file-ic .ico { width: 13px; height: 13px; }
+.lke-app .dep-file-copy { flex: 1; min-width: 0; }
+.lke-app .dep-file-copy b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #2d543f; font: 600 var(--fs-caption)/var(--lh-caption) var(--mono); }
+.lke-app .dep-file-copy small { display: block; margin-top: 2px; color: #82998b; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .dep-yaml-file .btn { flex: none; }
+.lke-app .dep-import-ok { padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(17, 37, 29, .075); background: rgba(255, 255, 255, .42); }
+.lke-app .dep-import-okline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.lke-app .dep-import-okline b { color: #28543e; font: 600 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .dep-import-okline small { margin-left: auto; color: #81988b; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .dep-import-summary { margin-top: 8px; }
+.lke-app .dep-import-summary .resource-cell { padding: 7px 8px; background: rgba(255, 255, 255, .56); }
+.lke-app .dep-import-summary .rv { display: block; overflow-wrap: anywhere; }
+.lke-app .dep-import-summary .rv span { margin-left: 3px; color: #748e7e; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .dep-import-note { margin-top: 10px; }
+.lke-app .dep-import-namespace-note { margin-top: 9px; }
+.lke-app .dep-yml-edit-card .dep-yml-head > div { min-width: 0; }
+.lke-app .dep-yml-edit-card .dep-yml-head h3, .lke-app .dep-yml-edit-card .dep-yml-head p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lke-app .dep-yaml-card .codebox.yaml-edit { display: flex; flex-direction: column; overflow: hidden; }
+.lke-app .dep-yaml-card .codebox.yaml-edit .codehead { flex: none; }
+.lke-app .dep-yaml-editor { flex: 1; min-height: 0; width: 100%; margin-top: 8px; padding: 0 5px 0 0; border: 0; outline: 0; resize: none; background: transparent; color: #c9dfd2; caret-color: #ffb495; font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); white-space: pre; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; tab-size: 2; }
+.lke-app .dep-yaml-editor::placeholder { color: #6e9481; }
+.lke-app .dep-yaml-editor:disabled { opacity: .72; }

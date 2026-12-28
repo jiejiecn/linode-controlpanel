@@ -50,6 +50,11 @@ test('LKE lifecycle and Explorer BFF against real-shaped mock APIs', async t => 
     return data;
   };
   const get = p => request('GET', p);
+  const vendorYaml = await fetch(base + '/vendor/yaml/browser/index.js', { headers: { cookie } });
+  assert.equal(vendorYaml.status, 200, 'the pinned YAML browser module must be served locally');
+  assert.match(vendorYaml.headers.get('content-type') || '', /javascript/);
+  assert.ok((await vendorYaml.text()).includes('./dist/index.js'), 'served module is the complete YAML browser entry');
+  assert.equal((await fetch(base + '/vendor/yaml/browser/index.js')).status, 401, 'vendored modules stay behind login');
 
   // ----- options and preflight -----
   const opt = await get('/lke-options?accountId=prod-account');
@@ -146,6 +151,20 @@ test('LKE lifecycle and Explorer BFF against real-shaped mock APIs', async t => 
   // ----- Explorer BFF -----
   const ns = await get('/kube/prod-account/312451/namespaces');
   assert.deepEqual(ns.items.map(n => n.metadata.name).sort(), ['data', 'default', 'kube-system', 'prod', 'staging']);
+  // Namespace creation is available through the BFF, but only creation is exposed.
+  const nsBody = { apiVersion: 'v1', kind: 'Namespace', metadata: { name: 'smoke-ns', labels: { env: 'test' } } };
+  const madeNs = await request('POST', '/kube/prod-account/312451/namespaces', nsBody, 201);
+  assert.equal(madeNs.resource.metadata.name, 'smoke-ns');
+  assert.equal(madeNs.resource.metadata.namespace, undefined);
+  assert.equal(madeNs.resource.metadata.labels.env, 'test');
+  assert.ok((await get('/kube/prod-account/312451/namespaces')).items.some(n => n.metadata.name === 'smoke-ns'));
+  await request('POST', '/kube/prod-account/312451/namespaces', nsBody, 409);
+  await request('POST', '/kube/prod-account/312451/namespaces', { ...nsBody, metadata: { name: 'Bad_Name' } }, 400);
+  await request('POST', '/kube/prod-account/312451/namespaces', { ...nsBody, metadata: { name: 'another-ns', namespace: 'prod' } }, 400);
+  await request('PUT', '/kube/prod-account/312451/namespaces/smoke-ns', nsBody, 405);
+  await request('DELETE', '/kube/prod-account/312451/namespaces/smoke-ns', undefined, 405);
+  await request('POST', '/kube/prod-account/312451/nodes', { apiVersion: 'v1', kind: 'Node', metadata: { name: 'not-allowed' } }, 405);
+  await request('POST', '/kube/ro-account/312451/namespaces', { ...nsBody, metadata: { name: 'ro-ns' } }, 403);
   const deps = await get('/kube/prod-account/312451/deployments');
   assert.equal(deps.items.length, 6);
   assert.ok(deps.items.some(d => d.metadata.name === 'api-gateway' && d.spec.template.spec.containers[0].image === 'ghcr.io/acme/api:v2.4.1'));
@@ -180,6 +199,34 @@ test('LKE lifecycle and Explorer BFF against real-shaped mock APIs', async t => 
   await request('POST', '/kube/prod-account/312451/deployments?namespace=default', badDep, 400);
   const madeDep = await request('POST', '/kube/prod-account/312451/deployments?namespace=default', dep, 201);
   assert.equal(madeDep.resource.metadata.name, 'smoke-dep');
+  // The YAML upload path submits a parsed object to this same endpoint. Advanced fields from
+  // the uploaded manifest must survive the BFF and be visible after a fresh read.
+  const importedDep = structuredClone(dep);
+  importedDep.metadata.name = 'smoke-import-dep';
+  importedDep.spec.strategy = { type: 'RollingUpdate', rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } };
+  importedDep.spec.template.spec.tolerations = [{ key: 'workload', operator: 'Equal', value: 'payments', effect: 'NoSchedule' }];
+  importedDep.spec.template.spec.volumes = [{ name: 'cache', emptyDir: {} }];
+  Object.assign(importedDep.spec.template.spec.containers[0], {
+    command: ['/bin/sh', '-c', 'exec app'],
+    envFrom: [{ configMapRef: { name: 'payments-config' } }],
+    readinessProbe: { httpGet: { path: '/healthz', port: 80 } },
+    volumeMounts: [{ name: 'cache', mountPath: '/var/cache/app' }],
+  });
+  const importMade = await request('POST', '/kube/prod-account/312451/deployments?namespace=default', importedDep, 201);
+  assert.equal(importMade.resource.metadata.name, 'smoke-import-dep');
+  const importRead = (await get('/kube/prod-account/312451/deployments/default/smoke-import-dep')).resource;
+  assert.deepEqual(importRead.spec.strategy.rollingUpdate, { maxSurge: 1, maxUnavailable: 0 });
+  assert.deepEqual(importRead.spec.template.spec.containers[0].command, ['/bin/sh', '-c', 'exec app']);
+  assert.deepEqual(importRead.spec.template.spec.containers[0].envFrom, [{ configMapRef: { name: 'payments-config' } }]);
+  assert.deepEqual(importRead.spec.template.spec.containers[0].readinessProbe, { httpGet: { path: '/healthz', port: 80 } });
+  assert.deepEqual(importRead.spec.template.spec.tolerations, [{ key: 'workload', operator: 'Equal', value: 'payments', effect: 'NoSchedule' }]);
+  assert.deepEqual(importRead.spec.template.spec.volumes, [{ name: 'cache', emptyDir: {} }]);
+  const wrongNamespace = structuredClone(dep); wrongNamespace.metadata.name = 'wrong-target';
+  await request('POST', '/kube/prod-account/312451/deployments?namespace=prod', wrongNamespace, 400);
+  const wrongKind = structuredClone(dep); wrongKind.metadata.name = 'wrong-kind'; wrongKind.kind = 'Service';
+  await request('POST', '/kube/prod-account/312451/deployments?namespace=default', wrongKind, 400);
+  const missingTarget = structuredClone(dep); delete missingTarget.metadata.namespace; missingTarget.metadata.name = 'missing-target';
+  await request('POST', '/kube/prod-account/312451/deployments?namespace=missing-ns', missingTarget, 400);
   await request('POST', '/kube/prod-account/312451/deployments/default/smoke-dep/scale', { replicas: 5 });
   let smoke = await get('/kube/prod-account/312451/deployments/default/smoke-dep');
   assert.equal(smoke.resource.spec.replicas, 5);
@@ -198,6 +245,7 @@ test('LKE lifecycle and Explorer BFF against real-shaped mock APIs', async t => 
   assert.equal(smoke.resource.spec.replicas, 4);
   await request('POST', '/kube/prod-account/312451/deployments?namespace=default', { ...dep, metadata: { name: 'Bad_Name' } }, 400);
   await request('DELETE', '/kube/prod-account/312451/deployments/default/smoke-dep');
+  await request('DELETE', '/kube/prod-account/312451/deployments/default/smoke-import-dep');
   await request('GET', '/kube/prod-account/312451/deployments/default/smoke-dep', undefined, 404);
 
   // service create/delete, pod delete
