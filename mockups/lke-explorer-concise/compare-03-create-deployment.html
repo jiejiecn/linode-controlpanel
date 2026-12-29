@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>LKE Explorer · 创建 Deployment — 当前与概念稿</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<div class="compare-page">
+  <div class="topline">
+    <div class="study"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span><span>LINODE CONSOLE</span><span class="sl">/</span><span>LKE EXPLORER</span><span class="sl">/</span><span class="cn">布局与提示文案审计</span><span class="badge">BEFORE / CONCEPT · 03</span></div>
+    <span class="meta">2026.12.28 · SAME MOCK DATA · SAME VIEWPORT 1600 × 1000</span>
+  </div>
+
+  <header class="compare-head">
+    <div class="head-left">
+      <div class="kicker"><span class="bar"></span><span>03 / CREATE DEPLOYMENT · 创建流程</span><span class="light">/ 同一件事只说一次</span></div>
+      <h1>字段已经在表单里，<span class="soft">预览不必再说一遍。</span><em>One state, one place.</em></h1>
+      <p class="lede">当前页把「1 项待修正」同时放在页头、预览徽标和表单内，右侧又用四枚摘要重复副本数、容器数、端口与环境变量，YAML 面板还堆着来源徽标、同步标签与页脚说明。概念稿把创建方式移进页头一行，左侧只留字段与最近处的校验，右侧只留真正能核对的 YAML。顺手修正了一个被遮挡的信息：两张更新策略卡的小字在 1600 宽下只有 160px，完整文案被省略号截掉。</p>
+    </div>
+    <div class="head-right">
+      <div class="bigstat"><span class="minus">−</span><b>57</b><i>px</i><small>表单起点上移<em>GRID TOP · 254 → 197</em></small></div>
+    </div>
+  </header>
+
+  <section class="shots">
+    <div class="shot before">
+      <div class="shot-label"><span class="kind before">BEFORE</span><span class="title">当前创建 Deployment</span><span class="desc">页头状态＋预览状态＋表单错误，同一件事出现三次</span></div>
+      <div class="shot-frame"><img src="create-deployment-before.png" alt="创建 Deployment 当前页面"></div>
+    </div>
+    <div class="flow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    <div class="shot after">
+      <div class="shot-label"><span class="kind after"><i class="spark"></i>CONCEPT</span><span class="title">精简的工作台 · 静态概念稿</span><span class="desc">模式切换进页头；预览只留 YAML；策略说明完整换行</span></div>
+      <div class="shot-frame after"><img src="create-deployment-after.png" alt="创建 Deployment 概念稿"></div>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <div class="note"><span class="n">01</span><p><strong>校验只在一个焦点处。</strong> 去掉页头「1 项待修正」和预览「待修正」，仅保留靠近字段的错误；前端规则与创建后的真实 API 报错照旧。模式的「配置有效 / 格式有效」等状态也应合并到提交区和字段级。</p></div>
+    <div class="note"><span class="n">02</span><p><strong>模式更早，重复摘要更少。</strong> 表单创建 / 上传 YAML 移进页头，去掉一整行 mode bar 与 apps/v1、「3 个副本」等重复徽标；右侧仍是可核对的完整 YAML。上传模式的单文档、拒绝 List、高级字段保留等约束应合并成一处，不再在提示条、拖放区和说明卡各说一遍。</p></div>
+    <div class="note"><span class="n">03</span><p><strong>被省略号吃掉的规则要完整。</strong> 当前 <span class="mono">maxSurge 25% · maxUnavailable 25%</span> 的 scrollWidth 为 238px、可视 160px；Recreate 的说明也需要 180px。概念稿让两张策略卡说明正常换行。0 副本停止全部 Pod 等条件性后果只在触发时出现。</p></div>
+    <div class="measure">
+      <b>254 <i>→</i> 197 <small>px</small></b>
+      <div class="measure-line"><span class="pct">表单顶部上移 57px</span> · 预览摘要 4 → 0</div>
+      <div class="measure-src">BEFORE / AFTER · 1600 × 1000 · SAME EMPTY-FORM STATE</div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

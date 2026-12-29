@@ -1,0 +1,258 @@
+{
+  "概览": {
+    "heading": "集群资源概览",
+    "desc": "当前集群的 Pods、Deployments、Nodes 与存储健康，以及需要关注和最近发生的 Kubernetes 事件。",
+    "text": "KUBERNETES / CLUSTER / 集群资源概览 集群资源概览 当前集群的 Pods、Deployments、Nodes 与存储健康，以及需要关注和最近发生的 Kubernetes 事件。 同步于 21:56:38 刷新 创建 Deployment 已通过服务端 kubeconfig 连接集群 · 凭据不下发到浏览器 命名空间范围：全部 集群详情 Pods ALL NAMESPACES 15 个 Pod 13 Running · 2 Pending · 0 其他 Deployments WORKLOADS 6 个部署 4 Available · 2 未 Available · 13 / 15 副本就绪 Nodes CAPACITY 7 个工作节点 6 Ready · 1 NotReady · 32 vCPU · 104 GB PersistentVolumeClaims STORAGE 3 个声明 2 Bound · 1 Pending · 30.0 / 80.0 GiB 已绑定 需要关注 5 项 · 按影响排序 仅显示异常资源 worker prod Deployment 不可用 可用副本 2 / 3 · 就绪 2 · conditions: Progressing。 Progressing 7d 查看 Deployment → image-puller staging Deployment 不可用 可用副本 0 / 1 · 就绪 0 · conditions: Progressing。 Progressing 7d 查看 Deployment → worker-7d9f9b5c8f-3wo7k2 prod Pod Pending · 0 / 1 就绪 · Events: 0/7 nodes are available: 3 Insufficient cpu. Pending 7d 查看 Pod → image-puller-7d9f9b5c8f-1im7k0 staging Pod Pending · 0 / 1 就绪 · Events: 0/7 nodes are available: 3 Insufficient cpu. Pending 7d 查看 Pod → uploads-staging staging PersistentVolumeClaim Pending · 50Gi · StorageClass linode-block-storage-retain 尚未完成绑定。 Pending 35s 查看 PVC → 工作负载健康 按副本就绪度与 conditions 全部 Deployments → api-gateway prod 3/3 Available worker prod 2/3 Progressing frontend prod 2/2 Available orders-api prod 4/4 Available payments-worker data 2/2 Available image-puller staging 0/1 Progressing 最近事件 Kubernetes Events 全部事件 → FailedScheduling · pod/image-puller-7d9f9b5c8f-1im7k0 0/7 nodes are available: 3 Insufficient cpu. 40s ProvisioningFailed · persistentvolumeclaim/uploads-staging waiting for a volume to be created, either by external provisioner linodebs.csi.linode.com or manually created by system administrator 40s ScalingReplicaSet · deployment/worker Scaled up replica set worker-7c9f to 1 7d Scheduled · pod/api-gateway-7d9f9b5c8f-2xqk7 Successfully assigned prod/api-gateway to lke312451-501-4e1506 7d",
+    "bodyChars": 2025,
+    "aux": [
+      "当前集群的 Pods、Deployments、Nodes 与存储健康，以及需要关注和最近发生的 Kubernetes 事件。",
+      "个 Pod",
+      "13 Running · 2 Pending · 0 其他",
+      "个部署",
+      "4 Available · 2 未 Available · 13 / 15 副本就绪",
+      "个工作节点",
+      "6 Ready · 1 NotReady · 32 vCPU · 104 GB",
+      "个声明",
+      "2 Bound · 1 Pending · 30.0 / 80.0 GiB 已绑定",
+      "5 项 · 按影响排序",
+      "仅显示异常资源",
+      "可用副本 2 / 3 · 就绪 2 · conditions: Progressing。",
+      "可用副本 0 / 1 · 就绪 0 · conditions: Progressing。",
+      "Pod Pending · 0 / 1 就绪 · Events: 0/7 nodes are available: 3 Insufficient cpu.",
+      "Pending · 50Gi · StorageClass linode-block-storage-retain 尚未完成绑定。",
+      "按副本就绪度与 conditions",
+      "全部 Deployments →",
+      "Kubernetes Events",
+      "全部事件 →",
+      "0/7 nodes are available: 3 Insufficient cpu.",
+      "waiting for a volume to be created, either by external provisioner linodebs.csi.linode.com or manually created by system administrator",
+      "Scaled up replica set worker-7c9f to 1",
+      "Successfully assigned prod/api-gateway to lke312451-501-4e1506"
+    ],
+    "clicked": true
+  },
+  "Nodes 7": {
+    "heading": "Nodes",
+    "desc": "查看节点状态、容量与 Pod requests；CPU / 内存为 requests 汇总，不是实时使用率。节点的扩缩容、回收与升级继续在 LKE 节点池中管理。",
+    "text": "KUBERNETES / CLUSTER / Nodes Nodes 查看节点状态、容量与 Pod requests；CPU / 内存为 requests 汇总，不是实时使用率。节点的扩缩容、回收与升级继续在 LKE 节点池中管理。 同步于 21:56:40 刷新 节点池管理 Nodes · 集群级对象 7 个工作节点 3 个节点池 Ready 6 就绪 1 NotReady CPU requests / allocatable 1.3 核 / 32 核 核 已请求 4% Memory requests / allocatable 1.6 GB / 104.0 GB GiB 已请求 2% 全部 7 Ready 6 NotReady 1 7 个节点对象 节点名称 状态 角色 kubelet 内网 IP CPU requests 内存 requests Pods 加入 操作 lke312451-501-4df617 general · g6-standard-4 Ready worker v1.37.4 192.168.131.11 0.2 核 / 4 核 5% 256 Mi / 8 GB 3% 2 7d lke312451-501-4e1506 general · g6-standard-4 Ready worker v1.37.4 192.168.130.12 0.1 核 / 4 核 3% 128 Mi / 8 GB 2% 1 7d lke312451-501-4e33f5 general · g6-standard-4 Ready worker v1.37.4 192.168.131.13 0.4 核 / 4 核 10% 512 Mi / 8 GB 6% 4 7d lke312451-502-4e52e4 highmem · g7-highmem-2 Ready worker v1.37.4 192.168.133.14 0 核 / 2 核 0% 0 Mi / 24 GB 0% 0 7d lke312451-502-4e71d3 highmem · g7-highmem-2 Ready worker v1.37.4 192.168.135.15 0.5 核 / 2 核 25% 640 Mi / 24 GB 3% 5 7d lke312451-503-4e90c2 compute · g6-dedicated-8 Ready worker v1.37.4 192.168.134.16 0.1 核 / 8 核 1% 128 Mi / 16 GB 1% 1 7d lke312451-503-4eafb1 compute · g6-dedicated-8 NotReady worker v1.37.4 192.168.135.17 0 核 / 8 核 0% 0 Mi / 16 GB 0% 0 7d",
+    "bodyChars": 1444,
+    "aux": [
+      "查看节点状态、容量与 Pod requests；CPU / 内存为 requests 汇总，不是实时使用率。节点的扩缩容、回收与升级继续在 LKE 节点池中管理。",
+      "Nodes · 集群级对象",
+      "3 个节点池",
+      "Ready",
+      "1 NotReady",
+      "CPU requests / allocatable",
+      "已请求 4%",
+      "Memory requests / allocatable",
+      "已请求 2%",
+      "general · g6-standard-4",
+      "5%",
+      "3%",
+      "2%",
+      "10%",
+      "6%",
+      "highmem · g7-highmem-2",
+      "0%",
+      "25%",
+      "compute · g6-dedicated-8",
+      "1%"
+    ],
+    "clicked": true
+  },
+  "Namespaces 5": {
+    "heading": "Namespaces",
+    "desc": "集群内的命名空间及状态；切换上方命名空间选择器会限定列表与 Dashboard 范围。",
+    "text": "KUBERNETES / CLUSTER / Namespaces Namespaces 集群内的命名空间及状态；切换上方命名空间选择器会限定列表与 Dashboard 范围。 同步于 21:56:42 刷新 创建 Namespace Namespaces 5 共 5 个对象 命名空间 状态 标签 创建 操作 default Active — 7d kube-system Active — 7d prod Active env=prod 7d data Active — 7d staging Active — 7d",
+    "bodyChars": 673,
+    "aux": [
+      "集群内的命名空间及状态；切换上方命名空间选择器会限定列表与 Dashboard 范围。"
+    ],
+    "clicked": true
+  },
+  "Events 4": {
+    "heading": "Events",
+    "desc": "Kubernetes 最近事件，用于辅助定位调度、拉取镜像、存储绑定等问题。",
+    "text": "KUBERNETES / CLUSTER / Events Events Kubernetes 最近事件，用于辅助定位调度、拉取镜像、存储绑定等问题。 同步于 21:56:44 刷新 Events 4 共 4 个对象 类型 原因 对象 消息 最近发生 操作 Normal ScalingReplicaSet Deployment/worker Scaled up replica set worker-7c9f to 1 7d Warning FailedScheduling Pod/image-puller-7d9f9b5c8f-1im7k0 0/7 nodes are available: 3 Insufficient cpu. 46s Warning ProvisioningFailed PersistentVolumeClaim/uploads-staging waiting for a volume to be created, either by external provisioner linodebs.csi.linode.com or manually created by system administrator 46s Normal Scheduled Pod/api-gateway-7d9f9b5c8f-2xqk7 Successfully assigned prod/api-gateway to lke312451-501-4e1506 7d",
+    "bodyChars": 1024,
+    "aux": [
+      "Kubernetes 最近事件，用于辅助定位调度、拉取镜像、存储绑定等问题。"
+    ],
+    "clicked": true
+  },
+  "Deployments 6": {
+    "heading": "Deployments",
+    "desc": "无状态工作负载：扩缩容、滚动重启与发布控制；默认显示当前命名空间范围。",
+    "text": "KUBERNETES / WORKLOADS / Deployments Deployments 无状态工作负载：扩缩容、滚动重启与发布控制；默认显示当前命名空间范围。 同步于 21:56:46 刷新 创建 Deployment Deployments · 全部命名空间 6 个部署 6 个期望副本组 副本健康 13 / 15 就绪 2 个更新中 · 0 个已暂停 最近 rollout — 来自 template 注解 restartedAt（如有） 全部 6 可用 4 更新中 2 已暂停 0 共 6 个 Deployment 名称 / 命名空间 状态 副本就绪 可用 镜像 更新策略 创建 操作 api-gateway prod · labels: app=api-gateway, tier=api Available 3 / 3 3 ghcr.io/acme/api:v2.4.1 RollingUpdate 7d worker prod · labels: app=worker Progressing 2 / 3 2 ghcr.io/acme/worker:v1.8.0 RollingUpdate 7d frontend prod · labels: app=frontend Available 2 / 2 2 nginx:1.27-alpine RollingUpdate 7d orders-api prod · labels: app=orders-api, tier=api Available 4 / 4 4 ghcr.io/acme/orders:v3.2.0 RollingUpdate 7d payments-worker data · labels: app=payments-worker, env=prod Available 2 / 2 2 ghcr.io/acme/payments:v1.4.2 RollingUpdate 7d image-puller staging · labels: app=image-puller, env=staging Progressing 0 / 1 0 ghcr.io/acme/image-sync:v0.9.4 RollingUpdate 7d",
+    "bodyChars": 1283,
+    "aux": [
+      "无状态工作负载：扩缩容、滚动重启与发布控制；默认显示当前命名空间范围。",
+      "Deployments · 全部命名空间",
+      "6 个期望副本组",
+      "副本健康",
+      "2 个更新中 · 0 个已暂停",
+      "最近 rollout",
+      "来自 template 注解 restartedAt（如有）",
+      "prod · labels: app=api-gateway, tier=api",
+      "prod · labels: app=worker",
+      "prod · labels: app=frontend",
+      "prod · labels: app=orders-api, tier=api",
+      "data · labels: app=payments-worker, env=prod",
+      "staging · labels: app=image-puller, env=staging"
+    ],
+    "clicked": true
+  },
+  "StatefulSets 2": {
+    "heading": "StatefulSets",
+    "desc": "有状态工作负载及其实例、副本与创建时间。",
+    "text": "KUBERNETES / WORKLOADS / StatefulSets StatefulSets 有状态工作负载及其实例、副本与创建时间。 同步于 21:56:48 刷新 StatefulSets 2 共 2 个对象 名称 命名空间 状态 / 摘要 配置 创建 操作 postgres data 1 / 1 Ready serviceName postgres 7d redis data 1 / 1 Ready serviceName redis-headless 7d",
+    "bodyChars": 654,
+    "aux": [
+      "有状态工作负载及其实例、副本与创建时间。"
+    ],
+    "clicked": true
+  },
+  "DaemonSets 2": {
+    "heading": "DaemonSets",
+    "desc": "按节点运行的守护工作负载与期望 / 就绪实例数。",
+    "text": "KUBERNETES / WORKLOADS / DaemonSets DaemonSets 按节点运行的守护工作负载与期望 / 就绪实例数。 同步于 21:56:50 刷新 DaemonSets 2 共 2 个对象 名称 命名空间 状态 / 摘要 配置 创建 操作 node-exporter kube-system 6 / 7 Ready desired 7 · available 6 7d cilium kube-system 7 / 7 Ready desired 7 · available 7 7d",
+    "bodyChars": 664,
+    "aux": [
+      "按节点运行的守护工作负载与期望 / 就绪实例数。"
+    ],
+    "clicked": true
+  },
+  "Pods 15": {
+    "heading": "Pods",
+    "desc": "Kubernetes 最小的可调度单元；查看容器状态、所在节点与容器日志。",
+    "text": "KUBERNETES / WORKLOADS / Pods Pods Kubernetes 最小的可调度单元；查看容器状态、所在节点与容器日志。 同步于 21:56:52 刷新 全部 15 Running 13 Pending 2 其他 0 共 15 个 Pod 名称 / 命名空间 阶段 容器就绪 重启 Pod IP 所在节点 创建 操作 api-gateway-7d9f9b5c8f-2xqk7 prod · app=api-gateway +2 Running 1 / 1 0 10.244.1.21 lke312451-501-4e33f5 7d api-gateway-7d9f9b5c8f-2ap7k1 prod · app=api-gateway +2 Running 1 / 1 0 10.244.1.23 lke312451-502-4e71d3 7d api-gateway-7d9f9b5c8f-3ap7k2 prod · app=api-gateway +2 Running 1 / 1 0 10.244.1.25 lke312451-501-4df617 7d worker-7d9f9b5c8f-1wo7k0 prod · app=worker +1 Running 1 / 1 0 10.244.1.24 lke312451-503-4e90c2 7d worker-7d9f9b5c8f-2wo7k1 prod · app=worker +1 Running 1 / 1 0 10.244.1.26 lke312451-501-4e1506 7d worker-7d9f9b5c8f-3wo7k2 prod · app=worker +1 Pending 0 / 1 0 — 未调度 7d frontend-7d9f9b5c8f-1fr7k0 prod · app=frontend +1 Running 1 / 1 0 10.244.1.27 lke312451-501-4e33f5 7d frontend-7d9f9b5c8f-2fr7k1 prod · app=frontend +1 Running 1 / 1 0 10.244.1.29 lke312451-502-4e71d3 7d orders-api-7d9f9b5c8f-1or7k0 prod · app=orders-api +2 Running 1 / 1 0 10.244.1.29 lke312451-502-4e71d3 7d orders-api-7d9f9b5c8f-2or7k1 prod · app=orders-api +2 Running 1 / 1 0 10.244.1.31 lke312451-501-4df617 7d orders-api-7d9f9b5c8f-3or7k2 prod · app=orders-api +2 Running 1 / 1 0 10.244.1.33 lke312451-501-4e33f5 7d orders-api-7d9f9b5c8f-4or7k3 prod · app=orders-api +2 Running 1 / 1 0 10.244.1.35 lke312451-502-4e71d3 7d payments-worker-7d9f9b5c8f-1pa7k0 data · app=payments-worker +2 Running 1 / 1 0 10.244.1.33 lke312451-501-4e33f5 7d payments-worker-7d9f9b5c8f-2pa7k1 data · app=payments-worker +2 Running 1 / 1 0 10.244.1.35 lke312451-502-4e71d3 7d image-puller-7d9f9b5c8f-1im7k0 staging · app=image-puller +2 Pending 0 / 1 0 — 未调度 7d",
+    "bodyChars": 1934,
+    "aux": [
+      "Kubernetes 最小的可调度单元；查看容器状态、所在节点与容器日志。",
+      "prod · app=api-gateway +2",
+      "prod · app=worker +1",
+      "prod · app=frontend +1",
+      "prod · app=orders-api +2",
+      "data · app=payments-worker +2",
+      "staging · app=image-puller +2"
+    ],
+    "clicked": true
+  },
+  "Jobs 2": {
+    "heading": "Jobs",
+    "desc": "运行至完成的批处理工作负载与成功 / 失败计数。",
+    "text": "KUBERNETES / WORKLOADS / Jobs Jobs 运行至完成的批处理工作负载与成功 / 失败计数。 同步于 21:56:54 刷新 Jobs 2 共 2 个对象 名称 命名空间 状态 / 摘要 配置 创建 操作 migrate-2026-12-20 prod 1 成功 · 0 失败 · 0 运行中 completions 1 7d backup-postgres data 1 成功 · 0 失败 · 0 运行中 completions 1 7d",
+    "bodyChars": 640,
+    "aux": [
+      "运行至完成的批处理工作负载与成功 / 失败计数。"
+    ],
+    "clicked": true
+  },
+  "CronJobs 2": {
+    "heading": "CronJobs",
+    "desc": "按计划周期性创建的批处理任务及最近调度时间。",
+    "text": "KUBERNETES / WORKLOADS / CronJobs CronJobs 按计划周期性创建的批处理任务及最近调度时间。 同步于 21:56:56 刷新 CronJobs 2 共 2 个对象 名称 命名空间 状态 / 摘要 配置 创建 操作 nightly-backup prod 已启用 schedule 0 1 * * * 7d report-rollup data 已启用 schedule 15 2 * * * 7d",
+    "bodyChars": 631,
+    "aux": [
+      "按计划周期性创建的批处理任务及最近调度时间。"
+    ],
+    "clicked": true
+  },
+  "Services 6": {
+    "heading": "Services",
+    "desc": "服务发现与入口：ClusterIP、NodePort、LoadBalancer；通过 selector 关联工作负载。",
+    "text": "KUBERNETES / SERVICE DISCOVERY / Services Services 服务发现与入口：ClusterIP、NodePort、LoadBalancer；通过 selector 关联工作负载。 同步于 21:56:58 刷新 创建 Service Services · 全部命名空间 6 个服务 2 个有 Endpoint ClusterIP 4 个内部入口 1 个 Headless NodePort 1 个节点端口 30090/TCP LoadBalancer 1 个公网入口 Linode CCM · NodeBalancer 全部 6 ClusterIP 4 NodePort 1 LoadBalancer 1 共 6 个 Service 名称 / 命名空间 类型 Cluster IP 外部地址 端口映射 Selector Endpoints 创建 操作 api-gateway prod · service ClusterIP 10.96.142.18 — 80/TCP → 8080 app=api-gateway 3 / 3 ready 7d api-gateway-lb prod · service LoadBalancer 配置 TLS 10.96.44.12 172.104.88.31 Linode NodeBalancer 443/TCP → 8443 app=api-gateway 3 / 3 ready 7d postgres data · service ClusterIP 10.96.51.7 — 5432/TCP → 5432 app=postgres 0 ready 7d redis-headless data · headless service ClusterIP None — 6379/TCP → 6379 app=redis 0 ready 7d metrics-nodeport staging · service NodePort 10.96.31.44 — 9090/TCP → 9090 (node 30090) app=metrics 0 ready 7d kubernetes default · service ClusterIP 10.96.0.1 — 443/TCP → 6443 — 0 ready 7d",
+    "bodyChars": 1302,
+    "aux": [
+      "服务发现与入口：ClusterIP、NodePort、LoadBalancer；通过 selector 关联工作负载。",
+      "Services · 全部命名空间",
+      "2 个有 Endpoint",
+      "ClusterIP",
+      "1 个 Headless",
+      "NodePort",
+      "30090/TCP",
+      "LoadBalancer",
+      "Linode CCM · NodeBalancer",
+      "prod · service",
+      "ready",
+      "Linode NodeBalancer",
+      "data · service",
+      "data · headless service",
+      "staging · service",
+      "default · service"
+    ],
+    "clicked": true
+  },
+  "Ingresses 1": {
+    "heading": "Ingresses",
+    "desc": "HTTP / HTTPS 路由规则、入口类和所指向的后端 Service。",
+    "text": "KUBERNETES / SERVICE DISCOVERY / Ingresses Ingresses HTTP / HTTPS 路由规则、入口类和所指向的后端 Service。 同步于 21:57:00 刷新 Ingresses 1 共 1 个对象 名称 命名空间 入口类 Hosts TLS 创建 操作 api-gateway prod nginx api.example.test 已配置 1 项 7d",
+    "bodyChars": 627,
+    "aux": [
+      "HTTP / HTTPS 路由规则、入口类和所指向的后端 Service。"
+    ],
+    "clicked": true
+  },
+  "PersistentVolumeClaims 3": {
+    "heading": "PersistentVolumeClaims",
+    "desc": "命名空间内的存储声明：绑定状态、容量、访问模式与 StorageClass；Pending 通常是供给或绑定尚未完成。",
+    "text": "KUBERNETES / STORAGE / PersistentVolumeClaims PersistentVolumeClaims 命名空间内的存储声明：绑定状态、容量、访问模式与 StorageClass；Pending 通常是供给或绑定尚未完成。 同步于 21:57:02 刷新 创建 PVC PVC · 全部命名空间 3 个声明 2 Bound · 1 Pending 绑定容量 30.0 GiB Bound 请求总容量 80.0 GiB 待处理 1 个 Pending 检查 Events、StorageClass 与 CSI 供给器 全部 3 Bound 2 Pending 1 共 3 个 PVC 名称 / 命名空间 状态 请求容量 访问模式 StorageClass 绑定 PV 创建 操作 postgres-data data · app=postgres-data Bound 20Gi ReadWriteOnce linode-block-storage-retain pv-postgres-data Filesystem · 20Gi 7d redis-data data · app=redis-data Bound 10Gi ReadWriteOnce linode-block-storage-retain pv-redis-data Filesystem · 10Gi 7d uploads-staging staging · app=uploads-staging Pending 50Gi ReadWriteOnce linode-block-storage-retain 尚未绑定 Filesystem · 容量待定 1m",
+    "bodyChars": 1090,
+    "aux": [
+      "命名空间内的存储声明：绑定状态、容量、访问模式与 StorageClass；Pending 通常是供给或绑定尚未完成。",
+      "PVC · 全部命名空间",
+      "2 Bound · 1 Pending",
+      "绑定容量",
+      "请求总容量 80.0 GiB",
+      "待处理",
+      "检查 Events、StorageClass 与 CSI 供给器",
+      "data · app=postgres-data",
+      "Filesystem · 20Gi",
+      "data · app=redis-data",
+      "Filesystem · 10Gi",
+      "staging · app=uploads-staging",
+      "Filesystem · 容量待定"
+    ],
+    "clicked": true
+  },
+  "PersistentVolumes 2": {
+    "heading": "PersistentVolumes",
+    "desc": "集群级持久卷、容量、回收策略与绑定关系；由 LKE 节点上的 CSI / 存储供给器管理。",
+    "text": "KUBERNETES / STORAGE / PersistentVolumes PersistentVolumes 集群级持久卷、容量、回收策略与绑定关系；由 LKE 节点上的 CSI / 存储供给器管理。 同步于 21:57:04 刷新 PersistentVolumes 2 共 2 个对象 PersistentVolume 状态 容量 回收策略 StorageClass 绑定声明 操作 pv-postgres-data Bound 20Gi Retain linode-block-storage-retain data/postgres-data pv-redis-data Bound 10Gi Retain linode-block-storage-retain data/redis-data",
+    "bodyChars": 773,
+    "aux": [
+      "集群级持久卷、容量、回收策略与绑定关系；由 LKE 节点上的 CSI / 存储供给器管理。"
+    ],
+    "clicked": true
+  },
+  "StorageClasses 1": {
+    "heading": "StorageClasses",
+    "desc": "动态存储供给模板、Provisioner、回收与卷绑定策略。",
+    "text": "KUBERNETES / STORAGE / StorageClasses StorageClasses 动态存储供给模板、Provisioner、回收与卷绑定策略。 同步于 21:57:06 刷新 StorageClasses 1 共 1 个对象 StorageClass Provisioner 回收策略 绑定模式 允许扩容 操作 linode-block-storage-retain linodebs.csi.linode.com Retain WaitForFirstConsumer 是",
+    "bodyChars": 680,
+    "aux": [
+      "动态存储供给模板、Provisioner、回收与卷绑定策略。"
+    ],
+    "clicked": true
+  },
+  "ConfigMaps 1": {
+    "heading": "ConfigMaps",
+    "desc": "非敏感配置数据；以键数量与创建时间摘要展示。",
+    "text": "KUBERNETES / CONFIG / ConfigMaps ConfigMaps 非敏感配置数据；以键数量与创建时间摘要展示。 同步于 21:57:08 刷新 ConfigMaps 1 共 1 个对象 名称 命名空间 类型 键数量 创建 操作 api-gateway-config prod ConfigMap 2 个键 7d",
+    "bodyChars": 596,
+    "aux": [
+      "非敏感配置数据；以键数量与创建时间摘要展示。"
+    ],
+    "clicked": true
+  },
+  "Secrets 2": {
+    "heading": "Secrets",
+    "desc": "敏感配置对象；服务端只透传键名与类型，Secret 的值不会发送到浏览器。",
+    "text": "KUBERNETES / CONFIG / Secrets Secrets 敏感配置对象；服务端只透传键名与类型，Secret 的值不会发送到浏览器。 同步于 21:57:09 刷新 Secrets 2 共 2 个对象 名称 命名空间 类型 键数量 创建 操作 api-gateway-tls prod kubernetes.io/tls 2 个键（值已隐藏） 7d postgres-credentials data Opaque 1 个键（值已隐藏） 7d",
+    "bodyChars": 653,
+    "aux": [
+      "敏感配置对象；服务端只透传键名与类型，Secret 的值不会发送到浏览器。"
+    ],
+    "clicked": true
+  }
+}

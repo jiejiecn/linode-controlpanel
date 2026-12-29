@@ -1,0 +1,76 @@
+{
+  "views": {
+    "概览": {
+      "body": 1661,
+      "main": 1258
+    },
+    "Nodes": {
+      "body": 1239,
+      "main": 836
+    },
+    "Namespaces": {
+      "body": 532,
+      "main": 129
+    },
+    "Events": {
+      "body": 893,
+      "main": 490
+    },
+    "Deployments": {
+      "body": 932,
+      "main": 529
+    },
+    "StatefulSets": {
+      "body": 528,
+      "main": 125
+    },
+    "DaemonSets": {
+      "body": 540,
+      "main": 137
+    },
+    "Pods": {
+      "body": 1617,
+      "main": 1214
+    },
+    "Jobs": {
+      "body": 528,
+      "main": 125
+    },
+    "CronJobs": {
+      "body": 511,
+      "main": 108
+    },
+    "Services": {
+      "body": 1011,
+      "main": 608
+    },
+    "Ingresses": {
+      "body": 487,
+      "main": 84
+    },
+    "PersistentVolumeClaims": {
+      "body": 815,
+      "main": 412
+    },
+    "PersistentVolumes": {
+      "body": 619,
+      "main": 216
+    },
+    "StorageClasses": {
+      "body": 542,
+      "main": 139
+    },
+    "ConfigMaps": {
+      "body": 475,
+      "main": 72
+    },
+    "Secrets": {
+      "body": 575,
+      "main": 172
+    }
+  },
+  "total": {
+    "body": 13505,
+    "main": 6654
+  }
+}

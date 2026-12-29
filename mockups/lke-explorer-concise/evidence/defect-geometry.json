@@ -1,0 +1,226 @@
+{
+  "pvc": {
+    "stats": {
+      "x": 259,
+      "y": 233,
+      "right": 1573,
+      "bottom": 315,
+      "w": 1314,
+      "h": 82
+    },
+    "cards": [
+      {
+        "rect": {
+          "x": 259,
+          "y": 233,
+          "right": 580,
+          "bottom": 304,
+          "w": 321,
+          "h": 71
+        },
+        "text": "PVC · 全部命名空间 3 个声明 2 Bound · 1 Pending"
+      },
+      {
+        "rect": {
+          "x": 590,
+          "y": 233,
+          "right": 911,
+          "bottom": 304,
+          "w": 321,
+          "h": 71
+        },
+        "text": "绑定容量 30.0 GiB Bound 请求总容量 80.0 GiB"
+      },
+      {
+        "rect": {
+          "x": 921,
+          "y": 233,
+          "right": 1242,
+          "bottom": 304,
+          "w": 321,
+          "h": 71
+        },
+        "text": "待处理 1 个 Pending 检查 Events、StorageClass 与 CSI 供给器"
+      }
+    ],
+    "thirdCopy": {
+      "x": 973,
+      "y": 246.5,
+      "right": 994.3,
+      "bottom": 290.5,
+      "w": 21.3,
+      "h": 44
+    },
+    "thirdValue": {
+      "x": 973,
+      "y": 266.5,
+      "right": 994.3,
+      "bottom": 290.5,
+      "w": 21.3,
+      "h": 24
+    },
+    "thirdLabel": {
+      "x": 973,
+      "y": 246.5,
+      "right": 994.3,
+      "bottom": 264.5,
+      "w": 21.3,
+      "h": 18
+    },
+    "right": {
+      "x": 1003.3,
+      "y": 274,
+      "right": 1228,
+      "bottom": 293,
+      "w": 224.7,
+      "h": 19
+    },
+    "overlapArea": 0,
+    "cardOverflow": "hidden",
+    "copyOverflow": "visible",
+    "childOverflow": "visible",
+    "bodyOverflow": "visible"
+  },
+  "depLast": {
+    "rowText": "image-puller staging · labels: app=image-puller, env=staging Progressing 0 / 1 0 ghcr.io/acme/image-",
+    "card": {
+      "x": 259,
+      "y": 371,
+      "right": 1573,
+      "bottom": 692,
+      "w": 1314,
+      "h": 321
+    },
+    "cardOverflow": "visible",
+    "cardOverflowY": "visible",
+    "menu": null,
+    "main": {
+      "x": 236,
+      "y": 130,
+      "right": 1600,
+      "bottom": 1000,
+      "w": 1364,
+      "h": 870
+    },
+    "mainOverflowY": "auto",
+    "clippedByCard": null
+  },
+  "truncation": [
+    {
+      "name": "api-gateway",
+      "tdRight": 574.9,
+      "nameRight": 592,
+      "smallText": "prod · labels: app=api-gateway, tier=api",
+      "smallRight": 592,
+      "smallClipped": true,
+      "hasTitle": false
+    },
+    {
+      "name": "worker",
+      "tdRight": 574.9,
+      "nameRight": 484,
+      "smallText": "prod · labels: app=worker",
+      "smallRight": 484,
+      "smallClipped": false,
+      "hasTitle": false
+    },
+    {
+      "name": "frontend",
+      "tdRight": 574.9,
+      "nameRight": 498.4,
+      "smallText": "prod · labels: app=frontend",
+      "smallRight": 498.4,
+      "smallClipped": false,
+      "hasTitle": false
+    },
+    {
+      "name": "orders-api",
+      "tdRight": 574.9,
+      "nameRight": 584.8,
+      "smallText": "prod · labels: app=orders-api, tier=api",
+      "smallRight": 584.8,
+      "smallClipped": true,
+      "hasTitle": false
+    },
+    {
+      "name": "payments-worker",
+      "tdRight": 574.9,
+      "nameRight": 620.8,
+      "smallText": "data · labels: app=payments-worker, env=prod",
+      "smallRight": 620.8,
+      "smallClipped": true,
+      "hasTitle": false
+    },
+    {
+      "name": "image-puller",
+      "tdRight": 574.9,
+      "nameRight": 642.4,
+      "smallText": "staging · labels: app=image-puller, env=staging",
+      "smallRight": 642.4,
+      "smallClipped": true,
+      "hasTitle": false
+    }
+  ],
+  "pods": {
+    "main": {
+      "x": 236,
+      "y": 130,
+      "right": 1600,
+      "bottom": 1000,
+      "w": 1364,
+      "h": 870,
+      "scrollH": 933,
+      "clientH": 870
+    },
+    "card": {
+      "x": 259,
+      "y": 277,
+      "right": 1573,
+      "bottom": 1030,
+      "w": 1314,
+      "h": 753
+    },
+    "thead": {
+      "x": 260,
+      "y": 278,
+      "right": 601.1,
+      "bottom": 309,
+      "w": 341.1,
+      "h": 31
+    },
+    "lastRow": {
+      "x": 260,
+      "y": 981,
+      "right": 1572,
+      "bottom": 1029,
+      "w": 1312,
+      "h": 48
+    },
+    "tableScrollH": 751
+  },
+  "podMenuVisible": {
+    "scrollTop": 63,
+    "rowText": "image-puller-7d9f9b5c8f-1im7k0 staging · app=image-puller +2 Pending 0",
+    "menu": false
+  },
+  "podMenuGeom": {
+    "menu": {
+      "x": 1364,
+      "y": 955.5,
+      "right": 1560,
+      "bottom": 1087.5,
+      "w": 196,
+      "h": 132
+    },
+    "card": {
+      "x": 259,
+      "y": 214,
+      "right": 1573,
+      "bottom": 967,
+      "w": 1314,
+      "h": 753
+    },
+    "cardOverflow": "visible",
+    "clippedByCard": "120.5"
+  }
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>LKE Explorer · Service TLS — 当前与概念稿</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<div class="compare-page">
+  <div class="topline">
+    <div class="study"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="10.3" width="10.4" height="3.4" rx="1.7" fill="#fff" opacity=".64"/><rect x="5" y="15.2" width="6.5" height="3.4" rx="1.7" fill="#ff7444"/></svg></span><span>LINODE CONSOLE</span><span class="sl">/</span><span>LKE EXPLORER</span><span class="sl">/</span><span class="cn">布局与提示文案审计</span><span class="badge">BEFORE / CONCEPT · 02</span></div>
+    <span class="meta">2026.12.28 · STATIC CONCEPT · CERTIFICATE METADATA IS DEMO DATA</span>
+  </div>
+
+  <header class="compare-head">
+    <div class="head-left">
+      <div class="kicker"><span class="bar"></span><span>02 / SERVICE TLS · 证书注入对话框</span><span class="light">/ 保留后果，折叠实现</span></div>
+      <h1>证书、Secret、结果，<span class="soft">三步就够了。</span><em>Keep the consequence.</em></h1>
+      <p class="lede">当前弹窗把流程分成三段，却把 <span class="mono">usableFor=lb</span>、<span class="mono">resourceVersion</span>、base64、<span class="mono">PUT</span>、两组 CCM annotations 和写入前后顺序都摊在默认视图里，1600×1000 下外框已达 821px。概念稿把 760px 单列改为 880px 双栏：左边选证书、确认 Secret 名称，右边直接给出写入结果与必须知道的影响；协议字段收进「高级设置」。共用的结果与影响保留，不再重复解释实现。</p>
+    </div>
+    <div class="head-right">
+      <div class="bigstat"><span class="minus">−</span><b>318</b><i>px</i><small>外框高度<em>MODAL · 821 → 503</em></small></div>
+    </div>
+  </header>
+
+  <section class="shots">
+    <div class="shot before">
+      <div class="shot-label"><span class="kind before">BEFORE</span><span class="title">当前 Service TLS 弹窗</span><span class="desc">760 × 821px · 单列 · 无证书错误态</span></div>
+      <div class="shot-frame"><img src="tls-before.png" alt="Service TLS 当前弹窗"></div>
+    </div>
+    <div class="flow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    <div class="shot after">
+      <div class="shot-label"><span class="kind after"><i class="spark"></i>CONCEPT</span><span class="title">双栏结果式 TLS 配置 · 静态概念稿</span><span class="desc">880 × 503px · 已选证书（演示状态）</span></div>
+      <div class="shot-frame after"><img src="tls-after.png" alt="Service TLS 概念稿"></div>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <div class="note"><span class="n">01</span><p><strong>实现细节退出默认层。</strong> <span class="mono">usableFor=lb</span>、base64、<span class="mono">resourceVersion</span>、PUT/status 与两个完整注解键不再占正文；收进可展开的高级设置。需要排障或审计时仍可查看。</p></div>
+    <div class="note"><span class="n">02</span><p><strong>必须承担的后果留在最近处。</strong> 同名非 TLS Secret 会被拒绝、旧 Secret 不会自动删除、不会新建或删除 NodeBalancer、CCM 同步有延迟，这些语义都保留在右侧结果区。证书、端口、外部地址与命名空间也都在。</p></div>
+    <div class="note"><span class="n">03</span><p><strong>小屏不再先看到一半。</strong> 1366×768 时当前弹窗被限制到 648px 高，正文可视 472px、需内滚 173px；概念稿高 503px，可直接放下，底部提交保持固定。代价是宽度 760→880px，换取双栏和更短的高度。</p></div>
+    <div class="measure">
+      <b>821 <i>→</i> 503 <small>px</small></b>
+      <div class="measure-line"><span class="pct">高度 −318px（−39%）</span> · 双栏 + 折叠高级</div>
+      <div class="measure-src">STATIC CONCEPT · 1600 × 1000 · 证书为演示数据</div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
