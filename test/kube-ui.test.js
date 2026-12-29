@@ -10,7 +10,9 @@ const pvcSrc = read('../web/views/lke-pvc-create.js');
 const explorerSrc = read('../web/views/lke-explorer.js');
 const cssSrc = read('../web/lke-console.css');
 const deploymentCreateSrc = read('../web/views/lke-deployment-create.js');
+const serviceCreateSrc = read('../web/views/lke-service-create.js');
 const namespaceCreateSrc = read('../web/views/lke-namespace-create.js');
+const confirmSrc = read('../web/views/lke-confirm.js');
 const yamlImportSrc = read('../web/views/lke-yaml-import.js');
 
 // The pure merge helpers live in one dependency-free block so they can be exercised without Vue.
@@ -168,9 +170,9 @@ test('Service TLS UI: credentials → tls-secrets POST → fresh Service GET →
   assert.match(tlsSrc, /aria-label="TLS Secret 名称"/);
   assert.match(tlsSrc, /aria-label="平台证书"/);
   assert.match(tlsSrc, /class="btn primary" :disabled="!canSubmit" @click="submit"/);
-  // It must target only LoadBalancer rows and only handle writable accounts.
-  assert.match(explorerSrc, /<button v-if="s\.spec\?\.type === 'LoadBalancer'" type="button" class="lk-textbtn tls-rowlink" :disabled="!writable" title="为现有 LoadBalancer Service 配置 TLS \/ 注入证书（不新建 NodeBalancer）" @click\.stop="openServiceTls\(s\)"><Icon name="lock" size="xs" \/>配置 TLS<\/button>/);
+  // TLS is a row action (not squeezed into the type column) and only handles writable accounts.
   assert.match(explorerSrc, /<button v-if="s\.spec\?\.type === 'LoadBalancer'" type="button" :disabled="!writable" @click="openServiceTls\(s\)"><Icon name="lock" size="xs" \/>配置 TLS/);
+  assert.equal(explorerSrc.includes('class="lk-textbtn tls-rowlink"'), false);
   assert.match(explorerSrc, /function openServiceTls\(s\) \{ menuKey\.value = ''; if \(!writable\.value \|\| s\?\.spec\?\.type !== 'LoadBalancer'\) return; tlsTarget\.value = s; \}/);
   assert.match(explorerSrc, /<LkeServiceTls v-if="tlsTarget" :account-id="cluster\.accountId" :cluster-id="cluster\.id" :service="tlsTarget" @close="closeServiceTls" @saved="onTlsSaved" \/>/);
   assert.match(explorerSrc, /async function onTlsSaved\(\) \{ tlsTarget\.value = null; listCache\.clear\(\); await loadCounts\(\); await loadData\(activeView\.value\); \}/);
@@ -217,7 +219,7 @@ test('D-09: openDashboard only opens an absolute http(s) URL and never pre-opens
 });
 
 test('all changed browser/server modules parse with node --check', () => {
-  const files = ['server/kube.js', 'test/mock-kube.js', 'web/views/lke-explorer.js', 'web/views/lke-pvc-create.js', 'web/views/lke-service-tls.js', 'web/views/lke-deployment-create.js', 'web/views/lke-namespace-create.js', 'web/views/lke-yaml-import.js'];
+  const files = ['server/kube.js', 'test/mock-kube.js', 'web/views/lke-explorer.js', 'web/views/lke-explorer-format.js', 'web/views/lke-pvc-create.js', 'web/views/lke-service-create.js', 'web/views/lke-service-tls.js', 'web/views/lke-deployment-create.js', 'web/views/lke-namespace-create.js', 'web/views/lke-confirm.js', 'web/views/lke-yaml-import.js'];
   for (const rel of files) {
     const r = spawnSync(process.execPath, ['--check', fileURLToPath(new URL('../' + rel, import.meta.url))], { encoding: 'utf8' });
     assert.equal(r.status, 0, rel + ' syntax error: ' + r.stderr);
@@ -285,7 +287,7 @@ test('Namespace creation UI is writable-gated, validates DNS labels and posts on
   assert.match(namespaceCreateSrc, /name\.length > 63 \|\| !DNS_LABEL\.test\(name\)/);
   assert.match(namespaceCreateSrc, /api\(`\/kube\/\$\{encodeURIComponent\(props\.accountId\)\}\/\$\{encodeURIComponent\(props\.clusterId\)\}\/namespaces`, \{ method: 'POST', body: payload \}\)/);
   assert.equal(namespaceCreateSrc.includes('/namespaces?namespace='), false, 'Namespace creation must not carry a namespaced route or query');
-  assert.match(namespaceCreateSrc, /本版本只开放创建，不提供 Namespace 的编辑或删除/);
+  assert.equal(namespaceCreateSrc.includes('本版本只开放创建'), false);
   assert.match(namespaceCreateSrc, /创建后名称不可修改/);
   assert.match(cssSrc, /\.lke-app \.lk-ns-modal/);
   assert.match(cssSrc, /\.lke-app \.dep-yaml-editor/);
@@ -311,11 +313,133 @@ test('Deployment YAML upload uses mode tabs, file/drop handling, an editable man
   assert.match(deploymentCreateSrc, /<textarea v-model="yamlText"/);
   assert.match(deploymentCreateSrc, /v-else class="card dep-form-card dep-import-card"/);
   assert.match(deploymentCreateSrc, /v-else class="card dep-yaml-card dep-yml-edit-card"/);
-  assert.match(deploymentCreateSrc, /<LkeConfirm :show="!!pendingMode" title="切换创建方式？"/);
+  assert.match(deploymentCreateSrc, /<LkeConfirm :show="!!pendingMode" :show-eyebrow="false" title="切换创建方式？"/);
   assert.match(deploymentCreateSrc, /api\(`\/kube\/\$\{encodeURIComponent\(props\.accountId\)\}\/\$\{encodeURIComponent\(props\.clusterId\)\}\/deployments\?namespace=\$\{encodeURIComponent\(ns\)\}`, \{ method: 'POST', body \}\)/);
   assert.match(deploymentCreateSrc, /const check = yamlCheck\.value;[\s\S]*?const body = check\.manifest;[\s\S]*?const ns = check\.summary\.namespace;/);
   assert.match(cssSrc, /\.lke-app \.dep-modebar/);
   assert.match(cssSrc, /\.lke-app \.dep-yaml-drop/);
   assert.match(cssSrc, /\.lke-app \.dep-import-summary/);
   assert.match(cssSrc, /\.lke-app \.dep-yml-edit-card/);
+});
+
+test('LKE Explorer: concise list chrome, one refresh, view-specific summaries and truthful search', () => {
+  const metaBlock = explorerSrc.match(/const VIEW_META = \{[\s\S]*?\n\};/)[0];
+  assert.equal(/desc:/.test(metaBlock), false, 'view descriptions should not be part of VIEW_META');
+  assert.equal((explorerSrc.match(/>刷新<\/button>/g) || []).length, 1, 'only the context-bar refresh remains');
+  assert.match(explorerSrc, /<div class="side-glabel"><span>\{\{ g\.label \}\}<\/span><\/div>/);
+
+  for (const removed of [
+    '<p>{{ meta.desc }}</p>', '<span class="mark">', '<section class="mini-stats"',
+    '已通过服务端 kubeconfig 连接集群', '按副本就绪度与 conditions', '仅显示异常资源',
+    '搜索名称、命名空间、值…', '{{ meta.item?.label || activeView }} <b>{{ visibleGeneric.length }}</b>',
+  ]) assert.equal(explorerSrc.includes(removed), false, `不应再渲染：${removed}`);
+
+  assert.match(explorerSrc, /const viewSummary = computed\(\(\) => \{/);
+  assert.match(explorerSrc, /副本就绪.*个更新中.*个已暂停/);
+  assert.match(explorerSrc, /个有 Endpoint/);
+  assert.match(explorerSrc, /绑定容量/);
+  assert.match(explorerSrc, /CPU 请求 \$\{fmtCpuPair/);
+  assert.match(explorerSrc, /v-if="localSearch \|\| depFilter !== 'all'"/);
+  assert.match(explorerSrc, /v-if="localSearch \|\| svcFilter !== 'all'"/);
+  assert.match(explorerSrc, /v-if="localSearch \|\| pvcFilter !== 'all'"/);
+  assert.match(explorerSrc, /v-if="localSearch \|\| nodeFilter !== 'all'"/);
+  assert.match(explorerSrc, /v-if="localSearch \|\| podFilter !== 'all'"/);
+  assert.match(explorerSrc, /:placeholder="genericSearchPlaceholder"/);
+  assert.match(explorerSrc, /case 'events': return '搜索类型、原因、对象、消息…'/);
+  assert.match(explorerSrc, /case 'secrets': return '搜索名称、命名空间、类型…'/);
+  assert.match(explorerSrc, /const labelCount = labels => Object\.keys\(labels \|\| \{\}\)\.length/);
+  assert.equal(explorerSrc.includes('删除请求将直接提交'), false);
+});
+
+test('LKE Explorer: labels are reachable, row menus avoid the viewport edge, and long values stay readable', () => {
+  assert.match(explorerSrc, /const labelsState = reactive\(\{ show: false, kind: '', name: '', namespace: '', labels: \{\} \}\)/);
+  assert.match(explorerSrc, /function openLabels\(kind, item\)/);
+  assert.match(explorerSrc, /nextTick\(\(\) => labelsClose\.value\?\.focus\(\)\)/);
+  assert.match(explorerSrc, /class="lk-confirm lk-labels-modal" role="dialog" aria-modal="true" aria-labelledby="lk-labels-title"/);
+  assert.match(explorerSrc, /class="lk-labelbtn" @click\.stop="openLabels\('Deployment', d\)"/);
+  assert.match(explorerSrc, /class="lk-labelbtn" @click\.stop="openLabels\('Deployment', d\)" :aria-label="'查看 Deployment ' \+ d\.metadata\.name \+ ' 的 ' \+ labelCount\(d\.metadata\.labels\) \+ ' 个标签'"/);
+  assert.match(explorerSrc, /class="lk-labelbtn" @click\.stop="openLabels\('Pod', p\)"/);
+  assert.match(explorerSrc, /class="lk-labelbtn" @click\.stop="openLabels\('PersistentVolumeClaim', c\)"/);
+  assert.equal((explorerSrc.match(/<span aria-hidden="true">⋯<\/span>/g) || []).length, 5, 'all row menus share the more affordance');
+  assert.equal(explorerSrc.includes('<div class="rmhead">'), false);
+  assert.equal(explorerSrc.includes('class="kshort"'), false);
+  for (const target of ['deploymentKey(d)', 'svcKey(s)', 'pvcKey(c)', 'nodeKey(n)', 'podKey(p)']) {
+    assert.match(explorerSrc, new RegExp(`@click\\.stop="toggleMenu\\(${target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, \\$event\\)"`));
+  }
+  assert.match(explorerSrc, /async function toggleMenu\(key, event\)/);
+  assert.match(explorerSrc, /menuUp\.value = rect\.bottom > limit && rect\.top - rect\.height - 8 >= top/);
+  assert.match(cssSrc, /\.lke-app \.opcell\.menu-up \.rowmenu \{ top: auto; bottom: 37px; \}/);
+  assert.match(cssSrc, /\.lke-app \.rowmenu \{ max-height: min\(340px, calc\(100vh - 180px\)\); overflow-x: hidden; overflow-y: auto; \}/);
+  assert.match(explorerSrc, /'menu-up': menuUp && menuKey === podKey\(p\)/);
+  assert.match(explorerSrc, /<b :title="d\.metadata\.name">/);
+  assert.match(explorerSrc, /<div class="image-cell" :title="deploymentImage\(d\)">/);
+  assert.match(explorerSrc, /<td class="cell-wrap"><span class="kv" :title="c\.spec\?\.storageClassName \|\| '默认 StorageClass'">/);
+  assert.match(cssSrc, /\.lke-app \.rtable td\.cell-wrap \.kv \{[^}]*white-space: normal; overflow-wrap: anywhere;/);
+  assert.equal(explorerSrc.includes('readyBars'), false, 'duplicate readiness bars were removed');
+  assert.equal(explorerSrc.includes('nodeCapacity'), false, 'ambiguous raw node capacity formatter was removed');
+});
+
+test('LKE Explorer: context that changes data interpretation stays reachable without a permanent subtitle', () => {
+  assert.match(explorerSrc, /secrets: '只读取并展示键名、类型与键数量；Secret 的值不会发送到浏览器。'/);
+  assert.match(explorerSrc, /nodes: 'CPU \/ 内存为 requests 汇总，不是实时使用率。/);
+  assert.match(explorerSrc, /pvc: 'Pending 通常表示存储供给或绑定尚未完成/);
+  assert.match(explorerSrc, /class="view-help"/);
+  assert.match(explorerSrc, /aria-describedby="ns-scope-help"/);
+  assert.match(explorerSrc, /id="ns-scope-help" class="lk-sr-only"/);
+  assert.match(explorerSrc, /role="status" aria-live="polite" :aria-label=/);
+  assert.match(explorerSrc, /v-if="viewHelp" v-show="showViewHelp" id="view-help-note"/);
+  assert.match(explorerSrc, /title="切换命名空间范围；会限定列表与 Dashboard 范围"/);
+  assert.match(explorerSrc, /:title="connError \? connError : '通过服务端 kubeconfig 连接集群；凭据不下发到浏览器'"/);
+  assert.match(explorerSrc, /showViewHelp\.value = false/);
+});
+
+test('LKE create workbenches keep truthful previews, one validation focus and readable strategy text', () => {
+  for (const src of [deploymentCreateSrc, serviceCreateSrc, pvcSrc]) {
+    assert.match(src, /<h3>YAML 预览<\/h3>/);
+    for (const removed of ['POST apps/v1', 'POST v1', 'YAML · SYNCED TO FORM', 'class="dep-yml-meta"', 'class="dep-yml-foot"', 'class="eyebrow"']) {
+      assert.equal(src.includes(removed), false, `创建流程不应再渲染：${removed}`);
+    }
+  }
+  assert.equal(deploymentCreateSrc.includes("|| 'deployment'"), false);
+  assert.equal(deploymentCreateSrc.includes("|| 'image:tag'"), false);
+  assert.equal(serviceCreateSrc.includes("|| 'service'"), false);
+  assert.equal(pvcSrc.includes("|| 'pvc-name'"), false);
+  assert.match(serviceCreateSrc, /const name = form\.name\.trim\(\);/);
+  assert.match(pvcSrc, /resources: \{ requests: \{ storage: form\.capacity\.trim\(\) \} \}/);
+  assert.match(pvcSrc, /accessModes: \[\.\.\.form\.accessModes\]/);
+  assert.match(deploymentCreateSrc, /<div class="head-actions"><div class="seg dep-mode-tabs" role="tablist"/);
+  assert.equal(deploymentCreateSrc.includes('class="dep-modebar"'), false);
+  assert.match(deploymentCreateSrc, /<textarea v-model="yamlText"[^>]*placeholder="在此粘贴 Deployment YAML…"/);
+  assert.match(deploymentCreateSrc, /v-if="!yamlCheck\.empty" class="dep-sec"/);
+  assert.equal(deploymentCreateSrc.includes('尚未导入 YAML'), false);
+  assert.match(cssSrc, /\.lke-app \.dep-form-card \.choice-row \.acct-pick small \{[^}]*white-space: normal;/);
+  assert.match(cssSrc, /\.lke-app \.dep-import-card \{ align-self: start; \}/);
+  assert.match(deploymentCreateSrc, /v-if="\(Number\(form\.replicas\) \|\| 0\) === 0" class="hint"/);
+  assert.match(deploymentCreateSrc, /:show-eyebrow="false"/);
+  assert.equal(deploymentCreateSrc.includes('selector 固定使用'), false);
+  assert.match(confirmSrc, /showEyebrow: \{ type: Boolean, default: true \}/);
+  assert.match(confirmSrc, /<div v-if="showEyebrow" class="mdl-eyebrow">/);
+});
+
+test('Service TLS is a compact two-column result dialog with implementation details folded away', () => {
+  for (const removed of [
+    'tls-footnote', 'usableFor=lb，', 'base64', 'resourceVersion', 'PUT 更新当前 Service', '提交只 PUT',
+    '<div class="mdl-eyebrow">',
+  ]) assert.equal(tlsSrc.includes(removed), false, `TLS 默认层不应再出现：${removed}`);
+  assert.match(tlsSrc, /<div class="lk-tls-head">[\s\S]*?<h2 id="lk-tls-title">配置 Service TLS<\/h2>/);
+  assert.match(tlsSrc, /<div class="tls-layout" :class="\{ 'tls-single': serviceType !== 'LoadBalancer' \}">/);
+  assert.match(tlsSrc, /<aside v-if="serviceType === 'LoadBalancer'" class="tls-side" aria-label="应用结果">/);
+  assert.match(tlsSrc, /<details class="tls-advanced">/);
+  assert.match(tlsSrc, /<summary>高级：CCM 注解与更新范围<\/summary>/);
+  assert.match(tlsSrc, /<div class="tls-ann">/);
+  assert.match(tlsSrc, /metadata\.annotations/);
+  assert.match(tlsSrc, /同名非 TLS Secret 会被拒绝/);
+  assert.match(tlsSrc, /旧 Secret 不会被自动删除/);
+  assert.match(tlsSrc, /不会新建或删除 NodeBalancer/);
+  assert.match(tlsSrc, /生效通常需要一些时间/);
+  assert.match(tlsSrc, /v-if="errors\.length && !submitting && \(certs\.length \|\| serviceType !== 'LoadBalancer'\)"/);
+  assert.match(tlsSrc, /<div class="tls-layout" :class="\{ 'tls-single': serviceType !== 'LoadBalancer' \}">/);
+  assert.match(cssSrc, /\.lke-app \.lk-tls-modal \{ width: min\(880px, calc\(100vw - 44px\)\); \}/);
+  assert.match(cssSrc, /\.lke-app \.tls-layout \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 282px;/);
+  assert.match(cssSrc, /@media \(max-width: 860px\) \{[\s\S]*?\.lke-app \.tls-layout \{ grid-template-columns: 1fr;/);
 });

@@ -1288,6 +1288,102 @@
 .lke-app .dep-import-namespace-note { margin-top: 9px; }
 .lke-app .dep-yml-edit-card .dep-yml-head > div { min-width: 0; }
 .lke-app .dep-yml-edit-card .dep-yml-head h3, .lke-app .dep-yml-edit-card .dep-yml-head p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- LKE Explorer · concise layout pass -------- */
+.lke-app .exp-head > div:first-child { min-width: 0; }
+.lke-app .view-summary { margin-top: 4px; color: #6b8676; font: 500 var(--fs-caption)/var(--lh-caption) var(--cn); white-space: normal; line-height: 1.55; }
+.lke-app .rtable thead th { position: sticky; top: 0; z-index: 3; background: #f3f8f4; }
+.lke-app .rtable td.cell-wrap { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; }
+.lke-app .res-name > div { min-width: 0; }
+.lke-app .res-name small { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lke-app .res-name small .ns-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lke-app .lk-labelbtn { display: inline-flex; align-items: center; flex: none; height: 18px; padding: 0 5px; border: 0; border-radius: 4px; background: rgba(20, 41, 31, .06); color: #638270; font: 500 var(--fs-caption)/var(--lh-caption) var(--cn); white-space: nowrap; cursor: pointer; }
+.lke-app .lk-labelbtn:hover { background: rgba(20, 41, 31, .11); color: #365c47; }
+.lke-app .lk-labelbtn:focus-visible { outline: 2px solid rgba(28, 148, 107, .5); outline-offset: 2px; }
+.lke-app .th-tip { outline: 0; border-bottom: 1px dotted rgba(76, 119, 95, .55); cursor: help; }
+.lke-app .th-tip:focus-visible { border-radius: 3px; box-shadow: 0 0 0 2px rgba(28, 148, 107, .25); }
+.lke-app .more-btn > span { font: 600 var(--fs-title)/1 var(--sans); letter-spacing: .5px; }
+.lke-app .rowmenu { max-height: min(340px, calc(100vh - 180px)); overflow-x: hidden; overflow-y: auto; }
+.lke-app .opcell.menu-up .rowmenu { top: auto; bottom: 37px; }
+.lke-app .logs-head b + .sp { min-width: 4px; }
+.lke-app .logdiag-toggle { color: #628170; font: 500 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .logdiag-toggle:hover { color: #2f7057; text-decoration: underline; }
+.lke-app .log-source { display: flex; align-items: flex-start; gap: 6px; flex: none; max-height: 112px; margin-top: 7px; padding: 8px 10px; border-radius: 9px; background: rgba(20, 41, 31, .045); color: #6b8978; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); overflow: auto; }
+.lke-app .log-source code { min-width: 0; color: #476b58; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lke-app .lk-labels-modal { width: min(560px, calc(100vw - 44px)); }
+.lke-app .lk-labels-head { display: flex; align-items: flex-start; gap: 12px; }
+.lke-app .lk-labels-head > div { flex: 1; min-width: 0; }
+.lke-app .lk-labels-head h2 { margin: 0; color: #173625; font: 600 var(--fs-title)/var(--lh-title) var(--sans); letter-spacing: -.25px; }
+.lke-app .lk-labels-head p { margin: 4px 0 0; color: #7e9587; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); overflow-wrap: anywhere; }
+.lke-app .lk-labels-head .mdl-close { margin-left: auto; flex: none; }
+.lke-app .lk-labels-list { display: flex; flex-direction: column; gap: 6px; max-height: min(420px, 50vh); margin-top: 14px; overflow: auto; }
+.lke-app .lk-labelpair { display: grid; grid-template-columns: minmax(120px, .9fr) minmax(0, 1.1fr); gap: 10px; align-items: start; padding: 8px 10px; border-radius: 9px; background: rgba(20, 41, 31, .045); color: #3e6450; font: 500 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .lk-labelpair > span { min-width: 0; overflow-wrap: anywhere; }
+.lke-app .lk-labelpair code { min-width: 0; color: #5f7f6c; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lke-app .lk-labels-modal .lk-foot { display: flex; justify-content: flex-end; margin-top: 15px; padding-top: 12px; border-top: 1px solid rgba(17, 37, 29, .075); }
+.lke-app .lk-labels-modal .lk-foot .btn { height: 34px; padding: 0 16px; }
+
+/* Service TLS result-first dialog */
+.lke-app .lk-tls-modal { width: min(880px, calc(100vw - 44px)); }
+.lke-app .lk-tls-head { padding: 18px 22px 13px; }
+.lke-app .lk-tls-head h2 { margin: 0; }
+.lke-app .lk-tls-head p { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+.lke-app .lk-tls-body { padding: 14px 22px 8px; overflow-y: auto; flex: 1; min-height: 0; }
+.lke-app .tls-layout { display: grid; grid-template-columns: minmax(0, 1fr) 282px; gap: 20px; align-items: start; }
+.lke-app .tls-main { min-width: 0; }
+.lke-app .tls-main .mdl-sec { margin-top: 14px; }
+.lke-app .tls-main .mdl-label { margin-bottom: 6px; }
+.lke-app .tls-target { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, 1.1fr); align-items: center; gap: 10px 14px; padding: 11px 12px; }
+.lke-app .tls-target-main { flex: none; min-width: 0; }
+.lke-app .tls-target-main > div { min-width: 0; }
+.lke-app .tls-target b { font-size: var(--fs-caption); overflow-wrap: anywhere; }
+.lke-app .tls-target small { font: 500 var(--fs-caption)/var(--lh-caption) var(--sans); letter-spacing: .6px; }
+.lke-app .tls-side { padding: 14px; border-radius: 14px; background: linear-gradient(160deg, #173428, #10271e); color: #d9ebe0; height: max-content; }
+.lke-app .tls-side-label { padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, .11); color: #a9c1b3; font: 600 var(--fs-caption)/1 var(--cn); letter-spacing: .8px; }
+.lke-app .tls-result { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 8px; padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+.lke-app .tls-result small { grid-row: 1 / 3; color: #9eb8a9; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .tls-result b { color: #f3faf5; font: 600 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .tls-result > span { grid-column: 2; color: #a8c1b2; font: 400 var(--fs-label)/var(--lh-label) var(--cn); overflow-wrap: anywhere; }
+.lke-app .tls-consequence { padding: 11px 0 5px; color: #bfd3c5; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .tls-safety { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.lke-app .tls-safety li { position: relative; padding-left: 11px; color: #a9c1b2; font: 400 var(--fs-label)/var(--lh-label) var(--cn); }
+.lke-app .tls-safety li::before { content: ""; position: absolute; left: 0; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: #70ce9f; }
+.lke-app .tls-advanced { margin-top: 9px; border: 1px solid rgba(17, 37, 29, .08); border-radius: 10px; background: rgba(255, 255, 255, .36); }
+.lke-app .tls-advanced summary { display: flex; align-items: center; height: 38px; padding: 0 11px; color: #4b6b59; font: 500 var(--fs-caption)/var(--lh-caption) var(--cn); cursor: pointer; list-style: none; }
+.lke-app .tls-advanced summary::-webkit-details-marker { display: none; }
+.lke-app .tls-advanced summary::after { content: "＋"; margin-left: auto; color: #7b9586; font: 400 var(--fs-body)/1 var(--sans); }
+.lke-app .tls-advanced[open] summary::after { content: "−"; }
+.lke-app .tls-advanced summary:focus-visible { outline: 2px solid rgba(28, 148, 107, .45); outline-offset: -2px; border-radius: 9px; }
+.lke-app .tls-advanced-body { padding: 0 10px 10px; }
+.lke-app .tls-advanced-body .tls-ann { margin-top: 0; }
+.lke-app .lk-tls-foot { justify-content: flex-end; }
+.lke-app .lk-tls-foot .tls-step { margin-right: auto; }
+.lke-app .lk-tls-modal .tls-inline-state:first-child { margin-top: 0; }
+@media (max-width: 860px) {
+  .lke-app .tls-layout { grid-template-columns: 1fr; gap: 12px; }
+  .lke-app .tls-side { order: -1; }
+}
+
+/* Create workbenches · concise header, truthful preview and readable strategy text */
+.lke-app .exp-head .dep-mode-tabs { height: 32px; padding: 3px; background: rgba(255, 255, 255, .58); }
+.lke-app .exp-head .dep-mode-tabs button { height: 24px; padding: 0 12px; }
+.lke-app .exp-head .dep-mode-tabs button:disabled { opacity: .55; cursor: default; }
+.lke-app .dep-form-card .choice-row .acct-pick { height: auto; min-height: 54px; align-items: center; padding-top: 5px; padding-bottom: 5px; }
+.lke-app .dep-form-card .choice-row .acct-pick small { max-width: none; white-space: normal; overflow: visible; text-overflow: clip; line-height: 16px; }
+.lke-app .dep-import-card { align-self: start; }
+.lke-app .dep-import-card .dep-sec-head + .dep-yaml-drop { margin-top: 2px; }
+.lke-app .dep-import-note { margin-top: 12px; }
+.lke-app .dep-yml-actions .note { display: none; }
+.lke-app .rtable td.cell-wrap .kv { display: inline; height: auto; padding: 0; border-radius: 0; background: transparent; white-space: normal; overflow-wrap: anywhere; line-height: inherit; }
+.lke-app .view-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lke-app .view-title-row h1 { min-width: 0; }
+.lke-app .view-help { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; padding: 0; border: 1px solid rgba(17, 37, 29, .14); border-radius: 50%; background: rgba(255, 255, 255, .5); color: #668372; font: 600 var(--fs-caption)/1 var(--sans); cursor: pointer; }
+.lke-app .view-help:hover, .lke-app .view-help.open { border-color: rgba(28, 148, 107, .4); background: #e8f4ed; color: #26765a; }
+.lke-app .view-help:focus-visible { outline: 2px solid rgba(28, 148, 107, .45); outline-offset: 2px; }
+.lke-app .view-help-note { max-width: 720px; margin-top: 5px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(77, 124, 98, .15); background: rgba(245, 251, 247, .9); color: #537361; font: 400 var(--fs-caption)/var(--lh-caption) var(--cn); }
+.lke-app .lk-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.lke-app .api-conn:focus-visible { outline: 2px solid rgba(28, 148, 107, .45); outline-offset: 3px; border-radius: 5px; }
+.lke-app .tls-layout.tls-single { grid-template-columns: 1fr; }
 .lke-app .dep-yaml-card .codebox.yaml-edit { display: flex; flex-direction: column; overflow: hidden; }
 .lke-app .dep-yaml-card .codebox.yaml-edit .codehead { flex: none; }
 .lke-app .dep-yaml-editor { flex: 1; min-height: 0; width: 100%; margin-top: 8px; padding: 0 5px 0 0; border: 0; outline: 0; resize: none; background: transparent; color: #c9dfd2; caret-color: #ffb495; font: 500 var(--fs-caption)/var(--lh-caption) var(--mono); white-space: pre; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; tab-size: 2; }

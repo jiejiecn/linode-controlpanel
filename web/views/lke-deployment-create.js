@@ -25,7 +25,7 @@ export default {
       const out = {};
       for (const row of form.labels) { const k = row.key.trim(); if (k && k !== 'app') out[k] = row.value.trim(); }
       const appRow = form.labels.find(r => r.key.trim() === 'app');
-      out.app = (appRow?.value || '').trim() || form.name.trim() || 'app';
+      out.app = (appRow?.value || '').trim() || form.name.trim();
       return out;
     });
     const errors = computed(() => {
@@ -65,8 +65,8 @@ export default {
       if (form.reqMem.trim()) requests.memory = form.reqMem.trim();
       if (form.limCpu.trim()) limits.cpu = form.limCpu.trim();
       if (form.limMem.trim()) limits.memory = form.limMem.trim();
-      const container = { name: (form.cname || form.name || 'app').trim(), image: form.image.trim() || 'image:tag', ...(form.ports.length ? { ports: form.ports.map(p => ({ ...(p.name.trim() ? { name: p.name.trim() } : {}), containerPort: Number(p.port) || 0, protocol: p.protocol || 'TCP' })) } : {}), ...(form.env.some(e => e.key.trim()) ? { env: form.env.filter(e => e.key.trim()).map(e => ({ name: e.key.trim(), value: e.value })) } : {}), ...(Object.keys(requests).length || Object.keys(limits).length ? { resources: { ...(Object.keys(requests).length ? { requests } : {}), ...(Object.keys(limits).length ? { limits } : {}) } } : {}) };
-      const name = form.name.trim() || 'deployment';
+      const container = { name: (form.cname || form.name).trim(), image: form.image.trim(), ...(form.ports.length ? { ports: form.ports.map(p => ({ ...(p.name.trim() ? { name: p.name.trim() } : {}), containerPort: Number(p.port) || 0, protocol: p.protocol || 'TCP' })) } : {}), ...(form.env.some(e => e.key.trim()) ? { env: form.env.filter(e => e.key.trim()).map(e => ({ name: e.key.trim(), value: e.value })) } : {}), ...(Object.keys(requests).length || Object.keys(limits).length ? { resources: { ...(Object.keys(requests).length ? { requests } : {}), ...(Object.keys(limits).length ? { limits } : {}) } } : {}) };
+      const name = form.name.trim();
       return { apiVersion: 'apps/v1', kind: 'Deployment', metadata: { name, namespace: activeNamespace.value, labels: { ...effectiveLabels.value } }, spec: { replicas: Number(form.replicas) || 0, selector: { matchLabels: { app: effectiveLabels.value.app } }, strategy: form.strategy === 'Recreate' ? { type: 'Recreate' } : { type: 'RollingUpdate', rollingUpdate: { maxSurge: '25%', maxUnavailable: '25%' } }, template: { metadata: { labels: { ...effectiveLabels.value } }, spec: { containers: [container] } } } };
     });
     const formYaml = computed(() => toYaml(manifest.value));
@@ -83,11 +83,6 @@ export default {
     const importError = computed(() => (yamlCheck.value.ok ? '' : yamlCheck.value.error));
     const yamlEdited = computed(() => !!yamlFileName.value && yamlText.value !== yamlOriginal.value);
     const yamlDirty = computed(() => !!yamlFileName.value || yamlText.value.length > 0);
-    const yamlTargetLine = computed(() => {
-      const summary = importSummary.value;
-      if (!summary) return '上传或粘贴单份 Deployment YAML';
-      return summary.namespace + ' · apps/v1' + (yamlFileName.value ? ' · ' + yamlFileName.value : '');
-    });
     const formatFileSize = bytes => bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(bytes >= 10240 ? 0 : 1) + ' KB';
     watch(yamlText, () => { submitError.value = ''; });
     function resetYamlDraft() {
@@ -183,37 +178,33 @@ export default {
       } catch (e) { submitError.value = e.message; }
       finally { submitting.value = false; }
     }
-    return { form, mode, pendingMode, submitting, submitError, errors, effectiveLabels, manifest, formYaml, yamlText, yamlCheck, importSummary, importError, yamlEdited, yamlFileError, yamlReading, yamlDragOver, yamlFileName, yamlFileSize, yamlTargetLine, fileInput, step, addLabel, removeLabel, addEnv, addPort, submit, chooseMode, confirmModeSwitch, openYamlPicker, onYamlPick, onYamlDrop, removeYamlFile, formatFileSize, close: () => emit('close'), activeNamespace };
+    return { form, mode, pendingMode, submitting, submitError, errors, effectiveLabels, manifest, formYaml, yamlText, yamlCheck, importSummary, importError, yamlEdited, yamlFileError, yamlReading, yamlDragOver, yamlFileName, yamlFileSize, fileInput, step, addLabel, removeLabel, addEnv, addPort, submit, chooseMode, confirmModeSwitch, openYamlPicker, onYamlPick, onYamlDrop, removeYamlFile, formatFileSize, close: () => emit('close'), activeNamespace };
   },
   template: `
 <div class="exp-backline">
   <button type="button" class="backb" title="返回 Deployments" @click="$emit('close')"><Icon name="back" /></button>
   <header class="exp-head">
-    <div><div class="eyebrow"><i></i>KUBERNETES <span class="slash">/</span> WORKLOADS <span class="slash">/</span> DEPLOYMENTS <span class="slash">/</span> CREATE</div><h1>创建 Deployment</h1></div>
-    <div class="head-actions"><span class="pill gray">apps/v1</span><template v-if="mode === 'form'"><span v-if="!errors.length" class="pill ok"><i></i>配置有效</span><span v-else class="pill warn"><i></i>{{ errors.length }} 项待修正</span></template><template v-else><span v-if="yamlCheck.empty" class="pill gray"><i></i>等待 YAML</span><span v-else-if="!yamlCheck.ok" class="pill warn"><i></i>YAML 待修正</span><span v-else class="pill ok"><i></i>格式有效 · 1 个 Deployment</span></template></div>
+    <div><h1>创建 Deployment</h1></div>
+    <div class="head-actions"><div class="seg dep-mode-tabs" role="tablist" aria-label="Deployment 创建方式">
+      <button type="button" role="tab" :aria-selected="mode === 'form'" :class="{ on: mode === 'form' }" :disabled="submitting || yamlReading" @click="chooseMode('form')">表单创建</button>
+      <button type="button" role="tab" :aria-selected="mode === 'yaml'" :class="{ on: mode === 'yaml' }" :disabled="submitting || yamlReading" @click="chooseMode('yaml')">上传 YAML</button>
+    </div></div>
   </header>
-</div>
-<div class="dep-modebar">
-  <div class="seg dep-mode-tabs" role="tablist" aria-label="Deployment 创建方式">
-    <button type="button" role="tab" :aria-selected="mode === 'form'" :class="{ on: mode === 'form' }" :disabled="submitting || yamlReading" @click="chooseMode('form')">表单创建</button>
-    <button type="button" role="tab" :aria-selected="mode === 'yaml'" :class="{ on: mode === 'yaml' }" :disabled="submitting || yamlReading" @click="chooseMode('yaml')">上传 YAML</button>
-  </div>
-  <span v-if="mode === 'yaml'" class="dep-mode-hint">{{ yamlCheck.ok ? (yamlFileName ? '已从文件载入 · 可在右侧继续编辑' : '可直接在右侧编辑 YAML') : '选择或拖入 YAML 文件，支持 .yaml / .yml' }}</span>
 </div>
 <div class="dep-create-grid">
   <section v-if="mode === 'form'" class="card dep-form-card">
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b><span class="rt">METADATA</span></div>
+      <div class="dep-sec-head"><span class="sno">01</span><b>基本信息</b></div>
       <div class="form-stack">
         <div class="form-row"><div class="form-label"><b>名称与命名空间</b><small>创建后名称不可修改</small></div><div class="inline2"><div class="input"><input v-model="form.name" maxlength="253" placeholder="api-gateway" autocomplete="off" aria-label="Deployment 名称" /><span class="counter">{{ form.name.length }} / 253</span></div><div class="input"><select v-model="form.namespace" class="lk-inline-select" aria-label="命名空间"><option v-for="n in namespaces" :key="n" :value="n">{{ n }}</option></select><Icon name="chev" class="caret" size="xs" /></div></div></div>
-        <div class="form-row"><div class="form-label"><b>副本数</b></div><div class="replicas-line"><div class="stepper"><button type="button" @click="step(-1)">−</button><input type="number" v-model.number="form.replicas" min="0" max="1000" aria-label="副本数" /><button type="button" @click="step(1)">+</button></div><span class="hint">期望副本数；设为 0 会停止所有 Pod，但保留 Deployment。</span></div></div>
-        <div class="form-row"><div class="form-label"><b>Pod 标签</b><small>必须匹配 selector</small></div><div><div v-for="(row, i) in form.labels" :key="i" class="lk-kvrow"><div class="input"><input v-model="row.key" placeholder="key（例如 app）" aria-label="Pod 标签 key" /></div><div class="input"><input v-model="row.value" :placeholder="row.key === 'app' ? '默认与 Deployment 名称相同' : 'value'" aria-label="Pod 标签 value" /></div><button type="button" class="mini-remove" title="移除标签" @click="removeLabel(i)"><Icon name="x" size="xs" /></button></div><button type="button" class="add-inline" @click="addLabel"><Icon name="plus" size="xs" />添加标签</button><div class="form-hint">selector 固定使用 app={{ effectiveLabels.app }}，与 Pod template labels 自动匹配。</div></div></div>
+        <div class="form-row"><div class="form-label"><b>副本数</b></div><div class="replicas-line"><div class="stepper"><button type="button" @click="step(-1)">−</button><input type="number" v-model.number="form.replicas" min="0" max="1000" aria-label="副本数" /><button type="button" @click="step(1)">+</button></div><span v-if="(Number(form.replicas) || 0) === 0" class="hint">设为 0 会停止全部 Pod，但保留 Deployment。</span></div></div>
+        <div class="form-row"><div class="form-label"><b>Pod 标签</b><small>必须匹配 selector</small></div><div><div v-for="(row, i) in form.labels" :key="i" class="lk-kvrow"><div class="input"><input v-model="row.key" placeholder="key（例如 app）" aria-label="Pod 标签 key" /></div><div class="input"><input v-model="row.value" :placeholder="row.key === 'app' ? '默认与 Deployment 名称相同' : 'value'" aria-label="Pod 标签 value" /></div><button type="button" class="mini-remove" title="移除标签" @click="removeLabel(i)"><Icon name="x" size="xs" /></button></div><button type="button" class="add-inline" @click="addLabel"><Icon name="plus" size="xs" />添加标签</button></div></div>
       </div>
     </div>
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">02</span><b>容器</b><span class="rt">POD TEMPLATE · 1 CONTAINER</span></div>
+      <div class="dep-sec-head"><span class="sno">02</span><b>容器</b></div>
       <div class="container-block">
-        <div class="container-top"><span class="cn">01</span><b>容器 · {{ form.cname || form.name || 'app' }}</b><span class="rt">containers[0]</span></div>
+        <div class="container-top"><span class="cn">01</span><b>容器 · {{ form.cname || form.name || 'app' }}</b></div>
         <div class="cf-row"><label>容器名称</label><div class="input"><input v-model="form.cname" maxlength="63" placeholder="app" autocomplete="off" aria-label="容器名称" /></div></div>
         <div class="cf-row"><label>容器镜像</label><div class="input"><input v-model="form.image" placeholder="ghcr.io/acme/api:v2.4.1" autocomplete="off" spellcheck="false" aria-label="容器镜像" /></div></div>
         <div class="cf-row"><label>容器端口</label><div><div v-for="(p, i) in form.ports" :key="i" class="port-row"><div class="input"><input v-model="p.name" placeholder="http" maxlength="15" aria-label="端口名称" /></div><div class="input"><input type="number" v-model.number="p.port" min="1" max="65535" aria-label="容器端口" /><span class="hintin">port</span></div><div class="input"><select v-model="p.protocol" class="lk-inline-select" aria-label="端口协议"><option>TCP</option><option>UDP</option><option>SCTP</option></select><Icon name="chev" class="caret" size="xs" /></div><button type="button" class="mini-remove" title="移除端口" @click="form.ports.splice(i, 1)"><Icon name="x" size="xs" /></button></div><button type="button" class="add-inline" @click="addPort"><Icon name="plus" size="xs" />添加容器端口</button></div></div>
@@ -222,7 +213,7 @@ export default {
       </div>
     </div>
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">03</span><b>更新策略</b><span class="rt">STRATEGY</span></div>
+      <div class="dep-sec-head"><span class="sno">03</span><b>更新策略</b></div>
       <div class="choice-row"><button type="button" class="acct-pick" :class="{ on: form.strategy === 'RollingUpdate' }" @click="form.strategy = 'RollingUpdate'"><span class="ad" style="background:#1e7f66">R</span><span><b>RollingUpdate · 滚动更新</b><small>maxSurge 25% · maxUnavailable 25%</small></span><span class="rad"></span></button><button type="button" class="acct-pick" :class="{ on: form.strategy === 'Recreate' }" @click="form.strategy = 'Recreate'"><span class="ad" style="background:#929f99">C</span><span><b>Recreate · 先停后启</b><small>删除全部旧 Pod 后再创建新版本</small></span><span class="rad"></span></button></div>
       <div v-if="errors.length" class="lk-error">请修正：{{ errors[0] }}{{ errors.length > 1 ? '（共 ' + errors.length + ' 项）' : '' }}</div>
       <div v-if="submitError" class="lk-error">创建失败：{{ submitError }}</div>
@@ -230,7 +221,7 @@ export default {
   </section>
   <section v-else class="card dep-form-card dep-import-card">
     <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">01</span><b>选择 YAML 文件</b><span class="rt">YAML IMPORT</span></div>
+      <div class="dep-sec-head"><span class="sno">01</span><b>选择 YAML 文件</b></div>
       <button type="button" class="dep-yaml-drop" :class="{ over: yamlDragOver, busy: yamlReading || submitting }" :disabled="yamlReading || submitting" aria-label="选择或拖入 Deployment YAML 文件" @click="openYamlPicker" @dragenter.prevent="yamlDragOver = true" @dragover.prevent="yamlDragOver = true" @dragleave.prevent="yamlDragOver = false" @drop.prevent="onYamlDrop">
         <span class="dep-drop-ic"><Icon name="upload" /></span>
         <b>{{ yamlReading ? '正在读取文件…' : '拖拽 YAML 文件到这里，或 点击选择文件' }}</b>
@@ -246,10 +237,10 @@ export default {
         <button type="button" class="mini-remove" title="移除 YAML 草稿" aria-label="移除 YAML 草稿" :disabled="submitting" @click="removeYamlFile"><Icon name="x" size="xs" /></button>
       </div>
     </div>
-    <div class="dep-sec">
-      <div class="dep-sec-head"><span class="sno">02</span><b>校验结果</b><small>语法、资源类型与目标命名空间</small><span class="rt">VALIDATION</span></div>
+    <div v-if="!yamlCheck.empty" class="dep-sec">
+      <div class="dep-sec-head"><span class="sno">02</span><b>校验结果</b></div>
       <div v-if="yamlCheck.ok" class="dep-import-ok">
-        <div class="dep-import-okline"><b>可以创建</b><span class="pill ok"><i></i>格式有效</span><small>YAML 语法与对象字段通过</small></div>
+        <div class="dep-import-okline"><b>可以创建</b></div>
         <div class="resource-grid dep-import-summary">
           <div class="resource-cell"><small>KIND</small><div class="rv">Deployment · apps/v1</div></div>
           <div class="resource-cell"><small>对象</small><div class="rv">{{ importSummary.name }}</div></div>
@@ -257,30 +248,22 @@ export default {
           <div class="resource-cell"><small>工作负载</small><div class="rv">{{ importSummary.replicas }} 个副本 · {{ importSummary.containers }} 个容器</div></div>
         </div>
       </div>
-      <div v-else-if="yamlCheck.empty" class="callout info dep-import-note"><Icon name="info" size="xs" /><span>尚未导入 YAML。选择文件后会自动校验，也可以在右侧直接粘贴清单。</span></div>
       <div v-else class="lk-error" role="alert">YAML 校验失败：{{ importError }}</div>
     </div>
     <div v-if="importSummary?.namespaceNotice" class="callout warn dep-import-namespace-note"><Icon name="alert" size="xs" /><span>{{ importSummary.namespaceNotice }}</span></div>
     <div class="callout info dep-import-note"><Icon name="info" size="xs" /><span><b>导入范围：</b>一次只处理一个 Deployment 文档；List、多文档和其他 kind 会被拒绝。YAML 内容直接提交，不映射回表单，readinessProbe、envFrom 等高级字段会保留。</span></div>
   </section>
   <aside v-if="mode === 'form'" class="card dep-yaml-card">
-    <div class="dep-yml-head"><span class="sum-mark"><Icon name="grid" /></span><div><div class="eyebrow" style="font-size:var(--fs-caption)"><i></i>DEPLOYMENT MANIFEST <span class="slash">/</span> PREVIEW</div><h3>{{ form.name.trim() || 'deployment' }}</h3><p>namespace {{ activeNamespace }} · apps/v1 · 由服务端校验后创建</p></div><span class="pill" :class="errors.length ? 'warn' : 'ok'" style="margin-left:auto"><i></i>{{ errors.length ? '待修正' : '可创建' }}</span></div>
-    <div class="dep-yml-meta"><span class="pill blue">{{ form.replicas }} 个副本</span><span class="pill gray">1 个容器</span><span v-if="form.ports.length" class="pill gray">端口 {{ form.ports[0].port }}/{{ form.ports[0].protocol }}</span><span class="pill gray">{{ form.env.filter(e => e.key.trim()).length }} 个环境变量</span></div>
-    <div class="codebox"><div class="codehead"><span class="dot"></span>deployment.yaml<span class="r">YAML · SYNCED TO FORM</span></div><pre>{{ formYaml }}</pre></div>
-    <div class="dep-yml-actions"><button type="button" class="btn" :disabled="submitting" @click="$emit('close')">取消</button><button type="button" class="btn primary" :disabled="submitting || !!errors.length" @click="submit"><span v-if="submitting" class="lk-spin"></span><Icon v-else name="check" size="s" />{{ submitting ? '创建中…' : '创建 Deployment' }}</button><span class="note">POST apps/v1</span></div>
-    <div class="dep-yml-foot"><Icon name="info" size="xs" />创建前会检查镜像引用、端口范围、标签选择器匹配与权限；创建后由 Kubernetes 控制器实际拉取镜像并调度 Pod。</div>
+    <div class="dep-yml-head"><span class="sum-mark"><Icon name="grid" /></span><div><h3>YAML 预览</h3></div></div>
+    <div class="codebox"><div class="codehead"><span class="dot"></span>deployment.yaml</div><pre>{{ formYaml }}</pre></div>
+    <div class="dep-yml-actions"><button type="button" class="btn" :disabled="submitting" @click="$emit('close')">取消</button><button type="button" class="btn primary" :disabled="submitting || !!errors.length" @click="submit"><span v-if="submitting" class="lk-spin"></span><Icon v-else name="check" size="s" />{{ submitting ? '创建中…' : '创建 Deployment' }}</button></div>
   </aside>
   <aside v-else class="card dep-yaml-card dep-yml-edit-card">
-    <div class="dep-yml-head"><span class="sum-mark"><Icon name="file" /></span><div><div class="eyebrow" style="font-size:var(--fs-caption)"><i></i>DEPLOYMENT MANIFEST <span class="slash">/</span> EDITABLE YAML</div><h3>{{ importSummary ? importSummary.name : '待导入 Deployment' }}</h3><p>{{ yamlTargetLine }}</p></div><span class="pill" :class="yamlCheck.ok ? 'ok' : yamlCheck.empty ? 'gray' : 'warn'" style="margin-left:auto"><i></i>{{ yamlCheck.ok ? '格式有效' : yamlCheck.empty ? '等待 YAML' : '待修正' }}</span></div>
-    <div class="dep-yml-meta">
-      <template v-if="importSummary"><span class="pill blue">{{ importSummary.replicas }} 个副本</span><span class="pill gray">{{ importSummary.containers }} 个容器</span><span v-if="importSummary.port" class="pill gray">{{ importSummary.port }}</span><span class="pill gray">保留高级字段</span></template>
-      <span v-else class="pill gray">单文档</span>
-    </div>
-    <div class="codebox yaml-edit"><div class="codehead"><span class="dot"></span>{{ yamlFileName || 'deployment.yaml' }}<span class="r">EDITABLE · YAML</span></div><textarea v-model="yamlText" class="dep-yaml-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Deployment YAML 编辑器" :disabled="submitting || yamlReading" placeholder="在此粘贴 Deployment YAML，或从左侧选择、拖入 .yaml / .yml 文件"></textarea></div>
+    <div class="dep-yml-head"><span class="sum-mark"><Icon name="file" /></span><div><h3>{{ importSummary ? importSummary.name : 'YAML 清单' }}</h3></div></div>
+    <div class="codebox yaml-edit"><div class="codehead"><span class="dot"></span>{{ yamlFileName || 'deployment.yaml' }}</div><textarea v-model="yamlText" class="dep-yaml-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Deployment YAML 编辑器" :disabled="submitting || yamlReading" placeholder="在此粘贴 Deployment YAML…"></textarea></div>
     <div v-if="submitError" class="lk-error" role="alert">创建失败：{{ submitError }}</div>
-    <div class="dep-yml-actions"><button type="button" class="btn" :disabled="submitting || yamlReading" @click="$emit('close')">取消</button><button type="button" class="btn primary" :disabled="submitting || yamlReading || !yamlCheck.ok" @click="submit"><span v-if="submitting" class="lk-spin"></span><Icon v-else name="check" size="s" />{{ submitting ? '创建中…' : '校验并创建' }}</button><span class="note">POST apps/v1</span></div>
-    <div class="dep-yml-foot"><Icon name="info" size="xs" />提交前会再次校验 YAML 与权限；Kubernetes API 返回的具体字段错误会原样显示，不会静默丢弃高级配置。</div>
+    <div class="dep-yml-actions"><button type="button" class="btn" :disabled="submitting || yamlReading" @click="$emit('close')">取消</button><button type="button" class="btn primary" :disabled="submitting || yamlReading || !yamlCheck.ok" @click="submit"><span v-if="submitting" class="lk-spin"></span><Icon v-else name="check" size="s" />{{ submitting ? '创建中…' : '校验并创建' }}</button></div>
   </aside>
 </div>
-<LkeConfirm :show="!!pendingMode" title="切换创建方式？" sub="上传 YAML 模式中已有内容。切回表单会丢弃当前 YAML 草稿，但表单里已填写的参数保持不变。" :items="['已上传文件的信息和右侧 YAML 文本会被清空', '表单中的参数不会受影响']" confirm-text="丢弃 YAML 并切回表单" danger icon="alert" @close="pendingMode = ''" @confirm="confirmModeSwitch" />`,
+<LkeConfirm :show="!!pendingMode" :show-eyebrow="false" title="切换创建方式？" sub="切回表单会丢弃当前 YAML 草稿和文件信息；表单里已填写的参数保持不变。" confirm-text="丢弃 YAML 并切回表单" danger icon="alert" @close="pendingMode = ''" @confirm="confirmModeSwitch" />`,
 };

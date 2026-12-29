@@ -89,7 +89,6 @@ export default {
 <Teleport to="body">
   <div class="lke-app lk-modal-layer" @mousedown.self="close">
     <section class="lk-confirm lk-ns-modal" role="dialog" aria-modal="true" aria-label="创建 Namespace">
-      <div class="mdl-eyebrow"><i></i>CREATE <span>/</span> NAMESPACE</div>
       <div class="nsm-head">
         <span class="nsm-mark"><Icon name="layers" /></span>
         <div class="nsm-copy"><h2>创建 Namespace</h2></div>
@@ -102,8 +101,7 @@ export default {
         <div v-if="showNameProblem" class="nsm-error">{{ nameProblem }}</div>
       </div>
       <div class="nsm-field">
-        <div class="nsm-labelhead"><div><b>标签 <em>可选</em></b><small>用于标识和筛选，例如 env / payments</small></div><button type="button" class="nsm-add" :disabled="submitting" @click="addLabel"><Icon name="plus" size="xs" />添加标签</button></div>
-        <div v-if="!form.labels.length" class="nsm-empty">尚未添加标签。</div>
+        <div class="nsm-labelhead"><div><b>标签 <em>可选</em></b></div><button type="button" class="nsm-add" :disabled="submitting" @click="addLabel"><Icon name="plus" size="xs" />添加标签</button></div>
         <div v-for="(row, i) in form.labels" :key="i" class="nsm-labelrow">
           <div class="nsm-inputwrap"><input v-model="row.key" type="text" placeholder="key，例如 env" autocomplete="off" spellcheck="false" :aria-label="'第 ' + (i + 1) + ' 个标签 key'" :disabled="submitting" /></div>
           <div class="nsm-inputwrap"><input v-model="row.value" type="text" placeholder="value，例如 payments" autocomplete="off" spellcheck="false" :aria-label="'第 ' + (i + 1) + ' 个标签 value'" :disabled="submitting" /></div>
@@ -111,7 +109,6 @@ export default {
         </div>
         <div v-for="(problem, i) in labelProblems" :key="'e' + i" class="nsm-error">{{ problem }}</div>
       </div>
-        <div class="nsm-note"><Icon name="info" size="xs" /><span>本版本只开放创建，不提供 Namespace 的编辑或删除。</span></div>
       <div v-if="submitError" class="lk-error" role="alert">创建失败：{{ submitError }}</div>
       <div class="lk-foot">
 
